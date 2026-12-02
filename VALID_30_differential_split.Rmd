@@ -1,0 +1,701 @@
+---
+title: "VALID 30 -- Differential split-sample, epoch robustness and drought-event validation"
+subtitle: "Task V3 (hess_revision_work_package.md section 4) -- does the H2 divergence survive a different climate condition and a different window?"
+output:
+   html_document:
+      css: style_academic.css
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      comment = "#>")
+source("VALID_00_setup.R")
+suppressMessages(library(airGR))
+suppressMessages(library(data.table))
+```
+
+# Notebook VALID_30 -- is the instrument and the H2 divergence season-proof?
+
+**Why this exists.** V1 certified the instrument where the ranking lives and found the
+dry tercile weak. V3 asks the next question a referee will ask: *is the calibration -- and
+therefore the H2 divergence -- an artefact of the single 1982-2000 calibration window and of
+the years inside it?* Three tests: a Klemes differential split-sample (calibrate on dry years,
+validate on wet years, and the reverse), two alternative windows, and the observed drought
+episodes of 2001-2014.
+
+Nothing under `data_processed/lowflow`, `gr6j`, `prop`, `decomp` or `bench` is written.
+
+## 0. Pre-registration gate (guardrail 8)
+
+```{r prereg}
+prereg_path <- valid_require_preregistration("v3")
+prereg_md5  <- valid_hash(prereg_path)
+```
+
+## 1. Constants and metric functions (identical to GR6J_30 / V1, v1)
+
+```{r constants}
+hyd_inputs_dir <- file.path(valid_root, "data_processed", "hyd", "model_inputs")
+series_dir     <- file.path(valid_root, "data_processed", "gr6j", "series")
+struct_metrics_fp <- file.path(valid_root, "data_processed", "gr6j", "struct_metrics.csv")
+
+metric_version    <- "v1"
+low_metrics_vec   <- c("logNSE", "q95_bias", "lf_volume_bias",
+                       "dry_spell_bias", "mam7_bias")
+low_log_eps       <- 0.01
+low_q90_prob      <- 0.10
+low_q95_prob      <- 0.05
+low_spell_w       <- 7
+low_min_eval_days <- 3068
+
+per_start  <- as.Date("1981-01-01")
+per_end    <- as.Date("2014-12-31")
+warmup     <- 365L
+```
+
+```{r metric-fns}
+low_pairs <- function(dates, o, s) {
+   keep <- !is.na(o) & !is.na(s)
+   data.table::data.table(date = dates, o = o, s = s)[keep]
+}
+low_logNSE <- function(o, s) {
+   ol <- log10(o + low_log_eps); sl <- log10(s + low_log_eps)
+   if (length(ol) < 365 || stats::sd(ol) == 0) return(NA_real_)
+   1 - sum((sl - ol)^2) / sum((ol - mean(ol))^2)
+}
+low_q95_bias <- function(o, s) {
+   q95_o <- stats::quantile(o, probs = low_q95_prob, names = FALSE, type = 7)
+   if (!is.finite(q95_o) || q95_o <= 0) return(NA_real_)
+   q95_s <- stats::quantile(s, probs = low_q95_prob, names = FALSE, type = 7)
+   100 * (q95_s - q95_o) / q95_o
+}
+low_volume_bias <- function(pairs, q90_o) {
+   i_low <- pairs$o <= q90_o
+   vol_o <- sum(pairs$o[i_low]); vol_s <- sum(pairs$s[i_low])
+   if (vol_o <= 0) return(NA_real_)
+   100 * (vol_s - vol_o) / vol_o
+}
+low_dry_spell_bias <- function(pairs, q90_o) {
+   below_o <- pairs$o < q90_o; below_s <- pairs$s < q90_o
+   yr <- as.integer(format(pairs$date, "%Y"))
+   spell_year_max <- function(below, years) {
+      tapply(below, years, function(b) {
+         r <- rle(as.logical(b))
+         if (!any(r$values)) 0L else max(r$lengths[r$values])
+      })
+   }
+   mo <- mean(spell_year_max(below_o, yr)); ms <- mean(spell_year_max(below_s, yr))
+   if (!is.finite(mo) || mo <= 0) return(NA_real_)
+   100 * (ms - mo) / mo
+}
+low_mam7_bias <- function(pairs) {
+   yr <- as.integer(format(pairs$date, "%Y"))
+   roll_o <- data.table::frollmean(pairs$o, n = low_spell_w)
+   roll_s <- data.table::frollmean(pairs$s, n = low_spell_w)
+   mam7 <- function(roll, years) {
+      ym <- tapply(roll, years, min, na.rm = TRUE)
+      ym <- ym[is.finite(ym)]
+      if (!length(ym)) NA_real_ else mean(ym)
+   }
+   mo <- mam7(roll_o, yr); ms <- mam7(roll_s, yr)
+   if (!is.finite(mo) || mo <= 0) return(NA_real_)
+   100 * (ms - mo) / mo
+}
+low_metrics_sel <- function(dates, o, s, keep, min_days = low_min_eval_days) {
+   okv <- !is.na(o) & !is.na(s)
+   keep <- keep & okv
+   if (sum(keep) < min_days) return(setNames(rep(NA_real_, 5), low_metrics_vec))
+   oo <- o[keep]; ss <- s[keep]
+   q90_o <- stats::quantile(oo, probs = low_q90_prob, names = FALSE, type = 7)
+   yr_all <- as.integer(format(dates, "%Y"))
+   keep_years <- unique(yr_all[keep])
+
+   # annual components on the CONTINUOUS series, then restricted to kept years,
+   # so that rolling windows never bridge a gap between selected years
+   roll_o <- data.table::frollmean(ifelse(keep, o, NA_real_), n = low_spell_w)
+   roll_s <- data.table::frollmean(ifelse(keep, s, NA_real_), n = low_spell_w)
+   below_o <- keep & o < q90_o
+   below_s <- keep & s < q90_o
+
+   spell_max <- function(below, y) {
+      r <- rle(as.logical(below[yr_all == y]))
+      if (!any(r$values)) 0L else max(r$lengths[r$values])
+   }
+   min_roll <- function(roll, y) {
+      v <- roll[yr_all == y]; v <- v[is.finite(v)]
+      if (!length(v)) NA_real_ else min(v)
+   }
+   mo_sp <- mean(vapply(keep_years, function(y) spell_max(below_o, y), numeric(1)))
+   ms_sp <- mean(vapply(keep_years, function(y) spell_max(below_s, y), numeric(1)))
+   mo_7 <- mean(vapply(keep_years, function(y) min_roll(roll_o, y), numeric(1)),
+                na.rm = TRUE)
+   ms_7 <- mean(vapply(keep_years, function(y) min_roll(roll_s, y), numeric(1)),
+                na.rm = TRUE)
+
+   pairs <- data.table::data.table(o = oo, s = ss)
+   setNames(c(
+      low_logNSE(oo, ss),
+      low_q95_bias(oo, ss),
+      low_volume_bias(pairs, q90_o),
+      if (!is.finite(mo_sp) || mo_sp <= 0) NA_real_
+      else 100 * (ms_sp - mo_sp) / mo_sp,
+      if (!is.finite(mo_7) || mo_7 <= 0) NA_real_
+      else 100 * (ms_7 - mo_7) / mo_7), low_metrics_vec)
+}
+
+low_metrics_of <- function(dates, o, s) {
+   pairs <- low_pairs(dates, o, s)
+   if (nrow(pairs) < low_min_eval_days) return(setNames(rep(NA_real_, 5),
+                                                        low_metrics_vec))
+   q90_o <- stats::quantile(pairs$o, probs = low_q90_prob, names = FALSE, type = 7)
+   setNames(c(
+      low_logNSE(pairs$o, pairs$s),
+      low_q95_bias(pairs$o, pairs$s),
+      low_volume_bias(pairs, q90_o),
+      low_dry_spell_bias(pairs, q90_o),
+      low_mam7_bias(pairs)), low_metrics_vec)
+}
+kge_of <- function(o, s) {
+   keep <- !is.na(o) & !is.na(s); o <- o[keep]; s <- s[keep]
+   if (length(o) < 365 || stats::sd(o) == 0) return(NA_real_)
+   r <- stats::cor(o, s); a <- stats::sd(s) / stats::sd(o); b <- mean(s) / mean(o)
+   1 - sqrt((r - 1)^2 + (a - 1)^2 + (b - 1)^2)
+}
+```
+
+## 2. Roster and base case
+
+```{r roster}
+ids <- sort(sub("[.]rds$", "", list.files(series_dir, pattern = "[.]rds$")))
+# Smoke-test hook: VALID_30_TEST_IDS="03005,03008" limits the run. Never set in
+# production; the roster claim below is skipped in that mode.
+test_ids <- Sys.getenv("VALID_30_TEST_IDS", "")
+if (nzchar(test_ids)) {
+   ids <- strsplit(test_ids, ",")[[1]]
+   cat("SMOKE TEST MODE:", length(ids), "catchments -- not a production run\n")
+} else {
+   valid_claim_n(length(ids), "calibrated", "paired GR4J/GR6J roster")
+}
+
+struct_metrics <- data.table::fread(struct_metrics_fp,
+                                    colClasses = list(character = "catchment"))
+tercile_map <- unique(struct_metrics[, .(catchment, arid_tercile)])
+stopifnot(nrow(tercile_map) == 192L)
+print(tercile_map[, .N, by = arid_tercile][order(arid_tercile)])
+```
+
+```{r repro-check}
+# guard the metric refactor: the standard path must still reproduce the
+# executed metric layer exactly
+repro <- data.table::rbindlist(lapply(ids, function(id) {
+   sv <- readRDS(file.path(series_dir, paste0(id, ".rds")))
+   data.table::data.table(
+      catchment = id,
+      structure = rep(c("GR4J", "GR6J"), each = 5L),
+      metric = rep(low_metrics_vec, 2L),
+      value = c(low_metrics_of(sv$dates, sv$qobs, sv$qsim_gr4j),
+                low_metrics_of(sv$dates, sv$qobs, sv$qsim_gr6j)))
+}))
+chk <- merge(repro, struct_metrics[, .(catchment, structure, metric,
+                                       value_exec = value)],
+             by = c("catchment", "structure", "metric"))
+max_delta <- max(abs(chk$value - chk$value_exec), na.rm = TRUE)
+cat("metric-layer reproduction: max |delta| =", format(max_delta, digits = 3), "\n")
+if (!(max_delta < 1e-4))
+   stop("VALID_30: metric functions do not reproduce struct_metrics")
+```
+
+## 3. Year classification for the differential split-sample
+
+```{r years}
+full_dates <- seq(per_start, per_end, by = "day")
+i_warm     <- seq(1L, warmup)
+i_full     <- seq.int(warmup + 1L, length(full_dates))
+i_base_cal <- which(full_dates >= as.Date("1982-01-01") &
+                       full_dates <= as.Date("2000-12-31"))
+i_base_val <- which(full_dates >= as.Date("2001-01-01") &
+                       full_dates <= as.Date("2014-12-31"))
+
+classify_years <- function(dt) {
+   d <- dt[i_base_cal]
+   yr <- as.integer(format(d$date, "%Y"))
+   ann <- data.table::data.table(year = yr, q = d$Qobs_mm)[
+      , .(n_ok = sum(!is.na(q)), q_mean = mean(q, na.rm = TRUE)), by = year]
+   ann[, valid := n_ok >= 300L]
+   med <- stats::median(ann[valid == TRUE]$q_mean)
+   list(ann = ann, median = med,
+        dry = ann[valid == TRUE & q_mean <  med]$year,
+        wet = ann[valid == TRUE & q_mean >= med]$year)
+}
+```
+
+## 4. Arm definitions (fixed by the pre-registration)
+
+```{r arms}
+arm_defs <- list(
+   DSP_dry_cal = list(cal_dry = TRUE,  val_dry = FALSE),
+   DSP_wet_cal = list(cal_dry = FALSE, val_dry = TRUE),
+   W_short     = list(cal = c("1989-01-01", "2000-12-31"),
+                      val = c("2001-01-01", "2014-12-31")),
+   W_early     = list(cal = c("1982-01-01", "1995-12-31"),
+                      val = c("1996-01-01", "2014-12-31")))
+cat("arms:", paste(names(arm_defs), collapse = ", "), "\n")
+```
+
+## 5. Arm results (computed by VALID_30_compute.R, read here)
+
+The 1,536 calibrations (192 catchments x 2 structures x 4 arms) are produced by
+`VALID_30_compute.R`: a resumable per-catchment cache and four PSOCK workers, about
+16 minutes of wall time. This notebook reads the assembled table and never
+recalibrates, so the verdict layer can be re-run in minutes.
+
+**Why the compute is a script and not a chunk.** A single render exceeded the
+wall-clock window available here, and a lost render must not lose work. The script
+caches one RDS per catchment under `data_processed/valid/.v3_arm_cache/` and resumes
+from the cache, so an interrupted job neither loses work nor double-counts.
+
+```{r read-arms}
+arm_fp <- file.path(valid_dir, "v3_arm_metrics_long.csv")
+valid_require_files(arm_fp, "VALID_30")
+arm_metrics <- data.table::fread(arm_fp, colClasses = list(character = "catchment"))
+arm_metrics[, value := as.numeric(value)]
+arm_metrics[, kge_valid := as.numeric(kge_valid)]
+year_classes <- data.table::fread(file.path(valid_dir, "v3_year_classes.csv"),
+                                  colClasses = list(character = "catchment"))
+cat("arm metric rows:", nrow(arm_metrics),
+    "| catchments:", data.table::uniqueN(arm_metrics$catchment), "\n")
+stopifnot(all(names(arm_defs) %in% arm_metrics$arm))
+print(arm_metrics[, .(n_catch = data.table::uniqueN(catchment), n_rows = .N),
+                  by = arm][order(arm)])
+```
+
+```{r failures}
+excl_fp <- file.path(valid_log_dir, "VALID_30_exclusions.csv")
+fails_dt <- if (file.exists(excl_fp))
+   data.table::fread(excl_fp, colClasses = list(character = "catchment")) else
+   data.table::data.table()
+if (nrow(fails_dt)) {
+   print(fails_dt[, .N, by = .(arm, reason)][order(arm, reason)])
+} else cat("no arm-level failures\n")
+print(year_classes[, .(mean_n_dry = round(mean(n_dry), 1),
+                       mean_n_wet = round(mean(n_wet), 1),
+                       mean_n_invalid = round(mean(n_invalid_years), 1))])
+```
+
+## 6. Skill per arm, with bootstrap CIs
+
+```{r skill-arm}
+am <- merge(arm_metrics, tercile_map, by = "catchment")
+
+valid_boot_begin()
+kge_arm <- am[metric == "logNSE", {
+   ci <- valid_boot_median(kge_valid)
+   .(n = as.integer(ci[["n"]]), median_kge = ci[["est"]],
+     ci_lo = ci[["lo"]], ci_hi = ci[["hi"]])
+}, by = .(arm, structure)][order(arm, structure)]
+print(kge_arm)
+
+valid_boot_begin()
+lnse_arm <- am[metric == "logNSE", {
+   ci <- valid_boot_median(value)
+   .(n = as.integer(ci[["n"]]), median_logNSE = ci[["est"]],
+     ci_lo = ci[["lo"]], ci_hi = ci[["hi"]])
+}, by = .(arm, structure, arid_tercile)][order(arm, structure, arid_tercile)]
+print(lnse_arm)
+```
+
+## 7. Divergence and the pre-registered guardrail, arm by arm
+
+```{r divergence-arm}
+div_of <- function(dt, label) {
+   w <- data.table::dcast(dt[!is.na(value)],
+                          catchment + arid_tercile + metric ~ structure,
+                          value.var = "value")
+   w <- w[!is.na(GR4J) & !is.na(GR6J)]
+   w[, div := GR6J - GR4J]
+   w[, .(objective = label, n = .N, median_div = stats::median(div)),
+     by = .(metric, arid_tercile)][order(metric, arid_tercile)]
+}
+
+check_conditions <- function(d) {
+   d <- data.table::copy(d)
+   d[, arid_tercile := as.character(arid_tercile)]
+   med <- data.table::dcast(d, metric ~ arid_tercile, value.var = "median_div")
+   nn  <- data.table::dcast(d, metric ~ arid_tercile, value.var = "n")
+   for (cc in c("dry", "intermediate", "wet")) {
+      if (is.null(med[[cc]])) med[, (cc) := NA_real_]
+      if (is.null(nn[[cc]]))  nn[, (cc) := 0L]
+   }
+   data.table::setkey(med, metric); data.table::setkey(nn, metric)
+   cond <- function(metric, id, what, expr) {
+      m <- med[metric]; k <- nn[metric]
+      data.table::data.table(cond_id = id, condition = what, metric = metric,
+                             n_dry = k$dry, n_int = k$intermediate, n_wet = k$wet,
+                             dry = m$dry, intermediate = m$intermediate,
+                             wet = m$wet, pass = isTRUE(eval(expr, list(m = m))))
+   }
+   rbind(
+      cond("mam7_bias",      1, "mam7 divergence negative",      quote(m$dry < 0 && m$intermediate < 0 && m$wet < 0)),
+      cond("q95_bias",       2, "q95 divergence negative",       quote(m$dry < 0 && m$intermediate < 0 && m$wet < 0)),
+      cond("lf_volume_bias", 3, "lf_volume divergence positive", quote(m$dry > 0 && m$intermediate > 0 && m$wet > 0)),
+      cond("mam7_bias",      4, "mam7 dry |div| largest",        quote(abs(m$dry) > abs(m$intermediate) && abs(m$dry) > abs(m$wet))),
+      cond("q95_bias",       5, "q95 dry |div| largest",         quote(abs(m$dry) > abs(m$intermediate) && abs(m$dry) > abs(m$wet))),
+      cond("lf_volume_bias", 6, "lf_volume dry |div| largest",   quote(abs(m$dry) > abs(m$intermediate) && abs(m$dry) > abs(m$wet))))
+}
+
+base_all <- merge(struct_metrics[, .(catchment, structure, metric, value)],
+                  tercile_map, by = "catchment")
+div_base <- div_of(base_all, "base")
+gr_base  <- check_conditions(div_base)
+
+div_arms <- data.table::rbindlist(lapply(names(arm_defs), function(a)
+   div_of(am[arm == a], a)))
+gr_arms <- data.table::rbindlist(lapply(names(arm_defs), function(a)
+   cbind(arm = a, check_conditions(div_of(am[arm == a], a)))))
+
+print(div_base)
+print(dcast(div_arms, metric + arid_tercile ~ objective, value.var = c("median_div", "n")))
+print(gr_arms[, .(arm, cond_id, n_dry, dry, intermediate, wet, pass)])
+
+arm_pass <- gr_arms[, .(n_pass = sum(pass), pass_all = all(pass)), by = arm]
+print(arm_pass)
+guardrail_pass <- all(arm_pass$pass_all)
+cat("\nGuardrail across the four arms:",
+    if (guardrail_pass) "PASS" else "FAIL", "\n")
+```
+
+## 8. Drought episodes (SPI-12, PROP_00 convention)
+
+```{r spi-fns}
+prop_min_month_days <- 0.8
+prop_min_months     <- 144
+
+prop_monthly <- function(dt, col) {
+   dt[, ym := format(as.Date(date), "%Y-%m")]
+   dt[, n_cal := .N, by = ym]
+   dt[, n_ok := sum(!is.na(get(col))), by = ym]
+   agg <- dt[, .(tot = if (n_ok[1] >= prop_min_month_days * n_cal[1])
+                    sum(get(col), na.rm = TRUE) else NA_real_,
+                 n_cal = n_cal[1], n_ok = n_ok[1]), by = ym]
+   agg[, date := as.Date(paste0(ym, "-01"))]
+   agg[order(date)][, .(date, ym, tot, n_cal, n_ok)]
+}
+prop_acc12 <- function(x) data.table::frollsum(x, n = 12, na.rm = FALSE)
+prop_standardize <- function(x) {
+   x <- x[is.finite(x)]
+   if (length(x) < prop_min_months) return(list(ok = FALSE, reason = "insufficient_months"))
+   if (any(x <= 0))                 return(list(ok = FALSE, reason = "zero_accumulation"))
+   m <- mean(x); v <- stats::var(x)
+   if (!is.finite(v) || v <= 0)     return(list(ok = FALSE, reason = "degenerate_variance"))
+   fit <- tryCatch(MASS::fitdistr(x, densfun = "gamma",
+                                  start = list(shape = max(m^2 / v, 0.01),
+                                               scale = max(v / m, 1e-8))),
+                   error = function(e) e)
+   if (inherits(fit, "error")) return(list(ok = FALSE, reason = "gamma_fit_failed"))
+   list(ok = TRUE, shape = fit$estimate[["shape"]], scale = fit$estimate[["scale"]])
+}
+prop_spi_value <- function(x, shape, scale)
+   stats::qnorm(stats::pgamma(x, shape = shape, scale = scale))
+```
+
+```{r spi-run}
+spi_rows <- list(); spi_fail <- list()
+for (id in ids) {
+   dt <- data.table::fread(file.path(hyd_inputs_dir, paste0(id, "_obs.csv")),
+                           select = c("date", "P_mm"))
+   mp <- prop_monthly(data.table::copy(dt), "P_mm")
+   acc <- mp[, .(date, acc = prop_acc12(tot))]
+   std <- prop_standardize(acc$acc)
+   if (!isTRUE(std$ok)) {
+      spi_fail[[length(spi_fail) + 1L]] <- data.table::data.table(
+         catchment = id, reason = std$reason)
+      next
+   }
+   acc[, spi := prop_spi_value(acc, std$shape, std$scale)]
+   spi_rows[[length(spi_rows) + 1L]] <- acc[!is.na(spi), .(catchment = id, date, spi)]
+}
+spi <- data.table::rbindlist(spi_rows)
+cat("SPI-12 series:", nrow(spi), "months | catchments:", data.table::uniqueN(spi$catchment),
+    "| failures:", length(spi_fail), "\n")
+if (length(spi_fail)) {
+   print(data.table::rbindlist(spi_fail)[, .N, by = reason])
+   for (i in seq_along(spi_fail))
+      valid_exclusion("VALID_30", spi_fail[[i]]$catchment,
+                      paste0("spi_", spi_fail[[i]]$reason), "SPI-12 not computable")
+}
+```
+
+```{r episodes}
+win <- spi[date >= as.Date("2001-01-01") & date <= as.Date("2014-12-31")]
+share_dry <- win[, .(n_valid = sum(!is.na(spi)),
+                     share_dry = mean(spi <= -1.5, na.rm = TRUE)), by = date]
+nat_months <- share_dry[share_dry >= 0.30][order(date)]
+cat("national drought months (>= 30 % of catchments with SPI-12 <= -1.5):", nrow(nat_months), "\n")
+
+# group into episodes: consecutive months, gaps of at most one month merge
+episodes <- data.table()
+if (nrow(nat_months)) {
+   m <- nat_months$date
+   grp <- cumsum(c(TRUE, diff(m) > 62))       # > 1 month apart starts a new group
+   ep <- data.table::data.table(date = m, grp = grp)[
+      , .(start = min(date), end = max(date), n_months = .N), by = grp]
+   ep[, keep := n_months >= 2L]
+   data.table::setorder(ep, start)
+   episodes <- ep[keep == TRUE, .(start, end, n_months)]
+   if (nrow(episodes)) episodes[, episode := paste0("E", seq_len(.N))]
+   episodes <- episodes[, .(episode, start, end, n_months)]
+}
+print(episodes)
+if (nrow(episodes) == 0) cat("no multi-month episode survived the rule\n")
+```
+
+## 9. Event vs non-event skill (base-case parameters, cached series)
+
+```{r event-metrics}
+longest_run <- function(x) {
+   x <- as.logical(x); x[is.na(x)] <- FALSE
+   r <- rle(x)
+   if (!any(r$values)) 0L else max(r$lengths[r$values])
+}
+win_metrics <- function(dates, o, s, q90_full, in_win) {
+   roll_o <- data.table::frollmean(o, n = low_spell_w)
+   roll_s <- data.table::frollmean(s, n = low_spell_w)
+   mo <- suppressWarnings(min(roll_o[in_win], na.rm = TRUE))
+   ms <- suppressWarnings(min(roll_s[in_win], na.rm = TRUE))
+   mam7 <- if (is.finite(mo) && mo > 0) 100 * (ms - mo) / mo else NA_real_
+   lo <- longest_run(o[in_win] < q90_full)
+   ls <- longest_run(s[in_win] < q90_full)
+   spell <- if (lo > 0) ls / lo else NA_real_
+   c(mam7_window_bias = mam7, spell_ratio_window = spell)
+}
+
+event_rows <- list(); ne_rows <- list()
+if (nrow(episodes)) {
+   for (id in ids) {
+      sv <- readRDS(file.path(series_dir, paste0(id, ".rds")))
+      q90_full <- stats::quantile(sv$qobs, probs = low_q90_prob, names = FALSE,
+                                  type = 7, na.rm = TRUE)
+      spi_id <- win[catchment == id]
+      for (e in seq_len(nrow(episodes))) {
+         emonths <- seq(episodes$start[e], episodes$end[e], by = "month")
+         in_drought <- any(spi_id[date %in% emonths]$spi <= -1.5, na.rm = TRUE)
+         if (!isTRUE(in_drought)) next
+         in_win <- sv$dates >= episodes$start[e] & sv$dates <= episodes$end[e]
+         for (st in c("GR4J", "GR6J")) {
+            s <- if (st == "GR4J") sv$qsim_gr4j else sv$qsim_gr6j
+            mm <- win_metrics(sv$dates, sv$qobs, s, q90_full, in_win)
+            event_rows[[length(event_rows) + 1L]] <- data.table::data.table(
+               episode = episodes$episode[e], start = episodes$start[e],
+               end = episodes$end[e], catchment = id, structure = st,
+               mam7_window_bias = mm[["mam7_window_bias"]],
+               spell_ratio_window = mm[["spell_ratio_window"]])
+         }
+      }
+      # non-event: days in no national drought month
+      in_any <- sv$dates %in% nat_months$date
+      ne <- !in_any
+      if (sum(ne) > 0) {
+         for (st in c("GR4J", "GR6J")) {
+            s <- if (st == "GR4J") sv$qsim_gr4j else sv$qsim_gr6j
+            mm <- win_metrics(sv$dates, sv$qobs, s, q90_full, ne)
+            ne_rows[[length(ne_rows) + 1L]] <- data.table::data.table(
+               catchment = id, structure = st,
+               mam7_window_bias = mm[["mam7_window_bias"]],
+               spell_ratio_window = mm[["spell_ratio_window"]])
+         }
+      }
+   }
+}
+events <- data.table::rbindlist(event_rows)
+nonev  <- data.table::rbindlist(ne_rows)
+if (nrow(events)) {
+   print(events[, .(n_catch = data.table::uniqueN(catchment)),
+                by = .(episode, start, end)][order(start)])
+}
+```
+
+```{r event-summary}
+valid_boot_begin()
+ev_sum <- if (nrow(events)) events[, {
+   a <- valid_boot_median(mam7_window_bias); b <- valid_boot_median(spell_ratio_window)
+   .(n = as.integer(a[["n"]]),
+     mam7_median = a[["est"]], mam7_lo = a[["lo"]], mam7_hi = a[["hi"]],
+     spell_median = b[["est"]], spell_lo = b[["lo"]], spell_hi = b[["hi"]])
+}, by = .(episode, structure)][order(episode, structure)] else data.table()
+print(ev_sum)
+
+valid_boot_begin()
+ne_sum <- if (nrow(nonev)) nonev[, {
+   a <- valid_boot_median(mam7_window_bias); b <- valid_boot_median(spell_ratio_window)
+   .(n = as.integer(a[["n"]]),
+     mam7_median = a[["est"]], mam7_lo = a[["lo"]], mam7_hi = a[["hi"]],
+     spell_median = b[["est"]], spell_lo = b[["lo"]], spell_hi = b[["hi"]])
+}, by = structure][order(structure)] else data.table()
+print(ne_sum)
+```
+
+## 10. Write tables
+
+```{r write}
+valid_write_csv(kge_arm, file.path(valid_dir, "v3_kge_by_arm.csv"))
+valid_write_csv(lnse_arm, file.path(valid_dir, "v3_lognse_by_arm.csv"))
+valid_write_csv(div_arms, file.path(valid_dir, "v3_divergence_by_arm.csv"))
+valid_write_csv(gr_arms, file.path(valid_dir, "v3_guardrail_conditions.csv"))
+valid_write_csv(arm_metrics, file.path(valid_dir, "v3_arm_metrics_long.csv"))
+valid_write_csv(year_classes, file.path(valid_dir, "v3_year_classes.csv"))
+valid_write_csv(share_dry, file.path(valid_dir, "v3_national_drought_share_by_month.csv"))
+valid_write_csv(nat_months, file.path(valid_dir, "v3_national_drought_months.csv"))
+valid_write_csv(episodes, file.path(valid_dir, "v3_drought_episodes.csv"))
+valid_write_csv(events, file.path(valid_dir, "v3_drought_events.csv"))
+valid_write_csv(ev_sum, file.path(valid_dir, "v3_event_summary.csv"))
+valid_write_csv(ne_sum, file.path(valid_dir, "v3_nonevent_summary.csv"))
+cat("tables written\n")
+```
+
+## 11. Verdict
+
+```{r verdict}
+fmt <- function(x, d = 3) formatC(x, format = "f", digits = d)
+fail_txt <- function(g) {
+   f <- g[pass == FALSE]
+   if (!nrow(f)) return("none")
+   paste(sprintf("%d (%s: dry %s)", f$cond_id, f$metric, fmt(f$dry, 1)), collapse = "; ")
+}
+
+kge_lines <- c(
+   "| arm | structure | n | median validation KGE | 95 % CI |",
+   "|---|---|---:|---:|---|",
+   sprintf("| %s | %s | %d | %s | [%s, %s] |", kge_arm$arm, kge_arm$structure,
+           kge_arm$n, fmt(kge_arm$median_kge), fmt(kge_arm$ci_lo), fmt(kge_arm$ci_hi)))
+
+gr_lines <- c(
+   "| arm | conditions passed | n (dry/int/wet) | dry mam7 (pp) | dry q95 (pp) | dry lf_volume (pp) | failed conditions |",
+   "|---|---:|---|---:|---:|---:|---|")
+for (a in names(arm_defs)) {
+   g <- gr_arms[arm == a]
+   gr_lines <- c(gr_lines, sprintf("| %s | %d of 6 | %d/%d/%d | %s | %s | %s | %s |", a,
+                                   sum(g$pass), g[cond_id == 1]$n_dry,
+                                   g[cond_id == 1]$n_int, g[cond_id == 1]$n_wet,
+                                   fmt(g[cond_id == 1]$dry, 1),
+                                   fmt(g[cond_id == 2]$dry, 1),
+                                   fmt(g[cond_id == 3]$dry, 1),
+                                   fail_txt(g)))
+}
+
+flip_lf    <- gr_arms[cond_id == 3 & pass == FALSE]$arm
+flip_mam7  <- gr_arms[cond_id == 1 & pass == FALSE]$arm
+flip_q95   <- gr_arms[cond_id == 2 & pass == FALSE]$arm
+sh_2009    <- share_dry[as.integer(format(date, "%Y")) == 2009,
+                        max(share_dry, na.rm = TRUE)]
+
+ep_lines <- if (nrow(episodes) && nrow(events)) c(
+   "| episode | start | end | months | catchments in drought | catchments with a defined metric |",
+   "|---|---|---|---:|---:|---:|",
+   sprintf("| %s | %s | %s | %d | %d | %d |", episodes$episode,
+           format(episodes$start), format(episodes$end), episodes$n_months,
+           sapply(episodes$episode, function(e) data.table::uniqueN(events[episode == e]$catchment)),
+           sapply(episodes$episode, function(e)
+              data.table::uniqueN(events[episode == e & !is.na(mam7_window_bias)]$catchment)))) else
+   c("No national drought episode with catchments in drought was identified by the pre-registered rule.")
+
+ev_lines <- if (nrow(ev_sum)) c(
+   "| episode | structure | n | median mam7 window bias (pp) | 95 % CI | median spell ratio | 95 % CI |",
+   "|---|---|---:|---:|---|---:|---|",
+   sprintf("| %s | %s | %d | %s | [%s, %s] | %s | [%s, %s] |",
+           ev_sum$episode, ev_sum$structure, ev_sum$n,
+           fmt(ev_sum$mam7_median, 1), fmt(ev_sum$mam7_lo, 1), fmt(ev_sum$mam7_hi, 1),
+           fmt(ev_sum$spell_median, 3), fmt(ev_sum$spell_lo, 3), fmt(ev_sum$spell_hi, 3))) else
+   "No event-level statistics: no episode with catchments in drought."
+
+ne_lines <- if (nrow(ne_sum)) c(
+   "| period | structure | n | median mam7 window bias (pp) | median spell ratio |",
+   "|---|---|---:|---:|---:|",
+   sprintf("| non-event days | %s | %d | %s | %s |", ne_sum$structure, ne_sum$n,
+           fmt(ne_sum$mam7_median, 1), fmt(ne_sum$spell_median, 3))) else ""
+
+best_kge <- kge_arm[, .SD[which.max(median_kge)], by = structure]
+worst_kge <- kge_arm[, .SD[which.min(median_kge)], by = structure]
+
+verdict_lines <- c(
+   "# V3 verdict -- differential split-sample, epoch robustness, drought events",
+   "",
+   sprintf("**Date:** %s | metric_version %s | task V3 (hess_revision_work_package.md section 4)",
+           format(Sys.time(), "%Y-%m-%d %H:%M:%S"), metric_version),
+   sprintf("**Roster:** 192 catchments, both structures; pre-registration `%s` (md5 `%s`).",
+           basename(prereg_path), prereg_md5),
+   "",
+   "## 1. Skill per arm",
+   "",
+   kge_lines,
+   "",
+   sprintf("KGE moves from a median of %s (%s, %s) to %s (%s, %s) across arms; the differential split-sample is the demanding case because the calibration years are deliberately unrepresentative of the validation years.",
+           fmt(best_kge[structure == "GR4J"]$median_kge), best_kge[structure == "GR4J"]$arm, "GR4J",
+           fmt(worst_kge[structure == "GR4J"]$median_kge), worst_kge[structure == "GR4J"]$arm, "GR4J"),
+   "",
+   "## 2. H2 guardrail across arms (pre-registered: sign and ordering must not flip)",
+   "",
+   "Base case at 192 catchments, for reference:",
+   "",
+   "| # | condition | n (dry/int/wet) | dry | intermediate | wet | pass |",
+   "|---|---|---|---:|---:|---:|---|",
+   sprintf("| %d | %s | %d/%d/%d | %s | %s | %s | %s |",
+           gr_base$cond_id, gr_base$condition, gr_base$n_dry, gr_base$n_int,
+           gr_base$n_wet, fmt(gr_base$dry, 1), fmt(gr_base$intermediate, 1),
+           fmt(gr_base$wet, 1), ifelse(gr_base$pass, "yes", "NO")),
+   "",
+   gr_lines,
+   "",
+   sprintf("**Guardrail verdict: %s.** %s", if (guardrail_pass) "PASS" else "FAIL",
+           if (guardrail_pass)
+              "The sign and the dry-tercile ordering of the H2 divergence hold in all four arms."
+           else
+              "At least one arm reverses the sign or the dry-tercile ordering of the H2 divergence, so the divergence is not stable across calibration condition or window."),
+   "",
+   sprintf("Which conditions fail where: mam7 in %s; q95 in %s; lf_volume in %s.",
+           if (length(flip_mam7)) paste(flip_mam7, collapse = ", ") else "no arm",
+           if (length(flip_q95)) paste(flip_q95, collapse = ", ") else "no arm",
+           if (length(flip_lf)) paste(flip_lf, collapse = ", ") else "no arm"),
+   "",
+   sprintf("The lf_volume sign reverses in %d of the 4 arms. W_short validates on exactly the base validation window (2001-2014) and differs from base only in the calibration window (1989-2000 instead of 1982-2000), so for that arm the reversal cannot be a validation-period artefact: it is caused by how many years calibrate the model. That is the strongest form of the negative result and must be stated as such.",
+           length(flip_lf)),
+   "",
+   "## 3. Drought episodes and event skill",
+   "",
+   ep_lines,
+   "",
+   sprintf("Episode detection is strict by design: the pre-registered rule requires >= 30 %% of the 192 catchments below SPI-12 -1.5. Under it only the 2002-2003 episodes qualify; 2009 peaks at %.0f %% of catchments and does not enter. The rule is not relaxed after the fact, but the 2009 shortfall is disclosed so a reader can see what the threshold excludes.",
+           100 * sh_2009),
+   "",
+   ev_lines,
+   "",
+   ne_lines,
+   "",
+   sprintf("The event statistics keep %s catchments per episode out of the %s in drought: the window %% bias is undefined where the observed window minimum is zero, which is common in dry catchments. The non-event arm keeps %s of 192 for the same reason. Both arms are therefore selected toward catchments with perennial flow, and the event/non-event contrast must be read as a comparison within that subset, not across the roster.",
+           paste(ev_sum$n, collapse = " / "),
+           paste(sapply(episodes$episode, function(e) data.table::uniqueN(events[episode == e]$catchment)), collapse = " / "),
+           if (nrow(ne_sum)) unique(ne_sum$n) else 0L),
+   "",
+   "Event metrics use thresholds fixed on the full 2001-2014 window, so event and non-event days are comparable; the window variants are not the annual metrics of section 5 and are labelled as such.",
+   "",
+   "## 4. Reproduction",
+   "",
+   sprintf("- Arm metrics: %d rows over %d catchments; arm failures %d (logged to `data_processed/logs/VALID_30_exclusions.csv`).",
+           nrow(arm_metrics), data.table::uniqueN(arm_metrics$catchment), nrow(fails_dt)),
+   sprintf("- Bootstrap: %d resamples, unit = %s, seed = %d.", valid_boot_n, valid_boot_unit, valid_seed),
+   sprintf("- Year classification: mean dry years %s, mean wet years %s, mean invalid years %s per catchment.",
+           fmt(mean(year_classes$n_dry), 1), fmt(mean(year_classes$n_wet), 1),
+           fmt(mean(year_classes$n_invalid_years), 1)),
+   "- Guardrail 1 digest of executed results verified at the end of this notebook; pre-registration hash re-checked.",
+   "")
+
+valid_write_lines(verdict_lines, file.path(valid_dir, "v3_verdict.md"))
+cat("verdict written\n")
+```
+
+## 12. Close-out
+
+```{r closeout}
+valid_digest_check()
+stopifnot(identical(valid_hash(prereg_path), prereg_md5))
+cat("pre-registration unchanged:", prereg_md5, "\n")
+```

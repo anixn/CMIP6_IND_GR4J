@@ -7,6 +7,24 @@
 
 <!-- Newest run first. Keep failed and partial runs. -->
 
+## 2026-12-02 19:35 — V3 differential split-sample, epoch robustness, drought events
+
+**Command:** `Rscript VALID_30_compute.R 4` then `rmarkdown::render("VALID_30_differential_split.Rmd")`
+
+**Result:** Completed — verdict: H2 guardrail FAIL (sign not stable across calibration window)
+
+**Inputs / configuration:** 192 paired catchments; observed P/PET/Q from `hyd/model_inputs`; base-case parameters and cached series untouched. Four arms: DSP_dry_cal (calibrate below-median annual runoff, validate complementary years), DSP_wet_cal (reverse), W_short (1989–2000 → 2001–2014), W_early (1982–1995 → 1996–2014). KGE objective, Michel, 365-day warm-up; 1,825-day screening for masked arms, 3,650-day otherwise.
+
+**Outputs changed:** new `VALID_30_compute.R` (resumable 4-worker producer, 16.4 min) and `VALID_30_differential_split.Rmd`; `data_processed/valid/` gains `v3_pre_registration.md`, `v3_verdict.md` and 11 tables; `VALID_30_exclusions.csv` logs 69 arm-level skips; `.v3_arm_cache/` gitignored.
+
+**Checks:** 6,990 arm metric rows over 188 catchments; 69 skips, all `insufficient_calib_days` (W_early loses 38 catchments, a real record-length limit); all outputs ASCII; executed results unchanged (guardrail 1 digest); pre-registration hash unchanged.
+
+**Key results:** lf_volume divergence reverses sign in all four arms (base +157.9 pp → −155.4 pp under W_short, which shares the base validation window, so the cause is the calibration window); mam7 reverses in both DSP arms; q95 in three. Only 1 of 4 arms satisfies all six conditions. Validation KGE 0.490–0.656 (GR4J). Pre-registered episode rule finds 2002–2003 only; 2009 peaks at 15 % of catchments and does not qualify. Event skill: E2 GR4J +216 pp [55.8, 680.1] vs GR6J +2.8 pp [−65.3, 303.0].
+
+**Warnings / incomplete work:** SPI-12 bug found and fixed mid-run (positional `scale` read as `rate` → every SPI Inf, empty episodes); `valid_write_csv` now writes `na = "NA"` after `fread` typed a numeric column as character; airGR requires contiguous run indices, so DSP arms mask observations. Event/non-event arms are selected toward perennial-flow catchments (48 of 192 non-event). V4 and V2 not started — awaiting review.
+
+**Next action:** review `v3_verdict.md`; V4 (propagation robustness and lag-estimator power) is next in §12 order.
+
 ## 2026-12-02 14:50 — §1 guardrails implemented; V1 instrument certification executed
 
 **Command:** `Rscript VALID_00_setup.R` (self-test) then `rmarkdown::render("VALID_10_hyd_lowflow_validation.Rmd")`

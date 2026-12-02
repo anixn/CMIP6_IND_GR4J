@@ -266,7 +266,7 @@ valid_write_lines <- function(lines, path) {
 }
 
 valid_write_csv <- function(dt, path) {
-   data.table::fwrite(dt, path)
+   data.table::fwrite(dt, path, na = "NA")
    raw <- readBin(path, "raw", file.size(path))
    if (any(raw > as.raw(127)))
       stop("guardrail 11: non-ASCII byte in ", basename(path), call. = FALSE)

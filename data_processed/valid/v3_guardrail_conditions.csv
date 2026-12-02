@@ -1,0 +1,25 @@
+arm,cond_id,condition,metric,n_dry,n_int,n_wet,dry,intermediate,wet,pass
+"DSP_dry_cal",1,"mam7 divergence negative","mam7_bias",32,39,42,12.9094550442673,29.6008113370041,7.79312521982329,FALSE
+"DSP_dry_cal",2,"q95 divergence negative","q95_bias",17,33,39,-51.1754734161042,40.8676788558777,10.9055720592958,FALSE
+"DSP_dry_cal",3,"lf_volume divergence positive","lf_volume_bias",22,37,40,-13.3008692991041,35.3765843391982,14.6178756208251,FALSE
+"DSP_dry_cal",4,"mam7 dry |div| largest","mam7_bias",32,39,42,12.9094550442673,29.6008113370041,7.79312521982329,FALSE
+"DSP_dry_cal",5,"q95 dry |div| largest","q95_bias",17,33,39,-51.1754734161042,40.8676788558777,10.9055720592958,TRUE
+"DSP_dry_cal",6,"lf_volume dry |div| largest","lf_volume_bias",22,37,40,-13.3008692991041,35.3765843391982,14.6178756208251,FALSE
+"DSP_wet_cal",1,"mam7 divergence negative","mam7_bias",29,38,41,-330.502170311639,19.4579329510002,-106.922498589567,FALSE
+"DSP_wet_cal",2,"q95 divergence negative","q95_bias",16,34,36,-292.254849418922,28.8276424326939,-106.463724902835,FALSE
+"DSP_wet_cal",3,"lf_volume divergence positive","lf_volume_bias",19,36,37,-161.318592207628,22.9415389913222,-44.099249742834,FALSE
+"DSP_wet_cal",4,"mam7 dry |div| largest","mam7_bias",29,38,41,-330.502170311639,19.4579329510002,-106.922498589567,TRUE
+"DSP_wet_cal",5,"q95 dry |div| largest","q95_bias",16,34,36,-292.254849418922,28.8276424326939,-106.463724902835,TRUE
+"DSP_wet_cal",6,"lf_volume dry |div| largest","lf_volume_bias",19,36,37,-161.318592207628,22.9415389913222,-44.099249742834,TRUE
+"W_short",1,"mam7 divergence negative","mam7_bias",28,46,51,-312.79999538065,-15.1232566480178,-36.9712769061441,TRUE
+"W_short",2,"q95 divergence negative","q95_bias",7,31,32,-133.625898101665,16.5585991706989,-67.1890431114693,FALSE
+"W_short",3,"lf_volume divergence positive","lf_volume_bias",8,36,34,-155.412409113974,24.3481558223161,-4.50017390006102,FALSE
+"W_short",4,"mam7 dry |div| largest","mam7_bias",28,46,51,-312.79999538065,-15.1232566480178,-36.9712769061441,TRUE
+"W_short",5,"q95 dry |div| largest","q95_bias",7,31,32,-133.625898101665,16.5585991706989,-67.1890431114693,TRUE
+"W_short",6,"lf_volume dry |div| largest","lf_volume_bias",8,36,34,-155.412409113974,24.3481558223161,-4.50017390006102,TRUE
+"W_early",1,"mam7 divergence negative","mam7_bias",29,39,47,-360.912069333398,-5.62439555801011,-12.4780268089238,TRUE
+"W_early",2,"q95 divergence negative","q95_bias",9,27,30,-124.607423725431,-0.1805232778201,-2.07638417035045,TRUE
+"W_early",3,"lf_volume divergence positive","lf_volume_bias",12,30,34,-95.847265678294,12.4650926205266,43.4511789943874,FALSE
+"W_early",4,"mam7 dry |div| largest","mam7_bias",29,39,47,-360.912069333398,-5.62439555801011,-12.4780268089238,TRUE
+"W_early",5,"q95 dry |div| largest","q95_bias",9,27,30,-124.607423725431,-0.1805232778201,-2.07638417035045,TRUE
+"W_early",6,"lf_volume dry |div| largest","lf_volume_bias",12,30,34,-95.847265678294,12.4650926205266,43.4511789943874,TRUE
