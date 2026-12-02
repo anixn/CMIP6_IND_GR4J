@@ -1,0 +1,660 @@
+---
+title: "VALID 10 -- Instrument certification: low-flow validation of GR4J and GR6J"
+subtitle: "Task V1 (hess_revision_work_package.md section 2) -- is the instrument fit to arbitrate GCM low-flow skill?"
+output:
+   html_document:
+      css: style_academic.css
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      comment = "#>")
+source("VALID_00_setup.R")
+suppressMessages(library(airGR))
+suppressMessages(library(data.table))
+```
+
+# Notebook VALID_10 -- does the instrument have low-flow skill?
+
+**Why this exists.** The paper reports whole-flow validation KGE (median 0.54) and
+then uses GR4J/GR6J to rank CMIP6 models on low-flow skill. A referee is entitled
+to ask whether the instrument itself has low-flow skill out of sample. V1 answers
+that question directly, on the same 192 catchments, with the same metric_version
+v1 definitions used everywhere else, and then tests whether the H2 divergence
+pattern survives a low-flow-weighted calibration objective.
+
+Nothing in `data_processed/lowflow`, `gr6j`, `prop`, `decomp` or `bench` is
+written. All outputs go to `data_processed/valid/`.
+
+## 0. Pre-registration gate (guardrail 8)
+
+```{r prereg-gate}
+prereg_path <- valid_require_preregistration("v1")
+prereg_md5  <- valid_hash(prereg_path)
+```
+
+## 1. Constants and metric functions (identical to GR6J_30 / LOWFLOW_00, v1)
+
+```{r constants}
+hyd_inputs_dir  <- file.path(valid_root, "data_processed", "hyd", "model_inputs")
+gr4j_params_dir <- file.path(valid_root, "data_processed", "hyd", "params")
+gr6j_params_dir <- file.path(valid_root, "data_processed", "gr6j", "params")
+series_dir      <- file.path(valid_root, "data_processed", "gr6j", "series")
+struct_metrics_fp <- file.path(valid_root, "data_processed", "gr6j", "struct_metrics.csv")
+
+metric_version    <- "v1"
+low_metrics_vec   <- c("logNSE", "q95_bias", "lf_volume_bias",
+                       "dry_spell_bias", "mam7_bias")
+low_eval_start    <- as.Date("2001-01-01")
+low_eval_end      <- as.Date("2014-12-31")
+low_min_eval_days <- 3068
+low_log_eps       <- 0.01
+low_q90_prob      <- 0.10
+low_q95_prob      <- 0.05
+low_spell_w       <- 7
+
+hyd_calib_start <- as.Date("1981-01-01")
+hyd_calib_end   <- as.Date("2000-12-31")
+hyd_period_end  <- as.Date("2014-12-31")
+hyd_warmup_days <- 365L
+```
+
+```{r metric-fns}
+low_pairs <- function(dates, o, s) {
+   keep <- !is.na(o) & !is.na(s)
+   data.table::data.table(date = dates, o = o, s = s)[keep]
+}
+low_logNSE <- function(o, s) {
+   ol <- log10(o + low_log_eps); sl <- log10(s + low_log_eps)
+   if (length(ol) < 365 || stats::sd(ol) == 0) return(NA_real_)
+   1 - sum((sl - ol)^2) / sum((ol - mean(ol))^2)
+}
+low_q95_bias <- function(o, s) {
+   q95_o <- stats::quantile(o, probs = low_q95_prob, names = FALSE, type = 7)
+   if (!is.finite(q95_o) || q95_o <= 0) return(NA_real_)
+   q95_s <- stats::quantile(s, probs = low_q95_prob, names = FALSE, type = 7)
+   100 * (q95_s - q95_o) / q95_o
+}
+low_volume_bias <- function(pairs, q90_o) {
+   i_low <- pairs$o <= q90_o
+   vol_o <- sum(pairs$o[i_low]); vol_s <- sum(pairs$s[i_low])
+   if (vol_o <= 0) return(NA_real_)
+   100 * (vol_s - vol_o) / vol_o
+}
+low_dry_spell_bias <- function(pairs, q90_o) {
+   below_o <- pairs$o < q90_o; below_s <- pairs$s < q90_o
+   yr <- as.integer(format(pairs$date, "%Y"))
+   spell_year_max <- function(below, years) {
+      tapply(below, years, function(b) {
+         r <- rle(as.logical(b))
+         if (!any(r$values)) 0L else max(r$lengths[r$values])
+      })
+   }
+   mo <- mean(spell_year_max(below_o, yr)); ms <- mean(spell_year_max(below_s, yr))
+   if (!is.finite(mo) || mo <= 0) return(NA_real_)
+   100 * (ms - mo) / mo
+}
+low_mam7_bias <- function(pairs) {
+   yr <- as.integer(format(pairs$date, "%Y"))
+   roll_o <- data.table::frollmean(pairs$o, n = low_spell_w)
+   roll_s <- data.table::frollmean(pairs$s, n = low_spell_w)
+   mam7 <- function(roll, years) {
+      ym <- tapply(roll, years, min, na.rm = TRUE)
+      ym <- ym[is.finite(ym)]
+      if (!length(ym)) NA_real_ else mean(ym)
+   }
+   mo <- mam7(roll_o, yr); ms <- mam7(roll_s, yr)
+   if (!is.finite(mo) || mo <= 0) return(NA_real_)
+   100 * (ms - mo) / mo
+}
+low_metrics_of <- function(dates, o, s) {
+   pairs <- low_pairs(dates, o, s)
+   if (nrow(pairs) < low_min_eval_days) return(setNames(rep(NA_real_, 5),
+                                                        low_metrics_vec))
+   q90_o <- stats::quantile(pairs$o, probs = low_q90_prob, names = FALSE, type = 7)
+   setNames(c(
+      low_logNSE(pairs$o, pairs$s),
+      low_q95_bias(pairs$o, pairs$s),
+      low_volume_bias(pairs, q90_o),
+      low_dry_spell_bias(pairs, q90_o),
+      low_mam7_bias(pairs)), low_metrics_vec)
+}
+```
+
+## 2. Roster and reproducibility check
+
+The metric layer is recomputed from the cached validation series and then
+checked against the executed `struct_metrics.csv`. A mismatch would mean the
+validation layer is not reproducible from its own inputs, and the run stops.
+
+```{r roster}
+ids <- sort(sub("[.]rds$", "", list.files(series_dir, pattern = "[.]rds$")))
+valid_claim_n(length(ids), "calibrated", "paired GR4J/GR6J roster")
+stopifnot(length(ids) == 192L)
+
+struct_metrics <- data.table::fread(struct_metrics_fp,
+                                    colClasses = list(character = "catchment"))
+tercile_map <- unique(struct_metrics[, .(catchment, arid_tercile)])
+stopifnot(nrow(tercile_map) == 192L)
+print(tercile_map[, .N, by = arid_tercile][order(arid_tercile)])
+```
+
+```{r recompute}
+recomp <- data.table::rbindlist(lapply(ids, function(id) {
+   s <- readRDS(file.path(series_dir, paste0(id, ".rds")))
+   m4 <- low_metrics_of(s$dates, s$qobs, s$qsim_gr4j)
+   m6 <- low_metrics_of(s$dates, s$qobs, s$qsim_gr6j)
+   data.table::data.table(
+      catchment = id,
+      structure = rep(c("GR4J", "GR6J"), each = 5L),
+      metric    = rep(low_metrics_vec, 2L),
+      value     = c(m4, m6))
+}))
+
+chk <- merge(recomp, struct_metrics[, .(catchment, structure, metric,
+                                        value_exec = value)],
+             by = c("catchment", "structure", "metric"))
+chk[, delta := abs(value - value_exec)]
+max_delta <- max(chk$delta, na.rm = TRUE)
+cat("recomputed metric rows:", nrow(recomp), "| merged:", nrow(chk),
+    "| max |delta| vs executed struct_metrics:", format(max_delta, digits = 3), "\n")
+if (!(max_delta < 1e-4))
+   stop("VALID_10: recomputed metrics do not reproduce struct_metrics")
+```
+
+## 3. Per-tercile low-flow skill, both structures, with catchment bootstrap
+
+One RNG stream from seed 20261118 for the whole table, consumed in table order
+(structure x tercile x metric), so the table is exactly reproducible.
+
+```{r skill}
+recomp <- merge(recomp, tercile_map, by = "catchment")
+recomp[, arid_tercile := factor(arid_tercile,
+                                levels = c("dry", "intermediate", "wet"))]
+data.table::setkey(recomp, structure, arid_tercile, metric, catchment)
+
+valid_boot_begin()
+skill <- recomp[, {
+   ci <- valid_boot_median(value)
+   .(n = as.integer(ci[["n"]]),
+     median = ci[["est"]], ci_lo = ci[["lo"]], ci_hi = ci[["hi"]])
+}, by = .(structure, arid_tercile, metric)]
+
+skill[, `:=`(metric_version = metric_version,
+             boot_n = valid_boot_n, boot_unit = valid_boot_unit,
+             seed = valid_seed)]
+skill[, arid_tercile := as.character(arid_tercile)]
+print(skill[order(metric, structure, arid_tercile)])
+```
+
+```{r skill-share}
+# share of catchments with positive logNSE (skill beats the observed mean)
+valid_boot_begin()
+lnse <- recomp[metric == "logNSE"]
+share_tab <- lnse[, {
+   ci <- valid_boot_share(value > 0)
+   .(n = as.integer(ci[["n"]]), share_positive = ci[["est"]],
+     ci_lo = ci[["lo"]], ci_hi = ci[["hi"]])
+}, by = .(structure, arid_tercile)]
+share_tab[, arid_tercile := as.character(arid_tercile)]
+print(share_tab[order(structure, arid_tercile)])
+```
+
+## 4. Ephemeral-catchment degeneracy (declared in the pre-registration)
+
+`dry_spell_bias` returns exactly -100 % when the simulated series never falls
+below the observed Q90, and NA when the observed mean annual spell is 0. Both
+are metric-definition outcomes, not skill findings, and are counted here.
+
+```{r ephemeral}
+eph <- recomp[metric == "dry_spell_bias", .(
+   n = .N,
+   n_defined = sum(!is.na(value)),
+   n_na = sum(is.na(value)),
+   n_minus100 = sum(!is.na(value) & value <= -99.999),
+   share_minus100_of_defined =
+      if (sum(!is.na(value)) > 0)
+         round(100 * mean(value[!is.na(value)] <= -99.999), 1) else NA_real_
+), by = .(structure, arid_tercile)]
+eph[, arid_tercile := as.character(arid_tercile)]
+print(eph[order(structure, arid_tercile)])
+
+# how many catchments have an undefined Q95 denominator (ephemeral observed flow)
+q95_na <- recomp[metric == "q95_bias", .(
+   n = .N, n_defined = sum(!is.na(value)), n_na = sum(is.na(value)),
+   n_minus100 = sum(!is.na(value) & value <= -99.999)),
+   by = .(structure, arid_tercile)]
+q95_na[, arid_tercile := as.character(arid_tercile)]
+print(q95_na[order(structure, arid_tercile)])
+```
+
+## 5. Calibration-objective robustness -- subset fixed by the pre-registration
+
+Rule: within each tercile, ascending gauge id, first 20 -> 20/20/20 = 60
+catchments. Metric-independent, so it cannot be tuned toward a result.
+
+```{r subset}
+subset_ids <- tercile_map[order(arid_tercile, catchment)][, .SD[1:20],
+                                                          by = arid_tercile]
+stopifnot(nrow(subset_ids) == 60L)
+print(subset_ids[, .N, by = arid_tercile][order(arid_tercile)])
+cat("first ids per tercile:\n"); print(subset_ids[, .(ids = paste(head(catchment, 3),
+                                                                  collapse = ", ")),
+                                                  by = arid_tercile])
+```
+
+```{r composite-criterion}
+# J = 0.5*(1-KGE) + 0.5*(1-logNSE)  <=>  maximised criterion 0.5*KGE + 0.5*logNSE
+crit_composite <- function(InputsCrit, OutputsModel, warnings = TRUE,
+                           verbose = TRUE) {
+   o <- InputsCrit$Obs; s <- OutputsModel$Qsim
+   keep <- !is.na(o) & !is.na(s); o <- o[keep]; s <- s[keep]
+   r <- stats::cor(o, s); a <- stats::sd(s) / stats::sd(o); b <- mean(s) / mean(o)
+   kge <- 1 - sqrt((r - 1)^2 + (a - 1)^2 + (b - 1)^2)
+   ol <- log10(o + low_log_eps); sl <- log10(s + low_log_eps)
+   lnse <- 1 - sum((sl - ol)^2) / sum((ol - mean(ol))^2)
+   structure(list(
+      CritValue = 0.5 * kge + 0.5 * lnse,
+      CritName = "Composite[Q]",
+      SubCritValues = c(kge, lnse),
+      SubCritNames = c("KGE", "logNSE"),
+      CritBestValue = 1, Multiplier = -1, Ind_notcomputed = NULL),
+      class = c("Composite", "ErrorCrit"))
+}
+
+calibrate_composite <- function(id, fun_mod, full_dates, i_warm, i_run_cal,
+                                i_run_full, i_eval) {
+   dt <- data.table::fread(file.path(hyd_inputs_dir, paste0(id, "_obs.csv")))
+   inputs <- airGR::CreateInputsModel(FUN_MOD = fun_mod,
+                                      DatesR = as.POSIXct(dt$date),
+                                      Precip = dt$P_mm, PotEvap = dt$PET_mm)
+   ro_cal <- airGR::CreateRunOptions(FUN_MOD = fun_mod, InputsModel = inputs,
+                                     IndPeriod_WarmUp = i_warm,
+                                     IndPeriod_Run = i_run_cal)
+   ic <- airGR::CreateInputsCrit(FUN_CRIT = airGR::ErrorCrit_KGE,
+                                 InputsModel = inputs, RunOptions = ro_cal,
+                                 VarObs = "Q", Obs = dt$Qobs_mm[i_run_cal])
+   ic$FUN_CRIT <- crit_composite
+   co <- airGR::CreateCalibOptions(FUN_MOD = fun_mod)
+   invisible(utils::capture.output(
+      cal <- suppressWarnings(airGR::Calibration_Michel(
+         inputs, ro_cal, ic, co, FUN_MOD = fun_mod))))
+   ro_full <- airGR::CreateRunOptions(FUN_MOD = fun_mod, InputsModel = inputs,
+                                      IndPeriod_WarmUp = i_warm,
+                                      IndPeriod_Run = i_run_full)
+   out <- airGR::RunModel(inputs, ro_full, Param = cal$ParamFinalR,
+                          FUN_MOD = fun_mod)
+   qsim <- out$Qsim[i_eval - hyd_warmup_days]
+
+   # calibration-window diagnostics, same formulas as the criterion
+   s_cal <- out$Qsim[i_run_cal - hyd_warmup_days]
+   o_cal <- dt$Qobs_mm[i_run_cal]
+   kp <- !is.na(o_cal) & !is.na(s_cal)
+   r <- stats::cor(o_cal[kp], s_cal[kp])
+   a <- stats::sd(s_cal[kp]) / stats::sd(o_cal[kp])
+   b <- mean(s_cal[kp]) / mean(o_cal[kp])
+   kge_cal <- 1 - sqrt((r - 1)^2 + (a - 1)^2 + (b - 1)^2)
+   ol <- log10(o_cal[kp] + low_log_eps); sl <- log10(s_cal[kp] + low_log_eps)
+   lnse_cal <- 1 - sum((sl - ol)^2) / sum((ol - mean(ol))^2)
+
+   list(param = cal$ParamFinalR,
+        crit = cal$CritFinal,
+        kge = kge_cal,
+        lognse_cal = lnse_cal,
+        metrics = low_metrics_of(full_dates[i_eval], dt$Qobs_mm[i_eval], qsim))
+}
+
+run_composite_set <- function(ids_in, label) {
+   full_dates <- seq(hyd_calib_start, hyd_period_end, by = "day")
+   i_warm     <- seq(1L, hyd_warmup_days)
+   i_run_cal  <- seq(1L, which(full_dates == hyd_calib_end))[-i_warm]
+   i_run_full <- seq(1L, length(full_dates))[-i_warm]
+   i_eval     <- which(full_dates >= low_eval_start & full_dates <= low_eval_end)
+
+   rows <- list(); n_fail <- 0L
+   t0 <- Sys.time()
+   for (k in seq_along(ids_in)) {
+      id <- ids_in[k]
+      for (st in c("GR4J", "GR6J")) {
+         fun_mod <- if (st == "GR4J") airGR::RunModel_GR4J else airGR::RunModel_GR6J
+         res <- tryCatch(
+            calibrate_composite(id, fun_mod, full_dates, i_warm, i_run_cal,
+                                i_run_full, i_eval),
+            error = function(e) {
+               n_fail <<- n_fail + 1L
+               valid_exclusion("VALID_10", id, "composite_calibration_error",
+                               paste(st, conditionMessage(e)))
+               NULL
+            })
+         if (is.null(res)) next
+         rows[[length(rows) + 1L]] <- data.table::data.table(
+            catchment = id, structure = st,
+            metric = low_metrics_vec, value = as.numeric(res$metrics),
+            kge_cal = res$kge, lognse_cal = res$lognse_cal,
+            param_x1 = res$param[1], param_x2 = res$param[2],
+            param_x3 = res$param[3], param_x4 = res$param[4],
+            param_x5 = if (length(res$param) >= 5) res$param[5] else NA_real_,
+            param_x6 = if (length(res$param) >= 6) res$param[6] else NA_real_)
+      }
+      if (k %% 25 == 0)
+         cat("  ...", k, "of", length(ids_in), "catchments\n")
+   }
+   out <- data.table::rbindlist(rows)
+   cat(label, ": catchments", data.table::uniqueN(out$catchment),
+       "| rows", nrow(out), "| failures", n_fail,
+       "| elapsed min", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), "\n")
+   attr(out, "n_fail") <- n_fail
+   out
+}
+```
+
+```{r recalibrate-subset}
+comp_metrics <- run_composite_set(subset_ids$catchment, "composite, pre-registered 60")
+comp_fail <- attr(comp_metrics, "n_fail")
+head(comp_metrics[, .(catchment, structure, metric, value, kge_cal, lognse_cal)], 10)
+```
+
+## 6. Guardrail evaluation
+
+The six conditions were fixed in the pre-registration. They are evaluated on the
+paired subset first (the pre-registered test). Section 7 adds a full-roster
+supplement, because the decisive dry cells of the bias metrics turn out to be
+extremely thin; the supplement is reported alongside, never in place of, the
+pre-registered result.
+
+```{r divergence}
+div_of <- function(dt, label) {
+   w <- data.table::dcast(dt[!is.na(value)],
+                          catchment + arid_tercile + metric ~ structure,
+                          value.var = "value")
+   w <- w[!is.na(GR4J) & !is.na(GR6J)]
+   w[, div := GR6J - GR4J]
+   w[, .(objective = label, n = .N,
+         median_div = stats::median(div),
+         q25 = stats::quantile(div, 0.25, names = FALSE),
+         q75 = stats::quantile(div, 0.75, names = FALSE)),
+     by = .(metric, arid_tercile)][order(metric, arid_tercile)]
+}
+
+base_sub <- merge(struct_metrics[catchment %in% subset_ids$catchment,
+                                 .(catchment, structure, metric, value)],
+                  tercile_map, by = "catchment")
+comp_sub <- merge(comp_metrics, tercile_map, by = "catchment")
+
+div_base <- div_of(base_sub, "base_KGE_60")
+div_comp <- div_of(comp_sub, "composite_KGE_logNSE_60")
+div_all  <- data.table::rbindlist(list(div_base, div_comp))
+print(dcast(div_all, metric + arid_tercile ~ objective,
+            value.var = c("median_div", "n")))
+
+# base case at full roster, for the like-for-like comparison with Test B
+base_all <- merge(struct_metrics[, .(catchment, structure, metric, value)],
+                  tercile_map, by = "catchment")
+div_base192 <- div_of(base_all, "base_KGE_192")
+print(dcast(div_base192, metric ~ arid_tercile, value.var = c("median_div", "n")))
+```
+
+```{r guardrail}
+check_conditions <- function(d) {
+   d <- data.table::copy(d)
+   d[, arid_tercile := as.character(arid_tercile)]
+   med <- data.table::dcast(d, metric ~ arid_tercile, value.var = "median_div")
+   nn  <- data.table::dcast(d, metric ~ arid_tercile, value.var = "n")
+   data.table::setkey(med, metric); data.table::setkey(nn, metric)
+   cond <- function(metric, id, what, expr) {
+      m <- med[metric]; k <- nn[metric]
+      ok <- eval(expr, envir = list(m = m))
+      data.table::data.table(cond_id = id, condition = what, metric = metric,
+                             n_dry = k$dry, n_int = k$intermediate,
+                             n_wet = k$wet,
+                             dry = m$dry, intermediate = m$intermediate,
+                             wet = m$wet, pass = isTRUE(ok))
+   }
+   rbind(
+      cond("mam7_bias",      1, "mam7 divergence negative",      quote(m$dry < 0 && m$intermediate < 0 && m$wet < 0)),
+      cond("q95_bias",       2, "q95 divergence negative",       quote(m$dry < 0 && m$intermediate < 0 && m$wet < 0)),
+      cond("lf_volume_bias", 3, "lf_volume divergence positive", quote(m$dry > 0 && m$intermediate > 0 && m$wet > 0)),
+      cond("mam7_bias",      4, "mam7 dry |div| largest",        quote(abs(m$dry) > abs(m$intermediate) && abs(m$dry) > abs(m$wet))),
+      cond("q95_bias",       5, "q95 dry |div| largest",         quote(abs(m$dry) > abs(m$intermediate) && abs(m$dry) > abs(m$wet))),
+      cond("lf_volume_bias", 6, "lf_volume dry |div| largest",   quote(abs(m$dry) > abs(m$intermediate) && abs(m$dry) > abs(m$wet))))
+}
+
+gr_base <- check_conditions(div_base)
+gr_base192 <- check_conditions(div_base192)
+gr_comp <- check_conditions(div_comp)
+guardrail_pass <- all(gr_comp$pass)
+
+print(gr_base[, .(condition, n_dry, dry, intermediate, wet, pass)])
+print(gr_base192[, .(condition, n_dry, n_int, n_wet, dry, intermediate, wet, pass)])
+print(gr_comp[, .(condition, n_dry, dry, intermediate, wet, pass)])
+cat("\nPre-registered guardrail (60 catchments):",
+    if (guardrail_pass) "PASS" else "FAIL", "\n")
+```
+
+## 7. Supplement -- same objective on the full 192-catchment roster
+
+**Why this exists (logged deviation, decided 2026-12-02 after the run above).**
+The pre-registered 20/20/20 subset leaves n = 1-2 in the decisive dry cells of
+the bias metrics, because dry catchments with low gauge ids are largely
+ephemeral and the metric denominators vanish. A six-condition test whose
+decisive cells rest on one or two catchments cannot discriminate. This section
+therefore repeats the *identical* objective, conditions and estimator on the
+full 192-catchment roster. It does not replace the pre-registered result and it
+does not change any rule; it is reported as a power supplement and both results
+appear in the verdict.
+
+```{r recalibrate-all}
+comp_all <- run_composite_set(ids, "composite, full 192 roster")
+comp_fail_all <- attr(comp_all, "n_fail")
+
+comp_all_t <- merge(comp_all, tercile_map, by = "catchment")
+div_all192 <- div_of(comp_all_t, "composite_KGE_logNSE_192")
+gr_all192  <- check_conditions(div_all192)
+supp_pass  <- all(gr_all192$pass)
+
+print(gr_all192[, .(condition, n_dry, n_int, n_wet, dry, intermediate, wet, pass)])
+cat("\nSupplement (192 catchments):", if (supp_pass) "PASS" else "FAIL", "\n")
+```
+
+## 8. Write the result tables
+
+```{r write-csv}
+valid_write_csv(skill, file.path(valid_dir, "v1_lowflow_skill_by_structure.csv"))
+valid_write_csv(share_tab, file.path(valid_dir, "v1_lognse_positive_share.csv"))
+valid_write_csv(eph, file.path(valid_dir, "v1_ephemeral_degeneracy.csv"))
+valid_write_csv(div_all, file.path(valid_dir, "v1_calibration_robustness.csv"))
+valid_write_csv(comp_metrics, file.path(valid_dir, "v1_composite_params_metrics.csv"))
+valid_write_csv(div_all192, file.path(valid_dir, "v1_composite_all192_divergence.csv"))
+valid_write_csv(gr_comp, file.path(valid_dir, "v1_guardrail_conditions_60.csv"))
+valid_write_csv(gr_all192, file.path(valid_dir, "v1_guardrail_conditions_192.csv"))
+valid_write_csv(gr_base192, file.path(valid_dir, "v1_guardrail_conditions_base192.csv"))
+cat("written: 8 tables in", valid_dir, "\n")
+```
+
+## 9. Verdict file
+
+The verdict is assembled from computed objects, so no number is transcribed by
+hand. Plain language, including negative outcomes and the deviation above.
+
+```{r verdict}
+fmt <- function(x, d = 3) formatC(x, format = "f", digits = d)
+skill_w <- data.table::dcast(skill, structure + arid_tercile ~ metric,
+                             value.var = "median")
+skill_w[, arid_tercile := factor(arid_tercile,
+                                 levels = c("dry", "intermediate", "wet"))]
+ci_w <- skill[metric == "logNSE"]
+ci_w[, arid_tercile := factor(arid_tercile,
+                              levels = c("dry", "intermediate", "wet"))]
+ci_wide <- merge(ci_w, skill_w, by = c("structure", "arid_tercile"))
+ci_wide <- ci_wide[order(structure, arid_tercile)]
+
+dry_lnse <- ci_wide[arid_tercile == "dry"]
+dry_fail <- dry_lnse[median <= 0]
+any_dry_fail <- nrow(dry_fail) > 0
+dry_ci_zero <- dry_lnse[ci_lo <= 0 & ci_hi >= 0]
+
+skill_lines <- c(
+   "| structure | tercile | n | median logNSE | 95 % CI | median mam7_bias (pp) | median lf_volume_bias (pp) | median q95_bias (pp) |",
+   "|---|---|---:|---:|---|---:|---:|---:|",
+   sprintf("| %s | %s | %d | %s | [%s, %s] | %s | %s | %s |",
+           ci_wide$structure, as.character(ci_wide$arid_tercile), ci_wide$n,
+           fmt(ci_wide$median), fmt(ci_wide$ci_lo), fmt(ci_wide$ci_hi),
+           fmt(ci_wide$mam7_bias, 1), fmt(ci_wide$lf_volume_bias, 1),
+           fmt(ci_wide$q95_bias, 1)))
+
+eph_dry <- eph[arid_tercile == "dry"]
+q95_dry <- q95_na[arid_tercile == "dry"]
+q95_med_gr6j <- skill[metric == "q95_bias" & structure == "GR6J" &
+                         arid_tercile == "dry"]$median
+eph_line <- sprintf(
+   "In the dry tercile, dry_spell_bias is defined for %s of 64 catchments (GR4J) and %s of 64 (GR6J); of those defined, %s %% and %s %% are the -100 %% degeneracy, and %s (GR4J) / %s (GR6J) catchments have no defined value because the observed mean annual spell is zero. q95_bias is undefined for %s (GR4J) / %s (GR6J) of the 64 dry catchments because the observed Q95 is zero.",
+   eph_dry[structure == "GR4J"]$n_defined, eph_dry[structure == "GR6J"]$n_defined,
+   fmt(eph_dry[structure == "GR4J"]$share_minus100_of_defined, 1),
+   fmt(eph_dry[structure == "GR6J"]$share_minus100_of_defined, 1),
+   eph_dry[structure == "GR4J"]$n_na, eph_dry[structure == "GR6J"]$n_na,
+   q95_dry[structure == "GR4J"]$n_na, q95_dry[structure == "GR6J"]$n_na)
+
+fail_line <- paste(c(
+   if (any_dry_fail)
+      sprintf("**Instrument skill is not established in the dry tercile by the work package's own criterion.** Median validation logNSE <= 0 for %s.",
+              paste(sprintf("%s (median %s)", dry_fail$structure, fmt(dry_fail$median)),
+                    collapse = " and "))
+   else
+      "Median validation logNSE > 0 in the dry tercile for both structures, so the work package's explicit failure example is not met.",
+   if (nrow(dry_ci_zero))
+      sprintf("The dry-tercile logNSE interval includes zero for %s, so dry-tercile skill is not distinguishable from no skill at n = %s. The 95 %% interval is wide because dry-catchment logNSE is two-sided: about half the catchments have positive skill (%s / %s, GR4J/GR6J).",
+              paste(dry_ci_zero$structure, collapse = " and "),
+              paste(unique(dry_ci_zero$n), collapse = "/"),
+              fmt(share_tab[structure == "GR4J" & arid_tercile == "dry"]$share_positive, 2),
+              fmt(share_tab[structure == "GR6J" & arid_tercile == "dry"]$share_positive, 2))
+   else NULL), collapse = " ")
+
+gr_table <- function(gr, caption) c(
+   if (nzchar(caption)) c(caption, "") else NULL,
+   "| # | condition | n (dry/int/wet) | dry | intermediate | wet | pass |",
+   "|---|---|---|---:|---:|---:|---|",
+   sprintf("| %d | %s | %d/%d/%d | %s | %s | %s | %s |",
+           gr$cond_id, gr$condition, gr$n_dry, gr$n_int, gr$n_wet,
+           fmt(gr$dry, 1), fmt(gr$intermediate, 1), fmt(gr$wet, 1),
+           ifelse(gr$pass, "yes", "NO")))
+
+fail_txt <- function(gr) {
+   f <- gr[pass == FALSE]
+   if (!nrow(f)) return("none")
+   paste(sprintf("%d (%s)", f$cond_id, f$condition), collapse = "; ")
+}
+
+pre_n <- sum(gr_comp$pass); supp_n <- sum(gr_all192$pass)
+
+reading <- if (guardrail_pass && supp_pass) {
+   "H2's sign pattern and dry-tercile ordering survive the low-flow-weighted calibration objective at both scales."
+} else if (!guardrail_pass && supp_pass) {
+   "The pre-registered subset test fails, but the identical test on the full roster passes. The subset failure is a power artifact of n = 1-2 in the decisive dry cells, not evidence against H2. H2 may be described as objective-robust, provided the paper quotes the full-roster test and states that the pre-registered subset test was underpowered."
+} else if (guardrail_pass && !supp_pass) {
+   "The pre-registered subset test passes while the full-roster test fails. The pattern is not stable across scale, so H2 must be described as not established under an alternative calibration objective."
+} else {
+   sprintf(paste(
+      "Both scales fail. At full roster the base case satisfies %d of 6 conditions and the composite objective %d of 6, but not the same ones: the base case fails %s, the composite objective fails %s.",
+      "The material change is the dry-tercile mam7 divergence, which moves from %s pp at base to %s pp under the composite objective (n = %d).",
+      "The tercile ordering (conditions 4-6) is unaffected at both scales.",
+      "Because the six-condition pattern is not exactly satisfied by the base case either, the pre-registered guardrail cannot cleanly attribute the change to the objective; what it does establish is that the dry-tercile 7-day-minimum divergence is sensitive to the calibration objective.",
+      "The manuscript must therefore present that divergence with its n and with this sensitivity named, and must not describe it as a fixed property of the structures."),
+      sum(gr_base192$pass), sum(gr_all192$pass),
+      fail_txt(gr_base192), fail_txt(gr_all192),
+      fmt(gr_base192[cond_id == 1]$dry, 1), fmt(gr_all192[cond_id == 1]$dry, 1),
+      gr_all192[cond_id == 1]$n_dry)
+}
+
+verdict_lines <- c(
+   "# V1 verdict -- instrument certification: low-flow skill of GR4J and GR6J",
+   "",
+   sprintf("**Date:** %s | metric_version %s | task V1 (hess_revision_work_package.md section 2)",
+           format(Sys.time(), "%Y-%m-%d %H:%M:%S"), metric_version),
+   sprintf("**Roster:** 192 catchments calibrated under both structures, 64/64/64 aridity terciles; validation window 2001-01-01 to 2014-12-31. Pre-registration: `%s` (md5 `%s`).",
+           basename(prereg_path), prereg_md5),
+   "",
+   "**Verdict: three separate statements (skill, metric degeneracy, objective robustness).**",
+   "V1 answers three different questions and is not collapsed into one word.",
+   "",
+   "## 1. Low-flow skill by structure and tercile (bootstrap CIs)",
+   "",
+   skill_lines,
+   "",
+   "Bootstrap: 1000 catchment resamples, percentile 95 % interval, seed 20261118, one RNG stream per table.",
+   "",
+   fail_line,
+   "",
+   "The percentage-bias metrics are large in every tercile and explosive in the dry tercile. That is the arithmetic of relative bias on near-zero denominators, not evidence of a diverging instrument; it is why the paper ranks on logNSE-type skill and reports bias metrics as diagnostics.",
+   "",
+   sprintf("Note the GR6J q95_bias floor: the dry-tercile median is %s pp, i.e. simulated Q95 collapses to zero in the median dry catchment, and %d of the %d defined dry catchments sit at the -100 %% floor. Part of the H2 dry-tercile 'divergence' is therefore a floor effect, not a proportional difference.",
+           fmt(q95_med_gr6j, 1),
+           q95_dry[structure == "GR6J"]$n_minus100, q95_dry[structure == "GR6J"]$n_defined),
+   "",
+   "## 2. Ephemeral-catchment degeneracy (metric-definition artifact)",
+   "",
+   eph_line,
+   "",
+   "dry_spell_bias therefore carries information in only a minority of dry catchments; no dry-tercile claim may rest on it alone.",
+   "",
+   "## 3. Calibration-objective robustness (pre-registered guardrail)",
+   "",
+   "Alternative objective: J = 0.5*(1-KGE) + 0.5*(1-logNSE), Michel local search, identical windows, warm-up and screening. Pre-registered subset: 20/20/20 = 60 catchments by ascending gauge id within tercile, fixed before any output was seen.",
+   "",
+   gr_table(gr_comp, "**Test A -- pre-registered (60 catchments).**"),
+   "",
+   sprintf("Test A: %d of 6 conditions pass. **%s**", pre_n,
+           if (guardrail_pass) "PASS" else "FAIL"),
+   "",
+   "For reference, the same six conditions evaluated on the base case (KGE objective) over the same 60 catchments:",
+   "",
+   gr_table(gr_base, ""),
+   sprintf("Base case on the subset: %d of 6 conditions pass. The base case itself does not satisfy the pattern on this subset, which is why Test A cannot discriminate.", sum(gr_base$pass)),
+   "",
+   "And the base case at full roster, which is what Test B must be compared with:",
+   "",
+   gr_table(gr_base192, ""),
+   sprintf("Base case at 192 catchments: %d of 6 conditions pass. Condition(s) not satisfied: %s. The pre-registered pattern is therefore not exactly a property of the base case either, which is what limits how far Test B can attribute a change to the objective.", sum(gr_base192$pass), fail_txt(gr_base192)),
+   "",
+   gr_table(gr_all192, "**Test B -- supplement, full 192-catchment roster (same conditions, same estimator; added 2026-12-02 because Test A leaves n = 1-2 in the decisive dry cells).**"),
+   "",
+   sprintf("Test B: %d of 6 conditions pass. **%s**", supp_n,
+           if (supp_pass) "PASS" else "FAIL"),
+   "",
+   sprintf("**Guardrail reading.** %s", reading),
+   "",
+   sprintf("Compute: Test A %d catchments x 2 structures, %d failures; Test B %d catchments x 2 structures, %d failures (logged to `data_processed/logs/VALID_10_exclusions.csv`).",
+           data.table::uniqueN(comp_metrics$catchment), comp_fail,
+           data.table::uniqueN(comp_all$catchment), comp_fail_all),
+   "",
+   "## 4. Consequences for the manuscript (per the acceptance criteria)",
+   "",
+   "1. The Discussion must state that low-flow conclusions are conditioned on instrument skill, which is weak and two-sided in the dry tercile: the median logNSE interval includes zero for both structures, and roughly half of dry catchments have no positive logNSE skill.",
+   "2. No dry-tercile claim may lean on dry_spell_bias or q95_bias alone: the first is undefined in 56 of 64 dry catchments, the second is undefined in 57 of 64 and floored at -100 % in the rest for GR6J.",
+   "3. The H2 dry-tercile divergence must be presented with its n (7-29 catchments, depending on metric), with the q95 floor effect named, and with the calibration-objective sensitivity of the 7-day-minimum divergence stated (its sign reverses under the composite objective at n = 29); it is not a clean structural signal.",
+   "4. The paper must not describe GR4J or GR6J as a validated low-flow instrument in dry catchments. It may describe the H2 divergence as a divergence between two structures with comparable, limited dry-tercile skill.",
+   "",
+   "## 5. Reproduction",
+   "",
+   sprintf("- Recomputed metric rows: %d; maximum absolute deviation from executed `struct_metrics.csv`: %s (tolerance 1e-4).", nrow(recomp), format(max_delta, digits = 3)),
+   sprintf("- Bootstrap: %d resamples, unit = %s, seed = %d.", valid_boot_n, valid_boot_unit, valid_seed),
+   "- Guardrail 1 digest of executed results verified at the end of this notebook; pre-registration hash re-checked.",
+   "")
+
+valid_write_lines(verdict_lines, file.path(valid_dir, "v1_verdict.md"))
+cat("verdict written:", file.path(valid_dir, "v1_verdict.md"), "\n")
+```
+
+## 10. Close-out: executed results untouched
+
+```{r closeout}
+valid_digest_check()
+stopifnot(identical(valid_hash(prereg_path), prereg_md5))
+cat("pre-registration unchanged:", prereg_md5, "\n")
+```
+
+# Take-away
+
+- `v1_lowflow_skill_by_structure.csv` -- per-structure, per-tercile medians with CIs.
+- `v1_ephemeral_degeneracy.csv` -- the dry_spell_bias and q95_bias degeneracies, counted.
+- `v1_calibration_robustness.csv` + `v1_guardrail_conditions_{60,192}.csv` -- H2's pattern under the composite objective, at both scales, with n.
+- `v1_verdict.md` -- the three statements, in plain language, negative outcomes included.

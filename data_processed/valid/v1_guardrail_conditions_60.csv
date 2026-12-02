@@ -1,0 +1,7 @@
+cond_id,condition,metric,n_dry,n_int,n_wet,dry,intermediate,wet,pass
+1,mam7 divergence negative,mam7_bias,10,15,18,359.352940808482,-92.0713554603581,-62.1542114913664,FALSE
+2,q95 divergence negative,q95_bias,1,9,12,-111.21139328199,-111.913072457887,-48.6510167964373,TRUE
+3,lf_volume divergence positive,lf_volume_bias,2,12,13,2402.33914075687,0.25509803421096,22.6536122974201,TRUE
+4,mam7 dry |div| largest,mam7_bias,10,15,18,359.352940808482,-92.0713554603581,-62.1542114913664,TRUE
+5,q95 dry |div| largest,q95_bias,1,9,12,-111.21139328199,-111.913072457887,-48.6510167964373,FALSE
+6,lf_volume dry |div| largest,lf_volume_bias,2,12,13,2402.33914075687,0.25509803421096,22.6536122974201,TRUE

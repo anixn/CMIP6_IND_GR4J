@@ -1,0 +1,7 @@
+structure,arid_tercile,n,n_defined,n_na,n_minus100,share_minus100_of_defined
+GR4J,dry,64,8,56,5,62.5
+GR4J,intermediate,64,36,28,18,50
+GR4J,wet,64,34,30,20,58.8
+GR6J,dry,64,8,56,4,50
+GR6J,intermediate,64,36,28,15,41.7
+GR6J,wet,64,34,30,15,44.1

@@ -7,6 +7,24 @@
 
 <!-- Newest run first. Keep failed and partial runs. -->
 
+## 2026-12-02 14:50 — §1 guardrails implemented; V1 instrument certification executed
+
+**Command:** `Rscript VALID_00_setup.R` (self-test) then `rmarkdown::render("VALID_10_hyd_lowflow_validation.Rmd")`
+
+**Result:** Completed — verdict: negative on dry-tercile instrument skill, guardrail FAIL
+
+**Inputs / configuration:** `data_processed/gr6j/struct_metrics.csv` and `gr6j/series/*.rds` (192 cached validation series), `hyd/model_inputs/*_obs.csv`, calibrated GR4J/GR6J parameters. Composite objective J = 0.5*(1-KGE) + 0.5*(1-logNSE), Michel, windows 1982–2000 / 2001–2014, warm-up 365 d, screening < 3650 valid Q-days. Bootstrap 1,000 catchment resamples, seed 20261118.
+
+**Outputs changed:** new `VALID_00_setup.R` (guardrail module + self-test) and `VALID_10_hyd_lowflow_validation.Rmd`; new `data_processed/valid/` with `v1_pre_registration.md`, `v1_verdict.md`, `valid_00_guardrails.md`, `.protected_digest.csv` (1,285 executed files) and 9 result tables. No executed result file was modified (digest verified at the end of the run).
+
+**Checks:** metric layer recomputed from the cached series reproduces `struct_metrics.csv` to 5e-06; 252 catchments × 2 structures recalibrated with 0 failures; all outputs ASCII-only by the guardrail writer; pre-registration hash unchanged after the run.
+
+**Key results:** Dry-tercile median validation logNSE −0.130 [−0.286, 0.296] (GR4J) and 0.098 [−0.266, 0.232] (GR6J) — both intervals include zero, so dry-tercile skill is not distinguishable from none; intermediate/wet are positive (0.40–0.54). `dry_spell_bias` defined in 8 of 64 dry catchments, `q95_bias` in 7 of 64; GR6J at the −100 % q95 floor in 3 of 7. H2 guardrail FAIL at both scales: dry-tercile mam7 divergence flips sign from −449.5 pp (base) to +59.1 pp (composite) at n = 29, while the dry-largest ordering survives.
+
+**Warnings / incomplete work:** the pre-registered 60-catchment subset proved underpowered (n = 1–2 in the decisive dry cells), so a labelled full-roster supplement (Test B) was added after the fact and both are reported; the six-condition rule is also not exactly satisfied by the base case (5 of 6), which limits attribution. V2–V4 not started — awaiting review.
+
+**Next action:** review `v1_verdict.md`, then proceed to V3 (differential split + drought events) per §12.
+
 ## 2026-12-02 10:20 — Figure set rebuilt to FIGURES.md; manuscript reorganised
 
 **Command:** `Rscript manuscript/figures/make_figures.R` then `Rscript manuscript/compile_paper.R`
