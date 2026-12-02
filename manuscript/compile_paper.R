@@ -28,6 +28,8 @@ args <- c(
    "--output", shQuote(normalizePath(tex, winslash = "/")),
    "--citeproc",
    "--bibliography", shQuote(normalizePath(bib, winslash = "/")),
+   "--include-in-header", shQuote(normalizePath(file.path("manuscript", "header.tex"),
+                                               winslash = "/")),
    "--metadata", "link-citations=true",
    "--resource-path", shQuote(normalizePath("manuscript", winslash = "/")),
    "-V", "geometry:margin=2.3cm",

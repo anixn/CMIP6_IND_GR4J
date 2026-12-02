@@ -1,24 +1,31 @@
-# theme_academic.R -- one house style for every data figure in the paper.
-# Source this file from make_figures.R (and any future figure script) and use
-# theme_academic(), pal_academic, and save_fig_academic() -- do not restyle
-# individual plots.
+# theme_academic.R -- the one house style for every figure in the paper.
 #
-# Sizes follow manuscript/figures/TYPOGRAPHY_SPEC.md exactly:
-#   base_size = 12, every element set in absolute pt, minimum text 10 pt at
-#   final print size, axis titles bold, ticks <= 2 pt smaller than titles.
+# Implements 00_project-info/standards/FIGURES.md (F3, F4, colour system):
+#   * Roboto (static Regular + Bold shipped in fonts/), Arial fallback.
+#   * Type scheme at final print size: panel label 11 pt bold, axis title and
+#     facet strip 10 pt, tick / legend / annotation text 9 pt, nothing < 7 pt.
+#   * 160 mm full text width; figures are drawn at final size, never scaled.
+#   * Greyscale first. Colour is used only where FIGURES.md justifies it
+#     (the seven-term stacked partition), and every colour is double encoded
+#     by lightness and a fixed stacking order.
+#   * No in-figure titles or captions: the message lives in the manuscript
+#     caption and in FIGURES.md; the image carries axes, legends and labels.
 #
-# Font: Roboto (static Regular + Bold shipped in manuscript/figures/fonts/,
-# registered through showtext/sysfonts), Arial fallback if the files are absent.
-# Sizes are font-independent.
+# Source this file from make_figures.R and use theme_paper(), pal_academic,
+# pal_terms and save_fig() only. Never restyle an individual plot.
 
 suppressPackageStartupMessages({
   library(ggplot2); library(scales)
 })
 
+MM <- 1 / 25.4                      # millimetres -> inches
+FIG_WIDTH_MM  <- 160                # A4 text width per FIGURES.md F4
+MIN_TEXT_PT   <- 9                  # smallest type used anywhere in a figure
+
 # --- font -------------------------------------------------------------------
 fig_font <- "Arial"
 local({
-  fdir <- file.path("D:/Datasets/CIMP6_India/manuscript/figures/fonts")
+  fdir <- file.path("manuscript", "figures", "fonts")
   reg  <- file.path(fdir, "Roboto-Regular.ttf")
   regb <- file.path(fdir, "Roboto-Bold.ttf")
   if (file.exists(reg) && requireNamespace("sysfonts", quietly = TRUE)) {
@@ -26,80 +33,88 @@ local({
                        bold = if (file.exists(regb)) regb else reg)
     if (requireNamespace("showtext", quietly = TRUE)) showtext::showtext_auto()
     assign("fig_font", "Roboto", inherits = TRUE)
-    message("theme_academic: using Roboto (", basename(reg), ")")
+    message("theme_academic: Roboto registered from ", fdir)
   } else {
     message("theme_academic: Roboto TTF not found, using Arial")
   }
 })
 
-# Okabe-Ito derived, ordered for categorical use
-pal_academic <- c(
-  blue   = "#0072B2",
-  orange = "#D55E00",
-  green  = "#009E73",
-  purple = "#CC79A7",
-  sky    = "#56B4E9",
-  yellow = "#E69F00",
-  grey   = "#666666",
-  black  = "#000000"
+# --- ink and palettes -------------------------------------------------------
+ink   <- "#333333"                  # all figure text
+rule  <- "#333333"                  # panel border, ticks
+gridc <- "#E6E6E6"                  # subtle major grid
+
+# Greyscale ramp (FIGURES.md), ordered by series importance.
+pal_grey <- c(g1 = "#EEEEEE", g2 = "#C9C9C9", g3 = "#A6A6A6", g4 = "#848484",
+              g5 = "#636363", g6 = "#444444", g7 = "#282828")
+
+# Justified colour (H4 seven-term partition only). Main effects are the
+# saturated hues; interactions are lighter tints of the same family, so
+# lightness double-encodes main effect vs interaction.
+pal_terms <- c(
+  "GCM"                  = "#0072B2",
+  "Structure"            = "#009E73",
+  "GCM \u00d7 structure" = "#9ECAE1",
+  "Tail policy"          = "#E69F00",
+  "GCM \u00d7 tail"      = "#F5E1B0",
+  "Structure \u00d7 tail" = "#BFE3D6",
+  "3-way"                = "#D9D9D9"
 )
 
-# Muted set for stacked / many-category figures
-pal_stack <- c(
-  gcm        = "#0072B2",
-  structure  = "#009E73",
-  interaction= "#9ECAE1",
-  tail       = "#E69F00",
-  inter2     = "#F5E1B0",
-  inter3     = "#BFE3D6",
-  threeway   = "#D9D9D9"
-)
-
-theme_academic <- function(base_size = 12, base_family = fig_font) {
+# --- theme ------------------------------------------------------------------
+theme_paper <- function(base_size = 9, base_family = fig_font) {
   theme_bw(base_size = base_size, base_family = base_family) +
     theme(
-      # frame
-      panel.border       = element_rect(colour = "black", linewidth = 0.5),
-      panel.grid.major.y = element_line(colour = "grey88", linewidth = 0.3),
-      panel.grid.major.x = element_blank(),
+      text               = element_text(colour = ink),
+      panel.border       = element_rect(colour = rule, linewidth = 0.4, fill = NA),
+      panel.grid.major   = element_line(colour = gridc, linewidth = 0.25),
       panel.grid.minor   = element_blank(),
-      # axes (spec: ticks 10.5 pt, titles 12 pt bold, ticks 1.6 mm / 0.45 pt)
-      axis.line    = element_blank(),
-      axis.ticks   = element_line(colour = "black", linewidth = 0.45),
-      axis.ticks.length = unit(1.6, "mm"),
-      axis.text    = element_text(colour = "black", size = 11),
-      axis.title   = element_text(colour = "black", size = 12.5, face = "bold"),
-      axis.title.x = element_text(margin = margin(t = 4)),
-      axis.title.y = element_text(margin = margin(r = 4)),
-      # facet strips: white, thin rule, 10.5 pt
-      strip.background = element_rect(fill = "white", colour = "black", linewidth = 0.4),
-      strip.text       = element_text(face = "plain", size = 11, colour = "black"),
-      # titles (13 / 11 pt)
-      plot.title    = element_text(face = "plain", size = 13.5, hjust = 0,
-                                   margin = margin(b = 4)),
-      plot.subtitle = element_text(size = 11.5, hjust = 0, colour = "grey25",
-                                   margin = margin(b = 2)),
-      plot.caption  = element_text(size = 10, hjust = 0, colour = "grey35",
-                                   margin = margin(t = 3)),
-      # legends (title 11, text 10, key 10 pt)
-      legend.position = "bottom",
-      legend.title    = element_text(size = 11.5),
-      legend.text     = element_text(size = 10.5),
-      legend.key.size = unit(10, "pt"),
-      legend.margin   = margin(t = 2),
-      plot.margin     = margin(4, 6, 4, 4)
+      panel.background   = element_rect(fill = "white", colour = NA),
+      axis.line          = element_blank(),
+      axis.ticks         = element_line(colour = rule, linewidth = 0.4),
+      axis.ticks.length  = unit(1.2, "mm"),
+      axis.text          = element_text(colour = ink, size = 9),
+      axis.title         = element_text(colour = ink, size = 10),
+      axis.title.x       = element_text(margin = margin(t = 3)),
+      axis.title.y       = element_text(margin = margin(r = 3)),
+      strip.background   = element_rect(fill = "white", colour = rule, linewidth = 0.3),
+      strip.text         = element_text(size = 9, colour = ink, hjust = 0),
+      plot.title         = element_blank(),
+      plot.subtitle      = element_blank(),
+      plot.caption       = element_blank(),
+      legend.position    = "bottom",
+      legend.title       = element_text(size = 9),
+      legend.text        = element_text(size = 9),
+      legend.key.size    = unit(4, "mm"),
+      legend.margin      = margin(t = 1),
+      legend.box.spacing = unit(2, "mm"),
+      plot.margin        = margin(3, 3, 3, 3, "mm"),
+      plot.tag           = element_text(size = 11, face = "bold", colour = ink)
     )
 }
 
-# Standard saver: vector PDF (embedded fonts) + 300 dpi PNG, same geometry.
-save_fig_academic <- function(plot, dir, name, width = 7.2, height = 4.2) {
+# --- output -----------------------------------------------------------------
+# Vector PDF (cairo, showtext-outlined so it cannot substitute a font) plus a
+# 300-dpi PNG of identical geometry (FIGURES.md F6).
+save_fig <- function(plot, dir, stem, height_mm) {
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
-  ggsave(file.path(dir, paste0(name, ".pdf")), plot,
-         width = width, height = height, device = cairo_pdf, bg = "white")
-  ggsave(file.path(dir, paste0(name, ".png")), plot,
-         width = width, height = height, dpi = 300, bg = "white")
-  cat("wrote", name, "\n")
+  w <- FIG_WIDTH_MM * MM; h <- height_mm * MM
+  ggsave(file.path(dir, paste0(stem, ".pdf")), plot,
+         width = w, height = h, units = "in", device = cairo_pdf, bg = "white")
+  ggsave(file.path(dir, paste0(stem, ".png")), plot,
+         width = w, height = h, units = "in", dpi = 300,
+         device = ragg::agg_png, bg = "white")
+  cat(sprintf("wrote %s.pdf / .png  (%.0f x %.0f mm)\n", stem, FIG_WIDTH_MM, height_mm))
   invisible(plot)
 }
 
-pct_axis <- function(accuracy = 1) scales::label_percent(accuracy = accuracy)
+# --- small helpers ----------------------------------------------------------
+pct_axis <- function(accuracy = 1) label_percent(accuracy = accuracy)
+
+# Text sizes in mm for annotate()/geom_text(), which use mm not pt.
+pt <- function(x) x / .pt
+
+# Panel label for single-panel figures ("a.)" style, FIGURES.md F3).
+panel_tag <- function(label) {
+  paste0(label, ".)")
+}

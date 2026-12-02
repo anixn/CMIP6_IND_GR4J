@@ -1,179 +1,427 @@
-# make_figures.R -- publication figures for paper.md
+# make_figures.R -- the single producer of every figure in the manuscript.
 #
-# Two families, deliberately separated:
-#   * CONCEPTUAL diagrams (fig1 framework, fig2 data flow, figGA graphical
-#     abstract) -> rendered with pele (Mermaid -> SVG) and included as SVG/PNG.
-#   * DATA figures (fig3-fig7) -> ggplot2 with ONE house style:
-#     source("theme_academic.R") and use theme_academic() / pal_academic /
-#     save_fig_academic() only. Never restyle a single plot.
+# Source: manuscript/figures/make_figures.R
+# Style:  manuscript/figures/theme_academic.R  (00_project-info/standards/FIGURES.md)
+# Output: manuscript/figures/figNN_*.pdf  +  figNN_*.png  (identical geometry)
+# Register: FIGURES.md (project root) -- IDs, messages, inputs, sizes, status.
 #
-# Run: Rscript manuscript/figures/make_figures.R
+# Run from the project root:
+#   Rscript manuscript/figures/make_figures.R            # all figures
+#   Rscript manuscript/figures/make_figures.R fig03     # one figure
+#
+# Every data figure reads a saved result table from data_processed/ and no
+# number in an annotation is typed by hand: correlations, medians, counts and
+# shares are computed here from those tables (or parsed from the verdict file
+# that owns them). Conceptual figures (fig01, fig02, fig00) are drawn as vector
+# diagrams from the counts stated in §4.3 and §5.5 of the manuscript.
 
-root <- "D:/Datasets/CIMP6_India"
+root <- normalizePath(".")
 fig  <- file.path(root, "manuscript", "figures")
 dp   <- file.path(root, "data_processed")
+setwd(root)
 source(file.path(fig, "theme_academic.R"))
-library(data.table); library(patchwork)
+suppressPackageStartupMessages({
+  library(data.table); library(patchwork)
+})
 
-# ---------------------------------------------------------------------------
-# Fig 3 -- H1: forcing rank vs low-flow rank
-# ---------------------------------------------------------------------------
-h1 <- fread(file.path(dp, "lowflow", "h1_rank_pairs.csv"))
+want <- commandArgs(trailingOnly = TRUE)
+want_fig <- function(id) length(want) == 0L || id %in% want
 
-p3 <- ggplot(h1, aes(forcing_rank, lowflow_rank)) +
-  geom_abline(slope = 1, intercept = 0, linetype = "dashed",
-              colour = pal_academic[["grey"]], linewidth = 0.4) +
-  geom_smooth(method = "lm", formula = y ~ x, se = TRUE,
-              colour = pal_academic[["blue"]], fill = pal_academic[["blue"]],
-              alpha = 0.12, linewidth = 0.6) +
-  geom_point(size = 2.4, colour = pal_academic[["orange"]], alpha = 0.9) +
-  annotate("text", x = 6.2, y = 23.4, hjust = 0, vjust = 1,
-           size = 3.6, colour = "grey20", family = "sans",
-           label = paste("Spearman rho = -0.027",
-                         "95% CI [-0.095, 0.038]",
-                         "pre-registered failure: rho > 0.6", sep = "\n")) +
-  scale_x_continuous(breaks = pretty_breaks(6), expand = expansion(0.03)) +
-  scale_y_continuous(breaks = pretty_breaks(6), expand = expansion(0.03)) +
-  labs(x = "Forcing-skill rank\n(22 CMIP6 models, out-of-sample 2001-2014)",
-       y = "Low-flow-skill rank (composite, 78 catchments)",
-       title = "Forcing skill and low-flow skill are essentially orthogonal") +
-  theme_academic()
-save_fig_academic(p3, fig, "fig3_h1_rank_divergence", width = 6.4, height = 3.9)
+# ===========================================================================
+# Data figures
+# ===========================================================================
 
-# ---------------------------------------------------------------------------
-# Fig 4 -- H2: GR4J vs GR6J divergence by aridity tercile
-# Built from the per-catchment structural metrics (struct_metrics.csv) so the
-# figure shows the full divergence distribution, not a summary that hides the
-# inter-catchment spread. divergence = GR6J - GR4J per catchment and metric.
-# ---------------------------------------------------------------------------
-sm <- fread(file.path(dp, "gr6j", "struct_metrics.csv"))
-sm <- sm[window == "valid"]
-div <- dcast(sm, catchment + arid_tercile + metric ~ structure, value.var = "value")
-div[, divergence := GR6J - GR4J]
-div[, arid_tercile := factor(arid_tercile, levels = c("dry", "intermediate", "wet"),
-                             labels = c("dry", "intermediate", "wet"))]
-div[, metric := factor(metric,
-   levels = c("mam7_bias", "q95_bias", "lf_volume_bias", "dry_spell_bias"),
-   labels = c("7-day minimum bias (pp)", "Q95 bias (pp)",
-              "Low-flow volume bias (pp)", "Dry-spell bias (pp)"))]
-div <- div[!is.na(metric)]          # drop logNSE rows (omitted from the figure)
+# --- fig03 -- H1: forcing-skill rank vs low-flow-skill rank -----------------
+if (want_fig("fig03")) {
+  h1 <- fread(file.path(dp, "lowflow", "h1_rank_pairs.csv"))
+  stopifnot(nrow(h1) == 22, !anyNA(h1[, .(forcing_rank, lowflow_rank)]))
 
-p4 <- ggplot(div, aes(x = arid_tercile, y = divergence)) +
-  geom_hline(yintercept = 0, colour = pal_academic[["grey"]], linewidth = 0.4) +
-  geom_boxplot(aes(fill = arid_tercile), width = 0.55, outlier.shape = NA,
-               colour = "grey20", linewidth = 0.3, alpha = 0.6) +
-  geom_jitter(width = 0.12, size = 0.6, alpha = 0.4, colour = "grey15") +
-  facet_wrap(~metric, scales = "free_y", ncol = 2) +
-  scale_fill_manual(values = c(dry = pal_academic[["orange"]],
-                               intermediate = pal_academic[["yellow"]],
-                               wet = pal_academic[["green"]]), guide = "none") +
-  scale_y_continuous(trans = scales::pseudo_log_trans(sigma = 10),
-                     breaks = c(-1e5, -1e4, -1e3, -1e2, -10, 0, 10, 1e2, 1e3, 1e4, 1e5),
-                     labels = scales::label_number(scale_cut = scales::cut_short_scale())) +
-  labs(x = NULL, y = "GR6J minus GR4J divergence (per catchment; pseudo-log scale)",
-       title = "Structural divergence is low-flow-specific and largest in dry catchments",
-       caption = paste("box = interquartile range and median; whiskers = 1.5 x IQR;",
-                       "points = catchments; pseudo-log scale compresses the",
-                       "near-zero-denominator bias outliers; logNSE (whole-flow) is not",
-                       "material (median -0.01 to 0.05, p = 0.41-0.45) and is omitted")) +
-  theme_academic() +
-  theme(panel.grid.major.y = element_blank())
-save_fig_academic(p4, fig, "fig4_h2_structural_divergence", width = 6.4, height = 5.4)
+  rho <- cor(h1$forcing_rank, h1$lowflow_rank, method = "spearman")
+  # CI is owned by the verdict file; read it rather than retype it.
+  viv <- readLines(file.path(dp, "lowflow", "h1_verdict.md"), warn = FALSE)
+  ci  <- regmatches(viv, regexpr("\\[-?[0-9.]+,\\s*-?[0-9.]+\\]", viv))
+  ci  <- if (length(ci)) ci[1] else "[not reported]"
 
-# ---------------------------------------------------------------------------
-# Fig 5 -- H3: observed propagation lags + per-model reproduction
-# ---------------------------------------------------------------------------
-lag <- fread(file.path(dp, "prop", "observed_lags.csv"))
-ps  <- fread(file.path(dp, "prop", "prop_model_scores.csv"))
+  grid <- data.table(forcing_rank = seq(1, 22, length.out = 100))
+  fit  <- lm(lowflow_rank ~ forcing_rank, data = h1)
+  pr   <- predict(fit, newdata = grid, interval = "confidence")
+  grid <- cbind(grid, as.data.table(pr))
 
-pa <- ggplot(lag[, .N, by = L_obs], aes(factor(L_obs), N)) +
-  geom_col(fill = pal_academic[["blue"]], width = 0.7) +
-  geom_text(aes(label = N), vjust = -0.35, size = 3.4, colour = "grey25") +
-  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
-  labs(x = "Observed SPI-12 to SRI-12 lag (months)", y = "Catchments",
-       subtitle = "observed lags frozen for 167 catchments") +
-  theme_academic()
+  p3 <- ggplot(h1, aes(forcing_rank, lowflow_rank)) +
+    geom_ribbon(data = grid, aes(y = fit, ymin = lwr, ymax = upr),
+                fill = pal_grey[["g1"]], colour = NA) +
+    geom_abline(slope = 1, intercept = 0, linetype = "dashed",
+                colour = pal_grey[["g4"]], linewidth = 0.4) +
+    geom_line(data = grid, aes(y = fit), colour = pal_grey[["g7"]],
+              linewidth = 0.5) +
+    geom_point(shape = 21, size = 1.9, fill = pal_grey[["g7"]],
+               colour = "white", stroke = 0.35) +
+    # statistics are drawn as separate single-line labels: one fixed 4 mm
+    # leading instead of device-specific multi-line spacing
+    annotate("text", x = 0.8, y = 27.3, hjust = 0, vjust = 1, size = pt(9),
+             colour = ink,
+             label = paste0("Spearman \u03c1 = ", sprintf("%.3f", rho))) +
+    annotate("text", x = 0.8, y = 26.1, hjust = 0, vjust = 1, size = pt(9),
+             colour = ink, label = paste0("95% CI ", ci)) +
+    annotate("text", x = 0.8, y = 24.9, hjust = 0, vjust = 1, size = pt(9),
+             colour = ink,
+             label = "pre-registered failure: \u03c1 > 0.6") +
+    scale_x_continuous(breaks = seq(1, 22, 3)) +
+    scale_y_continuous(breaks = seq(1, 22, 3)) +
+    # rank axes hug the data; the headroom above rank 22 holds the statistics
+    coord_cartesian(xlim = c(0.4, 22.6), ylim = c(0.4, 27.5), expand = FALSE) +
+    labs(x = "Forcing-skill rank (22 CMIP6 models, out-of-sample 2001\u20132014)",
+         y = "Low-flow-skill rank\n(composite, 78 catchments)") +
+    theme_paper()
+  save_fig(p3, fig, "fig03_h1_rank_divergence", height_mm = 100)
+}
 
-pb <- ggplot(ps, aes(prop_share, reorder(model, prop_share))) +
-  geom_vline(xintercept = 0.80, linetype = "dashed",
-             colour = pal_academic[["orange"]], linewidth = 0.4) +
-  geom_point(size = 2.0, colour = pal_academic[["green"]]) +
-  scale_x_continuous(labels = pct_axis(), limits = c(0.5, 1.02)) +
-  labs(x = "Propagation share reproduced", y = NULL,
-       subtitle = "dashed line: pre-registered 0.80 falsification band") +
-  theme_academic() +
-  theme(panel.grid.major.y = element_blank())
+# --- fig04 -- H2: GR4J vs GR6J divergence by aridity tercile ----------------
+if (want_fig("fig04")) {
+  sm <- fread(file.path(dp, "gr6j", "struct_metrics.csv"))[window == "valid"]
+  div <- dcast(sm, catchment + arid_tercile + metric ~ structure,
+               value.var = "value")
+  div[, divergence := GR6J - GR4J]
+  div[, arid_tercile := factor(arid_tercile,
+                               levels = c("dry", "intermediate", "wet"))]
 
-p5 <- pa / pb + plot_layout(heights = c(1, 2.2))
-save_fig_academic(p5, fig, "fig5_h3_propagation", width = 6.2, height = 6.9)
+  terc_fill <- c(dry = pal_grey[["g4"]], intermediate = pal_grey[["g2"]],
+                 wet = pal_grey[["g1"]])
 
-# ---------------------------------------------------------------------------
-# Fig 6 -- H4: seven-term variance decomposition (centrepiece)
-# Built from variance_shares.csv (per catchment x metric x ssp x window), where
-# each row is a TRUE partition; averages are therefore additive. h4_summary.csv
-# stores per-term medians and cannot be used for a stacked bar.
-# ---------------------------------------------------------------------------
-vs <- fread(file.path(dp, "decomp", "variance_shares.csv"))
-term_lv <- c("GCM", "Structure", "GCM x structure", "Tail policy",
-             "GCM x tail", "Structure x tail", "3-way")
-long <- melt(vs,
-   id.vars = c("catchment", "arid_tercile", "metric", "ssp", "window"),
-   measure.vars = c("share_gcm", "share_structure", "share_gcm_struct",
-                    "share_tail", "share_gcm_tail", "share_struct_tail",
-                    "share_three_way"),
-   variable.name = "term", value.name = "share")
-long[, term := factor(term, levels = c(
-   "share_gcm", "share_structure", "share_gcm_struct",
-   "share_tail", "share_gcm_tail", "share_struct_tail",
-   "share_three_way"), labels = term_lv)]
+  bias_lab <- c(mam7_bias = "7-day minimum bias",
+                q95_bias = "Q95 bias",
+                lf_volume_bias = "Low-flow volume bias",
+                dry_spell_bias = "Dry-spell bias")
+  db <- div[metric %in% names(bias_lab)]
+  db[, metric := factor(metric, levels = names(bias_lab), labels = bias_lab)]
 
-agg <- long[, .(share = mean(share)), by = .(metric, arid_tercile, term)]
-agg[, metric := factor(metric,
-   levels = c("log10_q95", "log10_mam7", "lf_ratio_q95", "dry_spell_days", "log10_meanq"),
-   labels = c("Q95", "7-day minimum", "Low-tail shape", "Dry-spell length", "Mean flow"))]
-agg[, arid_tercile := factor(arid_tercile, levels = c("wet", "intermediate", "dry"))]
+  # pseudo-log keeps the near-zero medians and the magnitude outliers on one
+  # axis (values span 1e-1 to 1e5 percentage points).
+  brk <- c(-1e5, -1e4, -1e3, -1e2, -10, 0, 10, 1e2, 1e3, 1e4, 1e5)
+  lab <- expression(-10^5, -10^4, -10^3, -10^2, -10, 0, 10,
+                    10^2, 10^3, 10^4, 10^5)
 
-cols <- c("GCM" = pal_stack[["gcm"]], "Structure" = pal_stack[["structure"]],
-          "GCM x structure" = pal_stack[["interaction"]],
-          "Tail policy" = pal_stack[["tail"]], "GCM x tail" = pal_stack[["inter2"]],
-          "Structure x tail" = pal_stack[["inter3"]], "3-way" = pal_stack[["threeway"]])
+  pa <- ggplot(db, aes(arid_tercile, divergence)) +
+    geom_hline(yintercept = 0, colour = pal_grey[["g6"]], linewidth = 0.35) +
+    geom_boxplot(aes(fill = arid_tercile), width = 0.6, outlier.shape = NA,
+                 colour = pal_grey[["g7"]], linewidth = 0.35) +
+    facet_wrap(~metric, ncol = 2, scales = "fixed") +
+    scale_fill_manual(values = terc_fill, guide = "none") +
+    scale_y_continuous(trans = scales::pseudo_log_trans(sigma = 1),
+                       breaks = brk, labels = lab) +
+    labs(x = NULL, y = "GR6J \u2212 GR4J divergence (percentage points)") +
+    theme_paper()
 
-p6 <- ggplot(agg, aes(share, arid_tercile, fill = term)) +
-  geom_bar(stat = "identity", width = 0.66, colour = "white", linewidth = 0.15) +
-  facet_wrap(~metric, ncol = 1, strip.position = "right") +
-  scale_fill_manual(values = cols, name = NULL, breaks = term_lv) +
-  scale_x_continuous(labels = pct_axis(), expand = expansion(mult = c(0, 0.01))) +
-  guides(fill = guide_legend(nrow = 2, byrow = TRUE)) +
-  labs(x = "Mean variance share (seven-term exact partition)", y = NULL,
-       title = "Structure owns 34-68% of low-flow variance, most of all in dry catchments") +
-  theme_academic() +
-  theme(panel.grid.major.y = element_blank(),
-        strip.text.y.right = element_text(angle = 0, hjust = 0))
-save_fig_academic(p6, fig, "fig6_h4_variance_decomposition", width = 6.4, height = 7.0)
+  ln <- div[metric == "logNSE"]
+  pb <- ggplot(ln, aes(arid_tercile, divergence)) +
+    geom_hline(yintercept = 0, colour = pal_grey[["g6"]], linewidth = 0.35) +
+    geom_hline(yintercept = c(-0.1, 0.1), linetype = "dashed",
+               colour = pal_grey[["g4"]], linewidth = 0.35) +
+    geom_boxplot(aes(fill = arid_tercile), width = 0.55, outlier.shape = NA,
+                 colour = pal_grey[["g7"]], linewidth = 0.35) +
+    scale_fill_manual(values = terc_fill, guide = "none") +
+    scale_y_continuous(limits = c(-0.75, 0.75), breaks = seq(-0.6, 0.6, 0.3)) +
+    labs(x = "Aridity tercile",
+         y = "logNSE divergence (GR6J \u2212 GR4J)") +
+    annotate("text", x = 0.6, y = 0.72, hjust = 0, vjust = 1, size = pt(9),
+             colour = ink,
+             label = "dashed: 0.10 materiality threshold") +
+    theme_paper()
 
-# ---------------------------------------------------------------------------
-# Fig 7 -- H5: LSTM win rates, magnitude vs duration
-# ---------------------------------------------------------------------------
-h5 <- fread(file.path(dp, "bench", "h5_lstm_win_rates_pooled.csv"))
-h5[, metric := factor(metric,
-   levels = c("logNSE", "lf_volume_bias", "mam7_bias", "q95_bias", "dry_spell_bias"),
-   labels = c("logNSE", "Low-flow vol.", "7-day min.", "Q95", "Dry spell"))]
+  p4 <- (pa / pb) + plot_layout(heights = c(2.4, 1)) +
+    plot_annotation(tag_levels = list(c("a.)", "b.)"))) &
+    theme(plot.tag = element_text(size = 11, face = "bold"))
+  save_fig(p4, fig, "fig04_h2_structural_divergence", height_mm = 185)
+}
 
-p7 <- ggplot(h5, aes(metric, lstm_win_share, fill = compared_with)) +
-  geom_hline(yintercept = 0.5, linetype = "dashed",
-             colour = pal_academic[["grey"]], linewidth = 0.4) +
-  geom_col(position = position_dodge(width = 0.72), width = 0.64,
-           colour = "grey20", linewidth = 0.15) +
-  geom_text(aes(label = paste0("n=", n)), position = position_dodge(width = 0.72),
-            vjust = -0.35, size = 3.4, colour = "grey25") +
-  scale_fill_manual(values = c(GR4J = pal_academic[["sky"]], GR6J = pal_academic[["blue"]]),
-                    name = "Compared with") +
-  scale_y_continuous(labels = pct_axis(), limits = c(0, 1.06),
-                     expand = expansion(mult = c(0, 0))) +
-  labs(x = NULL, y = "LSTM win share (share of catchments)",
-       title = "The LSTM wins magnitudes but loses drought duration",
-       caption = "dashed line: equal skill (0.5)") +
-  theme_academic()
-save_fig_academic(p7, fig, "fig7_h5_lstm_win_rates", width = 6.4, height = 4.1)
+# --- fig05 -- H3: observed propagation lags and per-model reproduction ------
+if (want_fig("fig05")) {
+  lag <- fread(file.path(dp, "prop", "observed_lags.csv"))
+  ps  <- fread(file.path(dp, "prop", "prop_model_scores.csv"))
+  h1  <- fread(file.path(dp, "lowflow", "h1_rank_pairs.csv"))
+
+  stopifnot(nrow(lag) == 167, nrow(ps) == 22)
+  vtxt <- readLines(file.path(dp, "prop", "h3_verdict.md"), warn = FALSE)
+  vline <- grep("rho\\(force,prop\\)", vtxt, value = TRUE)
+  rho <- as.numeric(regmatches(vline, regexpr("-?[0-9]+\\.[0-9]+", vline)))[1]
+  if (!is.finite(rho)) {
+    rho <- cor(h1$forcing_rank[match(ps$model, h1$model)], ps$prop_share,
+               method = "spearman")
+  }
+
+  nlag <- lag[, .N, by = L_obs][order(L_obs)]
+  nlag[, L_obs := factor(L_obs, levels = sort(unique(L_obs)))]
+
+  pa <- ggplot(nlag, aes(L_obs, N)) +
+    geom_col(fill = pal_grey[["g5"]], width = 0.62,
+             colour = pal_grey[["g7"]], linewidth = 0.3) +
+    geom_text(aes(label = N), vjust = -0.5, size = pt(9), colour = ink) +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
+    labs(x = "Observed SPI-12 \u2192 SRI-12 lag (months)",
+         y = sprintf("Catchments\n(n = %d)", nrow(lag))) +
+    theme_paper()
+
+  ps[, model := reorder(model, prop_share)]
+  pb <- ggplot(ps, aes(prop_share, model)) +
+    geom_vline(xintercept = 0.80, linetype = "dashed",
+               colour = pal_grey[["g5"]], linewidth = 0.4) +
+    geom_segment(aes(x = 0.80, xend = prop_share, y = model, yend = model),
+                 colour = pal_grey[["g3"]], linewidth = 0.35) +
+    geom_point(size = 1.9, colour = pal_grey[["g7"]]) +
+    scale_x_continuous(labels = pct_axis(), limits = c(0.79, 1.0),
+                       breaks = seq(0.80, 1.0, 0.05), expand = expansion(0)) +
+    labs(x = "Propagation share reproduced (|L model \u2212 L observed| \u2264 1 month)",
+         y = NULL) +
+    annotate("text", x = 0.805, y = 22.5, hjust = 0, vjust = 1, size = pt(9),
+             colour = ink, label = "dashed: 0.80 falsification band") +
+    annotate("text", x = 0.805, y = 21.5, hjust = 0, vjust = 1, size = pt(9),
+             colour = ink,
+             label = paste0("Spearman \u03c1(forcing rank, share) = ",
+                            sprintf("%.3f", rho))) +
+    coord_cartesian(ylim = c(0.4, 22.9), expand = FALSE) +
+    theme_paper()
+
+  p5 <- (pa / pb) + plot_layout(heights = c(1, 3.1)) +
+    plot_annotation(tag_levels = list(c("a.)", "b.)"))) &
+    theme(plot.tag = element_text(size = 11, face = "bold"))
+  save_fig(p5, fig, "fig05_h3_propagation", height_mm = 185)
+}
+
+# --- fig06 -- H5: LSTM win shares against GR4J and GR6J --------------------
+if (want_fig("fig06")) {
+  h5 <- fread(file.path(dp, "bench", "h5_lstm_win_rates_pooled.csv"))
+  stopifnot(nrow(h5) == 10)
+
+  met_lab <- c(logNSE = "logNSE",
+               lf_volume_bias = "Low-flow\nvolume",
+               mam7_bias = "7-day\nminimum",
+               q95_bias = "Q95",
+               dry_spell_bias = "Dry-spell\nduration")
+  h5[, metric := factor(metric, levels = names(met_lab), labels = met_lab)]
+  # n is a property of the catchment set, identical for both structures.
+  ns <- unique(h5[, .(metric, n)])
+  stopifnot(nrow(ns) == 5)
+  xlab <- setNames(paste0(ns$metric, "\n(n = ", ns$n, ")"), as.character(ns$metric))
+
+  p6 <- ggplot(h5, aes(metric, lstm_win_share, fill = compared_with)) +
+    geom_hline(yintercept = 0.5, linetype = "dashed",
+               colour = pal_grey[["g5"]], linewidth = 0.4) +
+    geom_col(position = position_dodge(width = 0.7), width = 0.64,
+             colour = pal_grey[["g7"]], linewidth = 0.3) +
+    geom_text(aes(label = pct_axis()(lstm_win_share)),
+              position = position_dodge(width = 0.7), vjust = -0.55,
+              size = pt(9), colour = ink) +
+    scale_fill_manual(values = c(GR4J = pal_grey[["g2"]], GR6J = pal_grey[["g6"]]),
+                      name = "Compared with") +
+    scale_y_continuous(labels = pct_axis(), limits = c(0, 1.1),
+                       breaks = seq(0, 1, 0.2), expand = expansion(0)) +
+    scale_x_discrete(labels = xlab) +
+    labs(x = NULL, y = "Share of catchments where the LSTM wins") +
+    theme_paper()
+  save_fig(p6, fig, "fig06_h5_lstm_win_rates", height_mm = 105)
+}
+
+# --- fig07 -- H4: seven-term exact variance partition ----------------------
+if (want_fig("fig07")) {
+  vs <- fread(file.path(dp, "decomp", "variance_shares.csv"))
+  term_lv <- c("GCM", "Structure", "GCM \u00d7 structure", "Tail policy",
+               "GCM \u00d7 tail", "Structure \u00d7 tail", "3-way")
+  long <- melt(vs,
+    id.vars = c("catchment", "arid_tercile", "metric", "ssp", "window"),
+    measure.vars = c("share_gcm", "share_structure", "share_gcm_struct",
+                     "share_tail", "share_gcm_tail", "share_struct_tail",
+                     "share_three_way"),
+    variable.name = "term", value.name = "share")
+  # each row of variance_shares.csv is a true partition, so means are additive
+  stopifnot(all(abs(long[, sum(share), by = .(catchment, metric, ssp, window)]$V1 - 1) < 1e-6))
+  long[, term := factor(term, levels = rev(c("share_gcm", "share_structure",
+                                             "share_tail", "share_gcm_struct",
+                                             "share_gcm_tail", "share_struct_tail",
+                                             "share_three_way")),
+                        labels = rev(c("GCM", "Structure", "Tail policy",
+                                       "GCM \u00d7 structure", "GCM \u00d7 tail",
+                                       "Structure \u00d7 tail", "3-way")))]
+
+  met_lab <- c(log10_q95 = "Q95",
+               log10_mam7 = "7-day minimum",
+               lf_ratio_q95 = "Low-tail ratio",
+               dry_spell_days = "Dry-spell days",
+               log10_meanq = "Mean flow")
+  agg <- long[, .(share = mean(share)), by = .(metric, arid_tercile, term)]
+  agg[, metric := factor(metric, levels = names(met_lab), labels = met_lab)]
+  agg[, arid_tercile := factor(arid_tercile,
+                               levels = c("dry", "intermediate", "wet"))]
+
+  # direct labels sit at the centre of the structure segment, which starts
+  # after GCM in the stacking order (GCM, Structure, Tail, interactions)
+  struct_lab <- agg[, .(share  = share[term == "Structure"],
+                        xpos   = share[term == "GCM"] +
+                                 share[term == "Structure"] / 2),
+                    by = .(metric, arid_tercile)]
+  struct_lab[, lab := ifelse(share >= 0.12, pct_axis(accuracy = 1)(share), "")]
+
+  p7 <- ggplot(agg, aes(share, arid_tercile, fill = term)) +
+    geom_col(width = 0.64, colour = "white", linewidth = 0.25) +
+    geom_text(data = struct_lab, aes(x = xpos, y = arid_tercile, label = lab),
+              inherit.aes = FALSE, size = pt(8), colour = "white",
+              fontface = "bold") +
+    facet_wrap(~metric, ncol = 1, strip.position = "right") +
+    scale_fill_manual(values = pal_terms, breaks = term_lv, name = NULL) +
+    scale_x_continuous(labels = pct_axis(), breaks = seq(0, 1, 0.25),
+                       expand = expansion(mult = c(0, 0.01))) +
+    guides(fill = guide_legend(nrow = 2, byrow = TRUE)) +
+    labs(x = "Mean variance share (seven-term exact partition)", y = NULL) +
+    coord_cartesian(xlim = c(0, 1)) +
+    theme_paper() +
+    theme(panel.grid.major.y = element_blank(),
+          strip.text.y.right = element_text(angle = 0, hjust = 0))
+  save_fig(p7, fig, "fig07_h4_variance_decomposition", height_mm = 180)
+}
+
+# ===========================================================================
+# Conceptual figures -- vector diagrams, same font and type scheme
+# ===========================================================================
+
+slate <- c(data = "#D8E8E5", processing = "#DCE5F0", analysis = "#E5E0EF",
+           decision = "#F2E7CE", validation = "#EBDDD9", output = "#D9E8DE")
+slate_edge <- "#34495E"; slate_link <- "#718096"
+
+# boxes: x, y = lower-left corner (mm); w, h = size (mm); class; label
+# links: straight segments; arrow = TRUE draws the head at (xend, yend), so a
+#        manifold can be built from plain segments plus one arrowed drop.
+draw_diagram <- function(boxes, links, width_mm, height_mm, lead = 4.0) {
+  # lay every label line out explicitly at a fixed 4 mm leading: multi-line
+  # spacing inside geom_text depends on the device and opens up too much
+  txt <- do.call(rbind, lapply(seq_len(nrow(boxes)), function(i) {
+    ln <- strsplit(boxes$label[i], "\n", fixed = TRUE)[[1]]
+    n  <- length(ln)
+    data.table(x = boxes$x[i] + boxes$w[i] / 2,
+               y = boxes$y[i] + boxes$h[i] / 2 +
+                   lead * ((n - 1) / 2 - (seq_len(n) - 1)),
+               label = ln)
+  }))
+
+  ggplot() +
+    geom_segment(data = links[arrow == FALSE],
+                 aes(x = x, y = y, xend = xend, yend = yend),
+                 colour = slate_link, linewidth = 0.45) +
+    geom_segment(data = links[arrow == TRUE],
+                 aes(x = x, y = y, xend = xend, yend = yend),
+                 colour = slate_link, linewidth = 0.45,
+                 arrow = arrow(length = unit(1.6, "mm"), type = "closed")) +
+    geom_rect(data = boxes,
+              aes(xmin = x, xmax = x + w, ymin = y, ymax = y + h,
+                  fill = class),
+              colour = slate_edge, linewidth = 0.4) +
+    geom_text(data = txt, aes(x = x, y = y, label = label),
+              size = pt(9), colour = "#1F2D3A") +
+    scale_fill_manual(values = slate, guide = "none") +
+    coord_cartesian(xlim = c(0, width_mm), ylim = c(0, height_mm),
+                    expand = FALSE) +
+    theme_void() +
+    theme(plot.margin = margin(0, 0, 0, 0),
+          plot.background = element_rect(fill = "white", colour = NA))
+}
+
+# --- fig01 -- the two-stage framework --------------------------------------
+# Stage 1 screens forcing; stage 2 evaluates hydrology; both feed one row of
+# five hypothesis gates (a manifold, not a chain); the gates converge on the
+# low-flow-aware selection.
+if (want_fig("fig01")) {
+  gates <- data.table(
+    gate = c("H1", "H2", "H3", "H4", "H5"),
+    txt  = c("rank\ndivergence", "structural\ndivergence",
+             "propagation\nreproduction", "variance\ndecomposition",
+             "LSTM\nbenchmark"))
+  gap <- 3; wch <- (152 - 4 * gap) / 5
+  gx  <- 4 + (seq_len(nrow(gates)) - 1) * (wch + gap)
+  gcx <- gx + wch / 2                      # manifold joins box centres
+
+  boxes <- rbind(
+    data.table(x = c(4, 82), y = 104, w = 74, h = 16, class = "data",
+               label = c(
+                 "CAMELS-IND observations\n472 catchments \u00b7 1981\u20132014",
+                 "CMIP6 historical\n22 all-variable models")),
+    data.table(x = 4, y = 78, w = 152, h = 18, class = "decision",
+               label = paste("Stage 1 \u00b7 Forcing screen",
+                             "seasonal EQM (fit 1981\u20132000, score 2001\u20132014) \u2192 KGE / NSE / PBIAS rank",
+                             sep = "\n")),
+    data.table(x = 4, y = 50, w = 152, h = 18, class = "analysis",
+               label = paste("Stage 2 \u00b7 Hydrological evaluation",
+                             "GR4J and GR6J, identical calibration and windows \u2192 low-flow metrics 2001\u20132014",
+                             sep = "\n")),
+    data.table(x = gx, y = 26, w = wch, h = 13, class = "validation",
+               label = paste0(gates$gate, " \u00b7 ", gates$txt)),
+    data.table(x = 4, y = 4, w = 152, h = 12, class = "output",
+               label = "Low-flow-aware selection  \u2192  14 GCMs \u00d7 4 SSPs (projection substrate)")
+  )
+  links <- rbind(
+    data.table(x = c(41, 119), y = c(104, 104), xend = c(41, 119),
+               yend = c(96, 96), arrow = TRUE),          # data -> stage 1
+    data.table(x = 80, y = 78, xend = 80, yend = 68, arrow = TRUE),  # stage 1 -> 2
+    data.table(x = 80, y = 50, xend = 80, yend = 43, arrow = FALSE), # into manifold
+    data.table(x = min(gcx), y = 43, xend = max(gcx), yend = 43, arrow = FALSE),
+    data.table(x = gcx, y = 43, xend = gcx, yend = 39, arrow = TRUE),  # drops
+    data.table(x = gcx, y = 26, xend = gcx, yend = 22, arrow = FALSE), # out of gates
+    data.table(x = min(gcx), y = 22, xend = max(gcx), yend = 22, arrow = FALSE),
+    data.table(x = 80, y = 22, xend = 80, yend = 16, arrow = TRUE)   # to selection
+  )
+  p1 <- draw_diagram(boxes, links, 160, 124)
+  save_fig(p1, fig, "fig01_framework", height_mm = 124)
+}
+
+# --- fig02 -- data flow and roster ----------------------------------------
+# Left: the projection substrate (23 Nov: 11,514 of 11,520 saturated cells).
+# Right: the observation side, from the 472-catchment setting down to the
+# analysis n; both columns advance top to bottom in step.
+if (want_fig("fig02")) {
+  rows <- c(120, 98, 76, 54, 32, 10)
+  flow <- data.table(
+    x = 3, w = 86, h = 14, y = rows,
+    class = c("data", "processing", "processing", "analysis",
+              "analysis", "output"),
+    label = c(
+      "CMIP6 SSP archive\n14 GCMs \u00d7 4 SSPs \u00b7 10,692 daily netCDF files",
+      "Aggregation to catchment means\n162 of 168 model \u00d7 SSP \u00d7 variable combos complete",
+      "EQM correction\nlinear and constant tail policies \u00b7 per-value range flags",
+      "GR4J + GR6J simulation\n124,416 runs on the identical parameter sets",
+      "Low-flow metric layer\n622,080 metric rows (2001\u20132014 / future windows)",
+      "Exact variance partition\n11,514 of 11,520 saturated ANOVA cells")
+  )
+  link <- data.table(x = 46, xend = 46, y = rows[1:5], yend = rows[2:6] + 14,
+                     arrow = TRUE)
+
+  ros <- data.table(
+    x = 93, w = 64, h = 14, y = rows[1:4],
+    class = c("data", "processing", "decision", "output"),
+    label = c(
+      "472 CAMELS-IND catchments\nthe setting, never an analysis n",
+      "242 Tier 1\u20132 catchments\n\u2265 30 % observed streamflow",
+      "192 calibrated in both structures\n64 / 64 / 64 aridity terciles",
+      "172 H2 base case\n78 H1 composite \u00b7 167 propagation lags")
+  )
+  rlink <- data.table(x = 125, xend = 125, y = rows[1:3],
+                      yend = rows[2:4] + 14, arrow = TRUE)
+
+  p2 <- draw_diagram(rbind(flow, ros), rbind(link, rlink), 160, 140)
+  save_fig(p2, fig, "fig02_dataflow", height_mm = 140)
+}
+
+# --- fig00 -- graphical abstract ------------------------------------------
+if (want_fig("fig00")) {
+  ga <- data.table(
+    x = 2, w = 156, h = 20,
+    y = c(58, 32, 6),
+    class = c("data", "analysis", "decision"),
+    label = c(
+      "22 CMIP6 models \u00b7 472 catchments \u00b7 out-of-sample low-flow evaluation\nforcing-skill and low-flow-skill ranks diverge (\u03c1 = \u22120.03)",
+      "GR4J vs GR6J in 192 catchments \u00d7 4 SSPs\nstructure owns 33\u201362 % of projected low-flow variance",
+      "In dry catchments the hydrological structure can outweigh the GCM choice\nthe bias-correction tail policy does not (\u2264 0.5 %)")
+  )
+  gal <- data.table(x = 80, xend = 80, y = c(58, 32), yend = c(52, 26),
+                    arrow = TRUE)
+  p0 <- draw_diagram(ga, gal, 160, 80)
+  save_fig(p0, fig, "fig00_graphical_abstract", height_mm = 80)
+}
 
 cat("done\n")

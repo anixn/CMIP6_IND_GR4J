@@ -109,6 +109,15 @@
 \setlength{\emergencystretch}{3em} % prevent overfull lines
 \providecommand{\tightlist}{%
   \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+% header.tex -- preamble additions for the pandoc/xelatex build.
+%
+% The default Latin Modern text font used by xelatex has no glyphs for these
+% Unicode relational signs, and xelatex drops them silently (the sentence then
+% reads " 0.5 %" with a gap). Map them to math so the PDF matches the Markdown.
+\usepackage{newunicodechar}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{≈}{\ensuremath{\approx}}
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
@@ -138,8 +147,9 @@ India}\label{a-two-stage-framework-for-selecting-cmip6-earth-system-models-for-c
 GR4J/GR6J-based hydrological evaluation, and uncertainty decomposition
 for out-of-sample model shortlisting}
 
-\textbf{Ankit Deshmukh} --- draft v0.6, 23 November 2026 (v0.2 18 Nov,
-v0.3--0.4 18 Nov, v0.5 21 Nov)
+\textbf{Ankit Deshmukh} --- draft v0.7, 2 December 2026 (v0.2 18 Nov,
+v0.3--0.4 18 Nov, v0.5 21 Nov, v0.6 23 Nov; figure set and organisation
+rebuilt 2 Dec)
 
 \begin{quote}
 \textbf{Status: O1--O5 all executed with verdicts (§5.1--5.5); H4
@@ -406,10 +416,10 @@ et al. 2025})} (\emph{J. Hydrol.: Reg. Stud.} 62:102991, open access) &
 ANOVA of climate-projection + hydrologic-modelling uncertainty on
 \textbf{low flows and drought characteristics} in three Korean reservoir
 basins; hydrologic models \textbf{GR4J, GR6J, SWAT}; model selection
-explains \textbf{51.9 / 21.9 / 50.5 \%} of projected low-flow variance
-(site-dependent), 5.6--12.4 \% for drought-event characteristics; GCM
+explains \textbf{51.9 / 21.9 / 50.5~\%} of projected low-flow variance
+(site-dependent), 5.6--12.4~\% for drought-event characteristics; GCM
 dominant for runoff & \textbf{Method borrowed --- conceded here and in
-§4.2.} Their result \emph{corroborates} our H4 (structure 34--68 \%),
+§4.2.} Their result \emph{corroborates} our H4 (structure 34--68~\%),
 which we state. Differentiation: 3 basins vs \textbf{192}
 (aridity-stratified, catchment-bootstrap CIs); Korea not Peninsular
 India; \textbf{no bias-correction tail-design factor}; no
@@ -420,7 +430,7 @@ propagation-selection dimension; no LSTM audit \\
 replication} (3,600 combos): 20 CMIP6 GCMs × 3 SSPs × SWAT × calibration
 conditions (SDI) × calibration length (1--20 y), four Korean dam basins;
 \textbf{GCM dominant}; hydrologic-model calibration contributes
-\textbf{3.9--9.8 \%} (runoff; largest in low-runoff periods) and 2.7 \%
+\textbf{3.9--9.8~\%} (runoff; largest in low-runoff periods) and 2.7~\%
 (drought); \textbf{3-way interactions excluded} as hard to interpret &
 \textbf{Method borrowed; single structure (SWAT) so no structural axis;
 no bias-correction factor; no low-flow metric layer.} Cited in §2
@@ -433,7 +443,7 @@ in §6 \\
 Hydrol.: Reg. Stud.} 42:101120, open access) & ANOVA of 15 EURO-CORDEX
 GCM-RCM members × \textbf{3 bias-correction methods} (60 simulations),
 Crati basin (Italy); \textbf{GCM primary}; BC ``smooths'' projected
-impacts (runoff reduction \textasciitilde3 \% smaller with BC) & Method
+impacts (runoff reduction \textasciitilde3~\% smaller with BC) & Method
 borrowed; single catchment; BC as \emph{methods}, not the
 \textbf{tail/extrapolation design} of one method; not low-flow-specific;
 no GR4J/GR6J axis --- which is why P4's claim says \textbf{``tail
@@ -522,7 +532,7 @@ decomposition itself is not claimed as new --- the \textbf{factor set}
 (\citeproc{ref-barker2016propagation}{Barker et al. 2016})} (\emph{HESS}
 20:2483--2505, cited by \textasciitilde711) & \textbf{Cross-correlation
 of standardised precipitation vs hydrological indices across 121 UK
-catchments}; catchment storage (baseflow index, fractured-rock \%)
+catchments}; catchment storage (baseflow index, fractured-rock~\%)
 controls propagation & The methodological anchor for our H3 lag method
 (§4.2). Our hard-rock Peninsular catchments sit at the storage-poor end
 of exactly that gradient --- a physical explanation our Discussion
@@ -610,20 +620,25 @@ selection logic, and the application.
 
 \begin{figure}
 \centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio,alt={Figure
-1. The two-stage, low-flow-aware selection framework. Stage 1 selects
-GCMs on out-of-sample forcing skill; stage 2 drives the calibrated GR4J
-and GR6J structures with the corrected SSP forcings and evaluates
-low-flow metrics; the five hypotheses are tested as decision gates
-(H1--H3, H5 on the historical/discharge level, H4 on the projection
-layer). Aridity terciles stratify every
-claim.}]{figures/fig1_framework.png}
-\caption{\textbf{Figure 1.} The two-stage, low-flow-aware selection
-framework. Stage 1 selects GCMs on out-of-sample forcing skill; stage 2
-drives the calibrated GR4J and GR6J structures with the corrected SSP
-forcings and evaluates low-flow metrics; the five hypotheses are tested
-as decision gates (H1--H3, H5 on the historical/discharge level, H4 on
-the projection layer). Aridity terciles stratify every claim.}
+\includegraphics[width=160mm,height=\textheight,keepaspectratio,alt={The
+two-stage, low-flow-aware selection framework. Stage 1 screens 22 CMIP6
+models on out-of-sample forcing skill (EQM fit 1981--2000, scored
+2001--2014); stage 2 drives the calibrated GR4J and GR6J structures with
+the corrected series and evaluates low-flow metrics over 2001--2014. The
+five hypotheses enter as parallel decision gates --- H1, H2, H3 and H5
+on the historical/discharge level, H4 on the projection layer --- and
+converge on the low-flow-aware shortlist that becomes the 14 GCM × 4 SSP
+projection substrate. Aridity terciles stratify every
+claim.}]{figures/fig01_framework.pdf}
+\caption{The two-stage, low-flow-aware selection framework. Stage 1
+screens 22 CMIP6 models on out-of-sample forcing skill (EQM fit
+1981--2000, scored 2001--2014); stage 2 drives the calibrated GR4J and
+GR6J structures with the corrected series and evaluates low-flow metrics
+over 2001--2014. The five hypotheses enter as parallel decision gates
+--- H1, H2, H3 and H5 on the historical/discharge level, H4 on the
+projection layer --- and converge on the low-flow-aware shortlist that
+becomes the 14 GCM × 4 SSP projection substrate. Aridity terciles
+stratify every claim.}
 \end{figure}
 
 \subsubsection{4.1 Historical leg
@@ -677,7 +692,7 @@ in §5.1--5.4; O4 pending,
   \textbf{GR6J axis (O2)}: GR6J (6 parameters) via airGR, identical
   inputs/windows/warm-up/optimizer as GR4J, calibrated on the same
   catchments; divergence \texttt{div\ =\ GR6J\ −\ GR4J} (difference for
-  logNSE; percentage points for the \% bias metrics --- not divided by
+  logNSE; percentage points for the~\% bias metrics --- not divided by
   GR4J, which would explode near zero biases; documented deviation,
   pre-registered in \texttt{GR6J\_00\_setup.Rmd}); stratified by aridity
   tercile (annual PET/P); materiality thresholds pre-registered (logNSE
@@ -780,20 +795,28 @@ O4)}\label{ssp-projection-leg-the-substrate-for-o4}
 
 \begin{figure}
 \centering
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio,alt={Figure
-2. Data flow and roster discipline. The raw SSP archive (10,692 netCDF
-files; no 2061--2080 files) is aggregated to 162 of 168 model × SSP ×
-variable combos, corrected under both tail policies, simulated with both
-structures (124,416 simulations) and reduced to 622,080 metric rows
-analysed as 11,514 saturated ANOVA cells. The roster funnel (472 → 242 →
-192 → 172/78/167) is stated, never padded.}]{figures/fig2_dataflow.png}
-\caption{\textbf{Figure 2.} Data flow and roster discipline. The raw SSP
-archive (10,692 netCDF files; no 2061--2080 files) is aggregated to 162
-of 168 model × SSP × variable combos, corrected under both tail
-policies, simulated with both structures (124,416 simulations) and
-reduced to 622,080 metric rows analysed as 11,514 saturated ANOVA cells.
-The roster funnel (472 → 242 → 192 → 172/78/167) is stated, never
-padded.}
+\includegraphics[width=160mm,height=\textheight,keepaspectratio,alt={Data
+flow and roster discipline. Left: the projection substrate --- 10,692
+daily SSP netCDF files (no 2061--2080 years, by design) aggregate to 162
+of 168 model × SSP × variable combos, are EQM-corrected under both tail
+policies, simulated with both structures (124,416 runs) and reduced to
+622,080 metric rows decomposed as 11,514 of 11,520 saturated ANOVA
+cells. Right: the observation roster from the top down --- 472
+catchments name the setting, 242 Tier-1/2 catchments carry ≥ 30~\%
+observed streamflow, 192 are calibrated under both structures (64/64/64
+aridity terciles), and the analyses use 172 (H2), 78 (H1) and 167
+(propagation). Numbers are stated, never
+padded.}]{figures/fig02_dataflow.pdf}
+\caption{Data flow and roster discipline. Left: the projection substrate
+--- 10,692 daily SSP netCDF files (no 2061--2080 years, by design)
+aggregate to 162 of 168 model × SSP × variable combos, are EQM-corrected
+under both tail policies, simulated with both structures (124,416 runs)
+and reduced to 622,080 metric rows decomposed as 11,514 of 11,520
+saturated ANOVA cells. Right: the observation roster from the top down
+--- 472 catchments name the setting, 242 Tier-1/2 catchments carry ≥
+30~\% observed streamflow, 192 are calibrated under both structures
+(64/64/64 aridity terciles), and the analyses use 172 (H2), 78 (H1) and
+167 (propagation). Numbers are stated, never padded.}
 \end{figure}
 
 Two notebooks, parallel to the historical chain and leaving every
@@ -946,17 +969,20 @@ executed 18 Nov
 
 \begin{figure}
 \centering
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio,alt={Figure
-3. H1: forcing-skill rank versus low-flow-skill rank for the 22
-all-variable CMIP6 models. The fitted line is flat (Spearman rho =
--0.027, 95\% CI {[}-0.095, 0.038{]}); the dashed diagonal marks perfect
-rank agreement. The pre-registered failure threshold (rho \textgreater{}
-0.6) is far away.}]{figures/fig3_h1_rank_divergence.png}
-\caption{\textbf{Figure 3.} H1: forcing-skill rank versus low-flow-skill
-rank for the 22 all-variable CMIP6 models. The fitted line is flat
-(Spearman rho = -0.027, 95\% CI {[}-0.095, 0.038{]}); the dashed
-diagonal marks perfect rank agreement. The pre-registered failure
-threshold (rho \textgreater{} 0.6) is far away.}
+\includegraphics[width=160mm,height=\textheight,keepaspectratio,alt={H1:
+forcing-skill rank versus low-flow-skill rank for the 22 all-variable
+CMIP6 models. Ranks run from 1 (best) to 22; the dashed diagonal is
+perfect rank agreement, the solid line is the fitted relation and the
+grey band its 95~\% confidence interval. The relation is flat (Spearman
+ρ = −0.027, 95~\% CI {[}−0.095, 0.038{]}) and far from the
+pre-registered failure threshold (ρ \textgreater{}
+0.6).}]{figures/fig03_h1_rank_divergence.pdf}
+\caption{H1: forcing-skill rank versus low-flow-skill rank for the 22
+all-variable CMIP6 models. Ranks run from 1 (best) to 22; the dashed
+diagonal is perfect rank agreement, the solid line is the fitted
+relation and the grey band its 95~\% confidence interval. The relation
+is flat (Spearman ρ = −0.027, 95~\% CI {[}−0.095, 0.038{]}) and far from
+the pre-registered failure threshold (ρ \textgreater{} 0.6).}
 \end{figure}
 
 The low-flow metric layer (\texttt{metric\_version\ v1}, pre-registered)
@@ -1005,19 +1031,33 @@ case)}\label{h2-verdict-gr4j-vs-gr6j-structural-divergence-observed-forcings-bas
 
 \begin{figure}
 \centering
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio,alt={Figure
-4. H2: per-catchment GR6J minus GR4J divergence on observed forcings, by
-aridity tercile. Whole-flow logNSE is immaterial (median -0.01 to 0.05,
-p = 0.41-0.45) and omitted; the low-flow bias metrics diverge strongly,
-most of all in dry catchments (7-day minimum median -449 pp). Pseudo-log
-scale compresses the near-zero-denominator
-outliers.}]{figures/fig4_h2_structural_divergence.png}
-\caption{\textbf{Figure 4.} H2: per-catchment GR6J minus GR4J divergence
-on observed forcings, by aridity tercile. Whole-flow logNSE is
-immaterial (median -0.01 to 0.05, p = 0.41-0.45) and omitted; the
-low-flow bias metrics diverge strongly, most of all in dry catchments
-(7-day minimum median -449 pp). Pseudo-log scale compresses the
-near-zero-denominator outliers.}
+\includegraphics[width=160mm,height=\textheight,keepaspectratio,alt={H2:
+per-catchment GR6J − GR4J divergence on observed forcings, by aridity
+tercile (validation window 2001--2014). a.) Low-flow bias metrics in
+percentage points on a shared pseudo-log axis, which compresses the
+near-zero-denominator outliers; a positive value means GR6J's bias is
+the more positive of the two (it overestimates the low-flow quantity
+more). Divergence is largest in dry catchments (7-day minimum median
+−449 pp, Q95 −111 pp). b.) Whole-flow logNSE divergence, the null result
+kept in view: medians (+0.05, −0.01, −0.03) sit inside the
+pre-registered ±0.10 materiality band (dashed) in every tercile. Boxes
+span the interquartile range with a median line, whiskers 1.5 × IQR,
+outliers suppressed; n = 172 paired catchments for logNSE and 7--51 per
+tercile for the bias metrics, which need a non-zero observed
+denominator.}]{figures/fig04_h2_structural_divergence.pdf}
+\caption{H2: per-catchment GR6J − GR4J divergence on observed forcings,
+by aridity tercile (validation window 2001--2014). a.) Low-flow bias
+metrics in percentage points on a shared pseudo-log axis, which
+compresses the near-zero-denominator outliers; a positive value means
+GR6J's bias is the more positive of the two (it overestimates the
+low-flow quantity more). Divergence is largest in dry catchments (7-day
+minimum median −449 pp, Q95 −111 pp). b.) Whole-flow logNSE divergence,
+the null result kept in view: medians (+0.05, −0.01, −0.03) sit inside
+the pre-registered ±0.10 materiality band (dashed) in every tercile.
+Boxes span the interquartile range with a median line, whiskers 1.5 ×
+IQR, outliers suppressed; n = 172 paired catchments for logNSE and 7--51
+per tercile for the bias metrics, which need a non-zero observed
+denominator.}
 \end{figure}
 
 GR6J was calibrated under the identical-treatment rule (192 catchments
@@ -1068,18 +1108,24 @@ falsification rule the structural axis cannot be dropped from Objective
 
 \begin{figure}
 \centering
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio,alt={Figure
-5. H3: observed SPI-12 to SRI-12 propagation lags (top, frozen for 167
-catchments) and per-model reproduction of the observed lag distribution
-(bottom). All 22 models sit above the pre-registered 0.80 falsification
-band (propagation share 0.91-0.96), yet forcing rank is uncorrelated
-with propagation skill (rho =
--0.350).}]{figures/fig5_h3_propagation.png}
-\caption{\textbf{Figure 5.} H3: observed SPI-12 to SRI-12 propagation
-lags (top, frozen for 167 catchments) and per-model reproduction of the
-observed lag distribution (bottom). All 22 models sit above the
-pre-registered 0.80 falsification band (propagation share 0.91-0.96),
-yet forcing rank is uncorrelated with propagation skill (rho = -0.350).}
+\includegraphics[width=160mm,height=\textheight,keepaspectratio,alt={H3:
+drought-propagation reproduction. a.) Observed SPI-12 → SRI-12
+cross-correlation lags, frozen for 167 catchments; the distribution is
+concentrated at 0--1 months (median 1). b.) Per-model share of
+catchments whose lag is reproduced within the pre-registered ±1-month
+band, against the pre-registered 0.80 falsification threshold (dashed).
+All 22 models sit above the threshold (share 0.91--0.96), yet forcing
+rank is uncorrelated with --- indeed slightly negatively related to ---
+propagation skill (Spearman ρ =
+−0.350).}]{figures/fig05_h3_propagation.pdf}
+\caption{H3: drought-propagation reproduction. a.) Observed SPI-12 →
+SRI-12 cross-correlation lags, frozen for 167 catchments; the
+distribution is concentrated at 0--1 months (median 1). b.) Per-model
+share of catchments whose lag is reproduced within the pre-registered
+±1-month band, against the pre-registered 0.80 falsification threshold
+(dashed). All 22 models sit above the threshold (share 0.91--0.96), yet
+forcing rank is uncorrelated with --- indeed slightly negatively related
+to --- propagation skill (Spearman ρ = −0.350).}
 \end{figure}
 
 Propagation from meteorological to hydrological drought has been
@@ -1141,19 +1187,24 @@ audited at low flows (Phase 5, executed 19 Nov
 
 \begin{figure}
 \centering
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio,alt={Figure
-7. H5: share of catchments where the CAMELS-IND-Proj LSTM (cross-model
-median) beats the corresponding calibrated structure. The LSTM wins the
-magnitude metrics (logNSE 0.86/0.88, low-flow volume 0.92/0.95, 7-day
-minimum 0.81/0.78, Q95 0.71/0.71 against GR4J/GR6J) but loses
-drought-duration fidelity (dry-spell 0.39). Number of catchments per
-metric shown above the bars.}]{figures/fig7_h5_lstm_win_rates.png}
-\caption{\textbf{Figure 7.} H5: share of catchments where the
-CAMELS-IND-Proj LSTM (cross-model median) beats the corresponding
-calibrated structure. The LSTM wins the magnitude metrics (logNSE
-0.86/0.88, low-flow volume 0.92/0.95, 7-day minimum 0.81/0.78, Q95
-0.71/0.71 against GR4J/GR6J) but loses drought-duration fidelity
-(dry-spell 0.39). Number of catchments per metric shown above the bars.}
+\includegraphics[width=160mm,height=\textheight,keepaspectratio,alt={H5:
+share of catchments where the CAMELS-IND-Proj LSTM (cross-model median
+over the 12 matched GCMs) beats the corresponding calibrated structure,
+by metric; the dashed line is equal skill. The LSTM wins the magnitude
+metrics (logNSE 0.86/0.88, low-flow volume 0.92/0.95, 7-day minimum
+0.81/0.78, Q95 0.71/0.71 against GR4J/GR6J) but loses drought-duration
+fidelity (dry-spell 0.39/0.39). Catchment counts per metric are given
+under the axis labels (172, 78, 127, 70, 78); the comparison is pooled
+over the shared catchment set,
+2001--2014.}]{figures/fig06_h5_lstm_win_rates.pdf}
+\caption{H5: share of catchments where the CAMELS-IND-Proj LSTM
+(cross-model median over the 12 matched GCMs) beats the corresponding
+calibrated structure, by metric; the dashed line is equal skill. The
+LSTM wins the magnitude metrics (logNSE 0.86/0.88, low-flow volume
+0.92/0.95, 7-day minimum 0.81/0.78, Q95 0.71/0.71 against GR4J/GR6J) but
+loses drought-duration fidelity (dry-spell 0.39/0.39). Catchment counts
+per metric are given under the axis labels (172, 78, 127, 70, 78); the
+comparison is pooled over the shared catchment set, 2001--2014.}
 \end{figure}
 
 Track B (CAMELS-IND-Proj, Singh et al.~2026
@@ -1253,21 +1304,29 @@ decomposition of projected low-flow variance (Phase 4, executed 23 Nov
 
 \begin{figure}
 \centering
-\includegraphics[width=\linewidth,height=0.92\textheight,keepaspectratio,alt={Figure
-6. H4: mean variance shares of the seven-term exact partition (GCM,
-structure, tail policy, three two-way interactions, 3-way), per low-flow
-indicator and aridity tercile, averaged over 192 catchments, four SSPs
-and three windows. Structure owns 34-68\% of low-flow variance and
-exceeds GCM choice in dry catchments; mean flow is GCM-dominated (about
-95\%); the bias-correction tail policy contributes at most
-0.5\%.}]{figures/fig6_h4_variance_decomposition.png}
-\caption{\textbf{Figure 6.} H4: mean variance shares of the seven-term
-exact partition (GCM, structure, tail policy, three two-way
-interactions, 3-way), per low-flow indicator and aridity tercile,
-averaged over 192 catchments, four SSPs and three windows. Structure
-owns 34-68\% of low-flow variance and exceeds GCM choice in dry
-catchments; mean flow is GCM-dominated (about 95\%); the bias-correction
-tail policy contributes at most 0.5\%.}
+\includegraphics[width=160mm,height=\textheight,keepaspectratio,alt={H4:
+mean variance shares of the seven-term exact partition (GCM, structure,
+tail policy, three two-way interactions, 3-way), per low-flow indicator
+and aridity tercile, over 192 catchments × 4 SSPs × 3 windows (11,514
+saturated cells). Bars are means because only means are additive across
+the seven terms; the per-cell medians are reported in §5.5. Structure
+owns 18--62~\% of variance across the four low-flow indicators and
+terciles --- 33--62~\% in the dry tercile, where it exceeds GCM choice
+for Q95, 7-day minimum and low-tail shape --- while mean flow is
+GCM-dominated (GCM 0.89--0.93, structure 0.05--0.10). The
+bias-correction tail policy contributes ≤ 0.5~\% and the 3-way term ≤
+0.2~\%.}]{figures/fig07_h4_variance_decomposition.pdf}
+\caption{H4: mean variance shares of the seven-term exact partition
+(GCM, structure, tail policy, three two-way interactions, 3-way), per
+low-flow indicator and aridity tercile, over 192 catchments × 4 SSPs × 3
+windows (11,514 saturated cells). Bars are means because only means are
+additive across the seven terms; the per-cell medians are reported in
+§5.5. Structure owns 18--62~\% of variance across the four low-flow
+indicators and terciles --- 33--62~\% in the dry tercile, where it
+exceeds GCM choice for Q95, 7-day minimum and low-tail shape --- while
+mean flow is GCM-dominated (GCM 0.89--0.93, structure 0.05--0.10). The
+bias-correction tail policy contributes ≤ 0.5~\% and the 3-way term ≤
+0.2~\%.}
 \end{figure}
 
 The decomposition runs on the projection layer assembled 23 Nov 2026
@@ -1381,19 +1440,19 @@ partition remains primary (§7).
 looked at low
 flows}\label{the-structural-axis-is-corroborated-where-anyone-has-looked-at-low-flows}
 
-Our central H4 result --- hydrological model structure explains 34--68
-\% of projected low-flow variance, and more than GCM choice in dry
-catchments --- is independently corroborated by the two closest
+Our central H4 result --- hydrological model structure explains
+34--68~\% of projected low-flow variance, and more than GCM choice in
+dry catchments --- is independently corroborated by the two closest
 decomposition studies, which we did not know the full details of when
 the design was pre-registered. Park et al.~(2025)
 (\citeproc{ref-park2025jhrs}{Park et al. 2025}), decomposing GCM,
 scenario and hydrologic-model uncertainty (GR4J, GR6J, SWAT) for three
 Korean reservoir basins, found hydrologic-model selection explained
-\textbf{21.9--51.9 \% of projected low-flow variance} with pronounced
+\textbf{21.9--51.9~\% of projected low-flow variance} with pronounced
 site-dependence; Kim and Chung (2026)
 (\citeproc{ref-kimchung2026hess}{Kim and Chung 2026}) found the
 hydrological-model calibration contribution largest precisely in
-\textbf{low-runoff periods} (3.9--9.8 \% overall). The agreement across
+\textbf{low-runoff periods} (3.9--9.8~\% overall). The agreement across
 three countries, three model families and different design choices is
 evidence that the phenomenon is real, not an artefact of our
 parameterisation. What our framework adds is the \emph{large-sample}
@@ -1420,8 +1479,8 @@ storage is weak, the structural difference between a four-parameter
 store-and-rout model and the six-parameter low-flow variant is exactly
 what controls whether a meteorological deficit becomes a hydrological
 one --- hence structure \textgreater{} GCM for Q95 and 7-day minima in
-our dry tercile. The mean-flow contrast (structure \textasciitilde3 \%,
-GCM \textasciitilde95 \%) completes the argument: the monsoon flush is
+our dry tercile. The mean-flow contrast (structure \textasciitilde3~\%,
+GCM \textasciitilde95~\%) completes the argument: the monsoon flush is
 climate-determined and structure-insensitive, so whole-flow selection
 criteria --- whether forcing skill or whole-flow KGE --- are
 structurally blind to the low-flow uncertainty. This is the
@@ -1435,7 +1494,7 @@ low-flow sensitivity to modelled storage in a temperate setting.
 \subsubsection{6.3 The tail-policy result: a bounded negative
 finding}\label{the-tail-policy-result-a-bounded-negative-finding}
 
-The \texttt{tail\_policy} factor is negligible (≤ 0.5 \% in every cell),
+The \texttt{tail\_policy} factor is negligible (≤ 0.5~\% in every cell),
 which must be read against its own audit history. Quantile-mapping tail
 behaviour is a documented first-order sensitivity in general
 (\citeproc{ref-cannon2015qm}{Cannon et al. 2015};
@@ -1624,11 +1683,11 @@ that session. Verification highlights:
 \tightlist
 \item
   Park et al.~2025 factor list --- \textbf{verified}: GR4J/GR6J/SWAT;
-  low-flow model-selection shares 51.9/21.9/50.5 \%.
+  low-flow model-selection shares 51.9/21.9/50.5~\%.
 \item
-  Kim \& Chung 2026 numbers --- \textbf{verified}: calibration 3.9--9.8
-  \% (runoff), 2.7 \% (drought); GCM dominant; 3-way interactions
-  excluded.
+  Kim \& Chung 2026 numbers --- \textbf{verified}: calibration
+  3.9--9.8~\% (runoff), 2.7~\% (drought); GCM dominant; 3-way
+  interactions excluded.
 \item
   Senatore et al.~2022 --- \textbf{verified}: \emph{JHRS} 42:101120, six
   named authors.
@@ -1653,7 +1712,7 @@ that session. Verification highlights:
 \end{itemize}
 
 Remaining \texttt{VERIFY} items: Pushpalatha 2011 end page; Betwa
-figures (80 \% decrease, 42→63 \%); Krishna-basin paper authors; Mishra
+figures (80~\% decrease, 42→63~\%); Krishna-basin paper authors; Mishra
 2020 article number; Ma et al.~2023 author list and end page; Scopus/WoS
 citation counts and coverage under the institutional session. (Earlier
 survey topics --- GR4J/airGR origins, EQM variants on free-running
@@ -1671,347 +1730,6 @@ Reproducible from R Markdown notebooks (\texttt{QED\_00–30},
 \texttt{BENCH\_*} specified in \texttt{AGENTS.md}) at
 \url{https://github.com/anixn/CMIP6_IND_GR4J}. Small result tables
 tracked in the repo; bulk series regenerated by the notebooks.
-
-\subsection{Appendix A. Introduction background bank (working notes --
-merge as you
-edit)}\label{appendix-a.-introduction-background-bank-working-notes-merge-as-you-edit}
-
-Bullet material for §1, kept here so the manuscript is one file. Every
-bullet carries its citation key; items that assert something true but
-are not yet backed by a verified reference are marked \textbf{{[}needs
-citation{]}}. Delete this appendix before submission once the bullets
-you want have been merged into §1.
-
-Purpose: background material for the Introduction, kept as
-\textbf{bullets} so you can merge/trim them yourself. Every bullet
-carries its \texttt{@bibkey} (all keys are in
-\texttt{manuscript/references.bib} and were verified against publisher
-pages on 23 Nov 2026 --- see \texttt{LITERATURE\_SURVEY.md}). Bullets
-marked \textbf{{[}needs citation{]}} assert something true but not yet
-backed by a verified reference.
-
-\textbf{Web of Science status:} the WoS interface loads
-\textbf{IP-authenticated for your institute} (the footer shows PANDIT
-DEENDAYAL PETROLEUM UNIV), but its Nextgen Angular search form ignores
-synthetic input from automation --- only real keystrokes register. Two
-ways to bring WoS results in: (i) type one query in the visible tab
-(e.g.~\texttt{TS=("low\ flow"\ AND\ CMIP6\ AND\ India)}) and tell me,
-and I will harvest the result list; or (ii) paste the WoS search URL
-after you run it. Meanwhile the bullets below use the publisher-verified
-set plus \textbf{OpenAlex} searches run 23 Nov 2026 (verified metadata
-and citation counts), which surfaced the India-propagation and
-ANOVA-canon references now added (Bhardwaj 2020, Gupta 2024, Bosshard
-2013, Chen 2011, Clark 2016).
-
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
-
-\subsubsection{A. Why low flows decide water security in Peninsular
-India}\label{a.-why-low-flows-decide-water-security-in-peninsular-india}
-
-\begin{itemize}
-\tightlist
-\item
-  Peninsular India's water availability is decided in the non-monsoon
-  months: irrigation, drinking-water supply, hydropower and
-  environmental flows all draw on low flows, while \textasciitilde80--90
-  \% of annual rainfall arrives in the monsoon. \textbf{{[}needs
-  citation: monsoon fraction{]}}
-\item
-  Meteorological and agricultural drought are already pervasive and well
-  mapped: the Drought Atlas of India provides 0.05° monitoring for
-  1901--2020 (\citeproc{ref-chuphal2024droughtatlas}{Chuphal et al.
-  2024}) --- but it is not a streamflow-drought product.
-\item
-  Peninsular catchments are dominated by hard-rock aquifers with limited
-  deep storage, so rainfall deficits translate quickly into streamflow
-  deficits; propagation from meteorological to hydrological drought is
-  controlled by catchment storage, baseflow index and fractured-rock
-  fraction (\citeproc{ref-barker2016propagation}{Barker et al. 2016}).
-\item
-  Consequence for modelling: the storage terms of a conceptual model ---
-  not the monsoon flush --- set the low-flow response, which is why a
-  four-parameter structure (GR4J) and its six-parameter low-flow variant
-  (GR6J) can agree on mean flow while disagreeing on droughts
-  (\citeproc{ref-pushpalatha2011gr6j}{Pushpalatha et al. 2011};
-  \citeproc{ref-perrin2003gr4j}{Perrin et al. 2003}).
-\item
-  Abstraction and regulation are not modelled here; they are flagged as
-  a limitation and deferred to the anthropogenic-drought phase.
-  \textbf{{[}needs citation: CAMELS-IND regulation attributes{]}}
-\end{itemize}
-
-\subsubsection{B. The projection landscape over India (what
-exists)}\label{b.-the-projection-landscape-over-india-what-exists}
-
-\begin{itemize}
-\tightlist
-\item
-  Bias-corrected CMIP6 at 0.25° for South Asia
-  (\citeproc{ref-mishra2020biascorrected}{Mishra et al. 2020}):
-  broad-scale, not catchment-tuned, and not hydrologically evaluated at
-  low flows.
-\item
-  India-wide streamflow projections with four hydrological structures
-  (MILC/GR4J/HBV/HYMOD), 12 GCMs, 128 basins
-  (\citeproc{ref-sharma2026hp}{Sharma et al. 2026}) --- the closest
-  prior art; they note that ``uncertainty existed for low flow events''
-  without formalising it.
-\item
-  Observation-constrained projections report robust streamflow
-  \textbf{increases} in Indian rivers
-  (\citeproc{ref-chuphal2026obsconstrained}{Chuphal and Mishra 2026})
-  --- a large-scale statement that says nothing about low-flow behaviour
-  in dry catchments.
-\item
-  CAMELS-IND: 472 catchments, daily forcings and streamflow, 211
-  attributes, 1981--2014
-  (\citeproc{ref-mangukiya2025camelsind}{{Mangukiya et al.} 2025});
-  CAMELS-IND-Proj: LSTM streamflow for 13 GCMs × 4 SSPs, 2015--2100, now
-  published in \emph{Scientific Data}
-  (\citeproc{ref-singh2026scidata}{{Singh et al.} 2026}).
-\item
-  Large-sample hydrological benchmarking over Peninsular India: 47
-  conceptual models on 159 watersheds, GR4J in the five-model sufficient
-  set (\citeproc{ref-mangukiya2026wrr}{{Mangukiya et al.} 2026}) ---
-  establishes that structure choice matters, but benchmarks
-  \emph{observed} flow, not projections or low flows specifically.
-\item
-  Single-basin Indian studies select GCMs on forcing skill or ML
-  ensembles before hydrological modelling (Krishna basin; Papagni
-  (\citeproc{ref-naresh2026papagni}{Naresh and Mathew 2026}); Betwa) ---
-  useful precedents, but single-basin and not low-flow-specific.
-\end{itemize}
-
-\subsubsection{C. The selection problem in the methods
-literature}\label{c.-the-selection-problem-in-the-methods-literature}
-
-\begin{itemize}
-\tightlist
-\item
-  Forcing-based selection (rank GCMs on how well corrected
-  rainfall/temperature match observations) is the default and is
-  inherited from global assessments; it says nothing about discharge
-  skill.
-\item
-  Whole-flow criteria (KGE/NSE on the full hydrograph) are dominated by
-  the monsoon season, where climate models are already similar; low-flow
-  behaviour is a small fraction of the variance they see.
-\item
-  GR4J-based low-flow projections exist (Q95, 37 Irish catchments)
-  (\citeproc{ref-meresa2022water}{Meresa et al. 2022}), showing the
-  structural sensitivity of Q95 to climate change --- but without a
-  selection framework or a second structure.
-\item
-  LSTM surrogates are trained across many basins with static attributes
-  and evaluated regionally (\citeproc{ref-kratzert2018lstm}{Kratzert et
-  al. 2018}, \citeproc{ref-kratzert2019regional}{2019}); best practice
-  explicitly forbids single-basin training
-  (\citeproc{ref-kratzert2024nevertrain}{Kratzert et al. 2024}), so a
-  benchmark must be judged on its cross-model medians --- which is what
-  our audit does.
-\item
-  Uncertainty decomposition is established: ANOVA over GCM × scenario ×
-  hydrologic-model factors in Korea for \textbf{low flows and drought
-  events} (GR4J/GR6J/SWAT; model selection explains 21.9--51.9 \% of
-  low-flow variance) (\citeproc{ref-park2025jhrs}{Park et al. 2025}), in
-  Korea for calibration condition/length (3.9--9.8 \% of runoff, 2.7 \%
-  of drought) (\citeproc{ref-kimchung2026hess}{Kim and Chung 2026}), and
-  in the Mediterranean for GCM-RCM × bias-correction method
-  (\citeproc{ref-senatore2022med}{Senatore et al. 2022}).
-\end{itemize}
-
-\subsubsection{D. Why bias-correction tail design deserves to be a
-factor}\label{d.-why-bias-correction-tail-design-deserves-to-be-a-factor}
-
-\begin{itemize}
-\tightlist
-\item
-  Quantile-mapping choices materially alter projected extremes,
-  quantiles and trends (\citeproc{ref-cannon2015qm}{Cannon et al.
-  2015}); error-correction method choice changes the climate-change
-  signal (\citeproc{ref-themessl2012ecc}{Themeßl et al. 2012};
-  \citeproc{ref-gudmundsson2012eqm}{Gudmundsson et al. 2012}).
-\item
-  Practice splits into \emph{clamp at the training range} (constant)
-  versus \emph{extend linearly beyond it} (linear) --- a design decision
-  usually made silently and never tested against the response variable.
-\item
-  Our own audit is a concrete instance of the failure class Cannon
-  documents: the pre-fix linear implementation extended both tails with
-  the slope of the lowest CDF interval (a drizzle artefact), turning a
-  60 mm/d future storm into 4.0×10⁹ mm/d and corrupting 9,985 of 13,068
-  corrected series before the guard caught it.
-\item
-  After correction (per-tail robust slope + 1,000 mm/d ceiling), the
-  tail policy turns out to matter ≤0.5 \% of low-flow projection
-  variance (H4) --- a \emph{bounded} negative finding with a practical
-  message: tail-design anxiety is warranted for flood-oriented work, not
-  for low-flow selection.
-\end{itemize}
-
-\subsubsection{E. The structural axis (why GR4J vs GR6J, not GR4J vs
-``any
-model'')}\label{e.-the-structural-axis-why-gr4j-vs-gr6j-not-gr4j-vs-any-model}
-
-\begin{itemize}
-\tightlist
-\item
-  GR6J adds an exponential-store exchange branch explicitly designed to
-  improve low-flow simulation
-  (\citeproc{ref-pushpalatha2011gr6j}{Pushpalatha et al. 2011}) --- the
-  axis is the literature's own low-flow variant, not an arbitrary pair.
-\item
-  Published evidence does \textbf{not} establish GR6J superiority: GR4J
-  sometimes reproduces observed low flows more closely in prolonged dry
-  periods; therefore the design quantifies \textbf{divergence}, never
-  superiority (pre-registered in \texttt{GR6J\_00\_setup.Rmd}).
-\item
-  Identical-treatment rule: same inputs, windows, warm-up, optimizer,
-  objective, screening and out-of-sample evaluation for both structures
-  --- the only difference is the structure itself.
-\end{itemize}
-
-\subsubsection{F. Drought propagation as a selection
-dimension}\label{f.-drought-propagation-as-a-selection-dimension}
-
-\begin{itemize}
-\tightlist
-\item
-  SPI→SRI lag via cross-correlation of standardised indices is standard
-  (\citeproc{ref-barker2016propagation}{Barker et al. 2016}), and
-  propagation under climate change is an active literature (Ireland
-  (\citeproc{ref-meresa2023jgr}{Meresa et al. 2023}); Yangtze
-  (\citeproc{ref-ma2023yangtze}{{Ma et al.} 2023})).
-\item
-  \textbf{India-specific propagation already exists and must be cited:}
-  Bhardwaj, Shah, Aadhar \& Mishra (2020, \emph{JGR-Atmospheres}, 229
-  citations) map the propagation of meteorological to hydrological
-  drought across India (\citeproc{ref-bhardwaj2020propagation}{Bhardwaj
-  et al. 2020}); Gupta, Jain \& Pandey (2024, \emph{Hydrol. Process.})
-  track changing propagation times in a semi-arid Indian basin
-  (\citeproc{ref-gupta2024propagation}{Gupta et al. 2024}).
-  \textbf{Differentiation:} both characterise propagation; neither turns
-  reproduction of the observed propagation lag into a \textbf{GCM
-  selection criterion} or asks whether mean-flow selection finds it ---
-  that is our H3.
-\item
-  The \textbf{selection use} is what is new here: no prior study asks
-  whether a GCM that reproduces the observed propagation lag is the one
-  you should project droughts with.
-\item
-  Guardrail: propagation must be measured as the cross-correlation lag,
-  never inferred from near-identity of SPI and SRI (the Machhar-type
-  artefact); our diagnostic (mean \textbar SRI−SPI\textbar{} =
-  0.29--0.34, far from the ≈0.013 signature) is reported as evidence.
-\end{itemize}
-
-\subsubsection{F2. The uncertainty-decomposition canon (for §4.2
-positioning)}\label{f2.-the-uncertainty-decomposition-canon-for-4.2-positioning}
-
-\begin{itemize}
-\tightlist
-\item
-  ANOVA/variance decomposition of hydrological climate-impact ensembles
-  has a canonical lineage: Chen, Brissette, Poulin \& Leconte (2011,
-  \emph{WRR}, 469 citations) partitioned overall uncertainty for a
-  Canadian watershed (\citeproc{ref-chen2011uncertainty}{Chen et al.
-  2011}); \textbf{Bosshard et al.~(2013, \emph{WRR}, 389 citations) is
-  the reference that formalised ANOVA over GCM × downscaling ×
-  hydrological-model factors}
-  (\citeproc{ref-bosshard2013uncertainty}{Bosshard et al. 2013}) ---
-  cite it as the method's statistical anchor, alongside Park 2025 and
-  Kim \& Chung 2026 as the recent applications.
-\item
-  Clark et al.~(2016, \emph{Curr. Clim. Change Rep.}, 334 citations)
-  frames the uncertainty source inventory (GCM structure, downscaling,
-  bias correction, hydrological model structure, internal variability)
-  (\citeproc{ref-clark2016uncertainty}{{Clark et al.} 2016}) --- use it
-  to motivate \emph{why} a three-factor decomposition with a tail-design
-  axis is a defensible subset rather than an arbitrary one.
-\item
-  These three make the concession in §2 airtight: the \emph{method} is
-  canonical, the \emph{factor set} (tail design) and the
-  \emph{application} (India, low flows, 192 catchments) are the
-  contribution.
-\end{itemize}
-
-\subsubsection{G. Ready-to-merge gap statements (one sentence
-each)}\label{g.-ready-to-merge-gap-statements-one-sentence-each}
-
-\begin{itemize}
-\tightlist
-\item
-  No prior study tests whether forcing-skill rank and low-flow-skill
-  rank diverge over Indian catchments --- the formal ρ test and its
-  near-zero outcome are new here.
-\item
-  No prior Peninsular India study uses the GR4J/GR6J pair as a
-  structural-uncertainty axis for low flows.
-\item
-  No prior decomposition treats bias-correction \textbf{tail design} as
-  a first-order factor alongside GCM and hydrological structure, and
-  none runs at 192-catchment scale over India with a low-flow metric
-  layer.
-\item
-  Drought-propagation reproduction has been measured, but never used as
-  a GCM selection criterion over Indian catchments.
-\item
-  CAMELS-IND-Proj has not yet been audited at low flows by an
-  independent process-based user; the dry-tail question is open in the
-  dataset paper's own framing.
-\end{itemize}
-
-\subsubsection{H. Numbers ready to drop into the text (all
-executed)}\label{h.-numbers-ready-to-drop-into-the-text-all-executed}
-
-\begin{itemize}
-\tightlist
-\item
-  H1: ρ = −0.027, 95\% CI {[}−0.095, 0.038{]}, 1,000 bootstrap
-  resamples, seed 20261118; 78 non-ephemeral catchments; pre-registered
-  failure threshold ρ \textgreater{} 0.6.
-\item
-  H2: dry-tercile 7-day minimum divergence −449 pp; Q95 −111 pp;
-  whole-flow logNSE immaterial (median −0.01 to 0.05, p = 0.41--0.45);
-  172 paired catchments.
-\item
-  H3: propagation share 0.91--0.96 for all 22 models; spread \textless{}
-  0.10; ρ(forcing rank, propagation share) = −0.350; 167 frozen observed
-  lags.
-\item
-  H4: structure ≥ 5\% in 149 of 180 summary cells; dry-tercile structure
-  share 0.66 / 0.68 / 0.59 (Q95 / 7-day minimum / low-tail shape) vs GCM
-  0.23 / 0.23 / 0.21; mean flow GCM 0.95--0.96; tail policy ≤ 0.005;
-  11,520 cells (11,514 decomposed, 6 logged).
-\item
-  H5: LSTM win shares 0.86 / 0.88 logNSE, 0.92 / 0.95 low-flow volume,
-  0.81 / 0.78 7-day minimum, 0.71 / 0.71 Q95, 0.39 / 0.39 dry spell (vs
-  GR4J / GR6J).
-\item
-  Roster: 472 (setting) → 242 (Tier-1/2) → 192 (both structures;
-  64/64/64) → 172 (H2 base) / 78 (H1 composite) / 167 (propagation
-  lags); GCM coverage 14/13/13/14.
-\end{itemize}
-
-\subsubsection{I. Citation items still open (for you, at
-camera-ready)}\label{i.-citation-items-still-open-for-you-at-camera-ready}
-
-\begin{itemize}
-\tightlist
-\item
-  Monsoon rainfall fraction and low-flow water-use statistics for
-  Peninsular India.
-\item
-  Anthropogenic abstraction/regulation quantification (CAMELS-IND
-  attributes; the Year-4 phase).
-\item
-  Full citations: Meresa 2023 (done), Ma 2023 author list, Pushpalatha
-  2011 end page, Krishna-basin GCM-selection paper authors, Mishra 2020
-  article number.
-\item
-  WoS/Scopus coverage and citation counts under your institutional
-  login.
-\end{itemize}
 
 \protect\phantomsection\label{refs}
 \begin{CSLReferences}{1}{1}
@@ -2172,12 +1890,6 @@ Uncertainty Contributions of Hydrologic Modeling Process to Hydrologic
 Drought Projection in {South Korea}.''} \emph{Journal of Hydrology:
 Regional Studies} 62: 102991.
 \url{https://doi.org/10.1016/j.ejrh.2025.102991}.
-
-\bibitem[\citeproctext]{ref-perrin2003gr4j}
-Perrin, Charles, Claude Michel, and Vazken Andréassian. 2003.
-{``Improvement of a Parsimonious Model for Streamflow Simulation.''}
-\emph{Journal of Hydrology} 279: 275--89.
-\url{https://doi.org/10.1016/S0022-1694(03)00225-7}.
 
 \bibitem[\citeproctext]{ref-pushpalatha2011gr6j}
 Pushpalatha, Raji, Charles Perrin, Nicolas Le Moine, and Vazken
