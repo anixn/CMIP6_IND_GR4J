@@ -424,4 +424,48 @@ if (want_fig("fig00")) {
   save_fig(p0, fig, "fig00_graphical_abstract", height_mm = 80)
 }
 
+# --- fig08 -- the calibrated roster on the ground -------------------------
+# Spatial distribution of the 192 catchments calibrated under both structures,
+# coloured by the aridity tercile that stratifies every low-flow claim. The
+# 242 Tier-1/2 roster and the 192 calibrated subset are stated in the caption;
+# the map itself shows only the 192, because that is the analysis roster.
+if (want_fig("fig08")) {
+  suppressPackageStartupMessages(library(sf))
+  sm  <- fread(file.path(dp, "gr6j", "struct_metrics.csv"))
+  ros <- unique(sm[, .(catchment, arid_tercile)])
+  ros[, id5 := sprintf("%05d", as.integer(catchment))]
+  stopifnot(nrow(ros) == 192L, uniqueN(ros$id5) == 192L)
+
+  pol <- sf::st_read(file.path(root, "data_raw", "catchments", "merged",
+                               "all_catchments.shp"), quiet = TRUE)
+  pol$id5 <- sprintf("%05d", as.integer(as.character(pol$gauge_id)))
+  pol$arid_tercile <- ros$arid_tercile[match(pol$id5, ros$id5)]
+  pol <- pol[!is.na(pol$arid_tercile), ]
+  stopifnot(nrow(pol) == 192L)
+
+  india <- sf::st_read(file.path(root, "India_Shp", "IndiaBoundary.shp"),
+                       quiet = TRUE)
+  india <- sf::st_transform(india, 4326)
+
+  lv <- c("dry", "intermediate", "wet")
+  pol$arid_tercile <- factor(pol$arid_tercile, levels = lv)
+  cols <- c(dry = "#A63603", intermediate = "#BDBDBD", wet = "#1F78B4")
+  lab <- c(sprintf("Dry (%d)", sum(pol$arid_tercile == "dry")),
+           sprintf("Intermediate (%d)", sum(pol$arid_tercile == "intermediate")),
+           sprintf("Wet (%d)", sum(pol$arid_tercile == "wet")))
+
+  p8 <- ggplot() +
+    geom_sf(data = india, fill = "#F5F5F5", colour = "#9E9E9E", linewidth = 0.3) +
+    geom_sf(data = pol, aes(fill = arid_tercile), colour = "#FFFFFF",
+            linewidth = 0.15) +
+    scale_fill_manual(values = cols, labels = lab, name = "Aridity tercile",
+                      drop = FALSE) +
+    coord_sf(xlim = c(72, 88), ylim = c(7.5, 25), expand = FALSE) +
+    theme_paper() +
+    theme(axis.text = element_blank(), axis.ticks = element_blank(),
+          panel.grid.major = element_blank(), panel.grid.minor = element_blank(),
+          axis.title = element_blank())
+  save_fig(p8, fig, "fig08_roster_map", height_mm = 150)
+}
+
 cat("done\n")

@@ -35,10 +35,12 @@ Status: `draft` → `review` → `final`. Versions use `v001`, `v002`, … .
 | 5 | `fig05_h3_propagation` | data | Every model reproduces the observed 0–1-month propagation lag, yet forcing rank does not predict that reproduction (ρ = −0.350). | `manuscript/figures/make_figures.R` (fig05) | `data_processed/prop/observed_lags.csv`, `prop/prop_model_scores.csv`, `prop/h3_verdict.md` | 160 × 185 | final v001 | 2026-12-02 |
 | 6 | `fig06_h5_lstm_win_rates` | data | The benchmark LSTM wins low-flow magnitudes but loses drought-duration fidelity (0.39). | `manuscript/figures/make_figures.R` (fig06) | `data_processed/bench/h5_lstm_win_rates_pooled.csv` | 160 × 105 | final v001 | 2026-12-02 |
 | 7 | `fig07_h4_variance_decomposition` | data | Structure owns up to 62 % of projected low-flow variance and exceeds GCM choice in dry catchments, while the bias-correction tail policy is negligible. | `manuscript/figures/make_figures.R` (fig07) | `data_processed/decomp/variance_shares.csv` | 160 × 180 | final v001 | 2026-12-02 |
+| 8 | `fig08_roster_map` | data (spatial) | The 192-catchment analysis roster is spatially structured: dry catchments cluster in the Deccan interior and northwest, wet catchments in the Western Ghats, the northeast and the coastal deltas. | `manuscript/figures/make_figures.R` (fig08) | `data_raw/catchments/merged/all_catchments.shp`, `data_processed/gr6j/struct_metrics.csv` | 160 × 150 | final v001 | 2026-12-03 |
 | — | `fig00_graphical_abstract` | conceptual | The one-sentence story: the ranks diverge, structure owns the variance, the tail policy does not. | `manuscript/figures/make_figures.R` (fig00) | Verdicts of §5.1, §5.5 | 160 × 80 | final v001 | 2026-12-02 |
 
 Figure numbers follow citation order in the manuscript: §5.4 (H5) precedes
-§5.5 (H4), so H5 is Figure 6 and H4 is Figure 7. The graphical abstract is
+§5.5 (H4), so H5 is Figure 6 and H4 is Figure 7. The roster map is cited in the
+validation section §5.6, so it is Figure 8. The graphical abstract is
 unnumbered and is not referenced in the text.
 
 Superseded on 2 Dec 2026: `manuscript/figures/FIGURES.md` (old pele/Mermaid
@@ -109,6 +111,22 @@ contradicting specification.
   (GCM, structure, tail, interactions) is stable, and the legend follows it.
 - **Caption draft:** see Figure 7 in `manuscript/paper.md`.
 - **Final check:** 2 Dec 2026.
+
+## Detail block — Fig. 8 (roster map)
+
+- **Panels:** single map of Peninsular India.
+- **Encodings:** catchment polygons filled by aridity tercile (dry `#A63603`,
+  intermediate `#BDBDBD`, wet `#1F78B4`), white 0.15 pt borders; national
+  boundary in grey. No points, no labels: the map is a roster check, not a
+  station plot.
+- **Statistics / uncertainty:** 192 calibrated catchments, 64/64/64 by
+  tercile; the 242 Tier-1/2 roster and the 50 uncalibrated catchments are
+  stated in the caption, not drawn.
+- **Palette:** three ordered classes; colour is double encoded by the
+  legend labels that carry the counts. Not the H4 partition palette.
+- **Caption draft:** see Figure 8 in `manuscript/paper.md` §5.6.
+- **Final check:** 3 Dec 2026; catchment polygons and roster counts asserted in
+  `make_figures.R` (472 polygons, 192 joined, no duplicate ids).
 
 ## Reproduction notes
 

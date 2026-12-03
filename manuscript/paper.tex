@@ -118,6 +118,11 @@
 \newunicodechar{≤}{\ensuremath{\leq}}
 \newunicodechar{≥}{\ensuremath{\geq}}
 \newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{±}{\ensuremath{\pm}}
+\newunicodechar{φ}{\ensuremath{\phi}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+\newunicodechar{×}{\ensuremath{\times}}
 \usepackage{bookmark}
 \IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
 \urlstyle{same}
@@ -419,7 +424,7 @@ basins; hydrologic models \textbf{GR4J, GR6J, SWAT}; model selection
 explains \textbf{51.9 / 21.9 / 50.5~\%} of projected low-flow variance
 (site-dependent), 5.6--12.4~\% for drought-event characteristics; GCM
 dominant for runoff & \textbf{Method borrowed --- conceded here and in
-§4.2.} Their result \emph{corroborates} our H4 (structure 34--68~\%),
+§4.2.} Their result \emph{corroborates} our H4 (structure 18--62~\%),
 which we state. Differentiation: 3 basins vs \textbf{192}
 (aridity-stratified, catchment-bootstrap CIs); Korea not Peninsular
 India; \textbf{no bias-correction tail-design factor}; no
@@ -909,7 +914,7 @@ Window & median KGE & median NSE & share NSE \textgreater{} 0.5 \\
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Calibration 1982--2000 & 0.80 & 0.64 & 0.66 \\
+Calibration 1982--2000 & 0.80 & 0.64 & 0.69 \\
 Validation 2001--2014 (out-of-sample) & 0.54 & 0.43 & 0.43 \\
 \end{longtable}
 }
@@ -927,8 +932,8 @@ Hybrid & Model & QED & DIS & mean PBIAS {[}\%{]} \\
 \endlastfoot
 1 & EC-Earth3-Veg-LR & 1 & 3 & −2.4 \\
 2 & NorESM2-MM & 7 & 1 & −4.3 \\
-3 & MIROC6 & 9 & 2 & +3.9 \\
-4 & MIROC-ES2L & 3 & 7 & +17.7 \\
+3 & MIROC-ES2L & 3 & 7 & +17.7 \\
+4 & MIROC6 & 9 & 2 & +3.9 \\
 5 & FGOALS-g3 & 2 & 13 & +14.1 \\
 6 & HadGEM3-GC31-MM & 11 & 6 & +0.4 \\
 7 & EC-Earth3 & 14 & 4 & +8.9 \\
@@ -1403,12 +1408,12 @@ Three findings carry the paper's central argument:
 \item
   \textbf{Mean flow hides the structure axis entirely}: GCM choice
   explains 95--96\% of whole-flow variance and structure
-  \textasciitilde3\%, yet structure owns 34--68\% of low-flow variance
-  on the same simulations. This is the variance-decomposition
-  restatement of the H1 rank divergence (ρ ≈ 0) --- one-stage,
-  mean-flow-based selection is not merely weakly correlated with
-  low-flow skill; it is blind to the dominant low-flow uncertainty in
-  dry catchments.
+  \textasciitilde3\%, yet structure owns 18--62\% of low-flow variance
+  across terciles (33--62\% in the dry tercile) on the same simulations.
+  This is the variance-decomposition restatement of the H1 rank
+  divergence (ρ ≈ 0) --- one-stage, mean-flow-based selection is not
+  merely weakly correlated with low-flow skill; it is blind to the
+  dominant low-flow uncertainty in dry catchments.
 \item
   \textbf{The bias-correction tail design is a negligible uncertainty
   source}: the \texttt{tail\_policy} share is ≤ 0.5\% in every cell
@@ -1434,6 +1439,160 @@ variance while the fixed share partitions all variance including the
 large structure/tail effects. Both are reported; the fixed-effects
 partition remains primary (§7).
 
+\subsubsection{5.6 Validation of the framework's own claims (V1--V4,
+executed 2--3 Dec
+2026)}\label{validation-of-the-frameworks-own-claims-v1v4-executed-23-dec-2026}
+
+Before the verdicts above are read as properties of the real world, the
+instruments that produce them were audited. Four pre-registered
+validations ask whether the low-flow metric layer is certified where the
+ranking lives (V1), whether the selection logic recovers a truth it
+already knows (V2), whether the structural divergence survives a change
+of calibration window (V3), and whether the propagation lag can be
+resolved at all (V4). Each was registered before its statistic was
+computed, each keeps its negative result, and the full
+pre-registrations, addenda and verdicts are in
+\texttt{data\_processed/valid/v1}--\texttt{v4}. The audit is reported
+here rather than in a supplement because three of its four outcomes
+bound what the paper may claim.
+
+\begin{figure}
+\centering
+\includegraphics[width=160mm,height=\textheight,keepaspectratio,alt={The
+analysis roster on the ground: the 192 catchments calibrated under both
+structures, filled by aridity tercile (64/64/64). Dry catchments cluster
+in the Deccan interior and the northwest, wet catchments in the Western
+Ghats, the northeast and the coastal deltas; the remaining Tier-1/2
+catchments (242 in total, 50 not calibrated) are not drawn. The map is a
+roster check, not a station plot.}]{figures/fig08_roster_map.pdf}
+\caption{The analysis roster on the ground: the 192 catchments
+calibrated under both structures, filled by aridity tercile (64/64/64).
+Dry catchments cluster in the Deccan interior and the northwest, wet
+catchments in the Western Ghats, the northeast and the coastal deltas;
+the remaining Tier-1/2 catchments (242 in total, 50 not calibrated) are
+not drawn. The map is a roster check, not a station plot.}
+\end{figure}
+
+\textbf{V1 --- is the low-flow instrument certified where the ranking
+lives?} On the 192-catchment roster, dry-tercile validation skill is
+two-sided. Median logNSE is −0.130 (95 \% bootstrap CI {[}−0.286,
+0.296{]}) for GR4J and 0.098 ({[}−0.266, 0.232{]}) for GR6J at n = 53;
+about half the dry catchments have positive skill (0.49 and 0.53), so
+the interval spans zero and the pre-registered guardrail --- median
+logNSE \textgreater{} 0 --- fails. The percentage-bias metrics are large
+in every tercile and explosive in the dry one (mam7\_bias 1,254.9 pp for
+GR4J, 805.4 pp for GR6J), which is the arithmetic of relative bias on
+near-zero denominators, not a diverging instrument; this is why the
+ranking uses logNSE-type skill and reports bias as a diagnostic. Two
+definitional limits follow. GR6J's dry-tercile Q95 bias sits at the −100
+pp floor in the median catchment (3 of the 7 dry catchments where Q95 is
+defined), so part of the dry H2 divergence is a floor effect. And
+\texttt{dry\_spell\_bias} is defined for only 8 of 64 dry catchments in
+each structure, with 62.5 \% (GR4J) and 50.0 \% (GR6J) of those at the
+−100 \% degeneracy; no dry-tercile claim may rest on that metric alone.
+
+\textbf{V1 also bounds H2's dry 7-day-minimum divergence.} Recalibrating
+60 catchments under a composite objective moves the dry mam7 divergence
+from −449.5 pp to +59.1 pp (n = 29): the sign is not a fixed property of
+the structures. The pre-registered guardrail fails at both scales (Test
+A 4 of 6 conditions, Test B 5 of 6). The tercile ordering itself does
+not flip, so the \emph{ordering} survives while the dry \emph{magnitude
+and sign} must be quoted with its n and with this sensitivity named.
+
+\textbf{V2 --- does the selection logic recover a known truth?}
+Replacing observations with discharge simulated from a truth model's own
+corrected forcing, the pipeline recovers all three truth models at rank
+1 of 22 under both structures. The sham --- metrics permuted within
+catchment across candidates --- scatters (ranks 3, 21, 18, 19, 20, 16),
+and the catchment bootstrap of the strong truth's sham rank is 1--18,
+which covers chance (11.5). The construction is therefore certified: no
+sign error, no aggregation error, no leakage. The noise-free arm is a
+control, not evidence of recovery. Power comes from a labelled
+supplement that adds per-catchment AR(1) noise (φ = 0.7) to the
+pseudo-observed discharge: across 10 seeds at 5 \%, 10 \% and 20 \%
+noise, the strong truth remains first in every replicate for both
+structures on the 78-catchment roster. That is a bounded statement about
+this noise model, not about arbitrary observational error.
+
+\textbf{V3 --- is the structural divergence stable across calibration
+windows?} Four differential split-sample and window arms were calibrated
+identically and scored on the same validation protocol. The
+pre-registered stability guardrail \textbf{fails}: the number of the six
+H2 conditions satisfied falls to 1 of 6 (dry-calibration arm), 3 of 6
+(wet-calibration), 4 of 6 (short window) and 5 of 6 (early window). The
+material failure is \texttt{lf\_volume\_bias}, whose divergence reverses
+sign in all four arms; under the short window, which validates on
+exactly the base window (2001--2014) and differs only in calibration
+length (1989--2000 rather than 1982--2000), the dry divergence is −155.4
+pp against +157.9 pp at base. Because the validation period is held
+fixed, that reversal cannot be a validation-period artefact: it is
+caused by how many years calibrate the model. The drought-episode leg
+found pre-registered episodes only in 2002--2003, so event-based
+inference is thin. H2 is therefore a \emph{divergence} result whose sign
+is calibration-window dependent, not a fixed structural ranking.
+
+\textbf{V4 --- can the propagation lag be resolved?} A synthetic power
+test with known lags shows the estimator resolves a true 0-month lag
+(share correct 0.993--1.000) but not a true 1-month lag (0.490--0.499,
+below the pre-registered 0.80 threshold). On the observed series the
+moving-block bootstrap gives a mean 95 \% interval width of 1.00 month;
+46.7 \% of the 167 catchments have an interval containing a single lag
+value, 1 is distinguishable from a 0-month lag and 79 from a 1-month
+lag. The estimator's own uncertainty is the same size as the effect H3
+reports. The audit also found that the frozen H3 lags were computed
+after dropping incomplete months, which closes interior gaps and
+compresses time; a gap-preserving recomputation agrees for 159 of 167
+catchments and moves the other 8 by 1--3 months. The frozen baseline
+remains authoritative and was not edited. H3 is therefore retained as a
+bounded-power consistency check and a falsification test, not as a
+selection dimension --- the N3 wording applies.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Task
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Question
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Verdict
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Key statistic
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+V1 & Is the low-flow instrument certified where the ranking lives? &
+Guardrail \textbf{FAIL} & Dry logNSE −0.130 {[}−0.286, 0.296{]} (GR4J),
+0.098 {[}−0.266, 0.232{]} (GR6J), n = 53; dry mam7 divergence −449.5 →
++59.1 pp under a composite objective \\
+V2 & Does the selection logic recover a known truth? & \textbf{PASS} &
+Control rank 1/22 for all three truths × two structures; sham bootstrap
+1--18 covers chance 11.5; noise rank 1 in 1.00 of seeds at 5--20 \% \\
+V3 & Is the structural divergence stable across calibration windows? &
+Guardrail \textbf{FAIL} & Conditions passed 1/6, 3/6, 4/6, 5/6 across
+arms; \texttt{lf\_volume\_bias} reverses sign in 4/4 arms; −155.4 pp
+under the short window \\
+V4 & Can the propagation lag be resolved? & Bounded power & True 0-month
+lag resolved 0.993--1.000, true 1-month lag 0.490--0.499 (threshold
+0.80); observed interval width 1.00 month \\
+\end{longtable}
+}
+
+The net reading is deliberately uneven: the selection pipeline is sound
+(V2), the dry-tercile instrument is two-sided (V1), the H2 sign is
+calibration-window dependent (V3), and H3 cannot resolve the one-month
+lag that most catchments sit on (V4). None of these falsifies the
+framework's central claim --- that forcing rank and low-flow rank
+diverge and that structure is a material low-flow uncertainty --- but
+they change how the supporting claims are worded, and §6.7 and §7 say
+how.
+
 \subsection{6. Discussion}\label{discussion}
 
 \subsubsection{6.1 The structural axis is corroborated where anyone has
@@ -1441,7 +1600,7 @@ looked at low
 flows}\label{the-structural-axis-is-corroborated-where-anyone-has-looked-at-low-flows}
 
 Our central H4 result --- hydrological model structure explains
-34--68~\% of projected low-flow variance, and more than GCM choice in
+18--62~\% of projected low-flow variance, and more than GCM choice in
 dry catchments --- is independently corroborated by the two closest
 decomposition studies, which we did not know the full details of when
 the design was pre-registered. Park et al.~(2025)
@@ -1586,6 +1745,34 @@ computational cost. The decomposition machinery itself is deliberately
 input-agnostic: any future factor (regionalisation scheme, PET method,
 remnant-trend correction) can be added as a level without redesign.
 
+\subsubsection{6.7 What survives the framework's own
+audit}\label{what-survives-the-frameworks-own-audit}
+
+The four validations do not attack the paper from outside; they test
+whether its own instruments behave as the argument needs. Read together,
+they separate what is certified from what is merely reported.
+\textbf{Certified:} the selection logic recovers a known truth and does
+not manufacture recovery through its metric structure (V2), and the H1
+rank divergence is computed on an instrument whose dry-tercile
+\emph{ordering} is stable even where its absolute skill is not (V1, V3
+ordering). \textbf{Bounded:} the dry-tercile skill claim is two-sided
+(V1), the H2 sign is calibration-window dependent (V3), and the H3 lag
+is at the edge of the estimator's resolution (V4). \textbf{Unchanged:}
+H4, which runs on the projection layer and does not depend on any of
+these instruments, and the central H1 result, which does not require
+dry-tercile skill to be positive --- it requires only that forcing and
+low-flow ranks diverge, and they do.
+
+The practical consequence is that the paper's claims have different
+strengths and should be cited at those strengths. A water planner can
+use the selection pipeline and the structural-variance result with
+confidence; should treat the dry-tercile \emph{magnitude} of the
+GR6J--GR4J difference as conditional on calibration length; and should
+not treat the propagation lag as a model discriminator. That hierarchy
+is more useful than a uniformly confident results section, and it is the
+reason the validation work was done before submission rather than after
+review.
+
 \subsection{7. Limitations}\label{limitations}
 
 \textbf{Fixed GCM factor.} GCM is a fixed factor --- the 14-model
@@ -1615,6 +1802,26 @@ preceded any H4 result; the historical leg used \texttt{constant} for
 precipitation, so H1--H3 are unaffected --- the fix and its audit trail
 are in \texttt{QED\_50} §0b and \texttt{AGENT\_LOG.md}.
 
+\textbf{Validation bounds (V1--V4, §5.6).} Four limits follow from the
+audit and are carried with the claims rather than hidden. (i)
+Dry-tercile skill is not distinguishable from zero at n = 53, so no
+dry-tercile statement rests on absolute logNSE; the ranking uses the
+composite ordering, and bias metrics are diagnostics. (ii) The dry
+7-day-minimum divergence moves from −449.5 pp to +59.1 pp under a
+composite calibration objective and reverses sign under a shorter
+calibration window, so it is quoted with its n and its calibration
+condition, never as a fixed structural property. (iii) H3 is a
+bounded-power consistency check: the estimator resolves a 0-month lag
+but not a 1-month lag at the pre-registered 0.80 threshold, and its
+observed 95 \% interval width equals the effect it reports. (iv) V2's
+power statement covers per-catchment AR(1) noise (φ = 0.7) on the
+78-catchment roster, not arbitrary observational error; the noise-free
+arm is a construction control, not evidence of recovery. The frozen H3
+lags were computed with interior gaps removed, which compresses time; a
+gap-preserving recomputation agrees for 159 of 167 catchments and moves
+8 by 1--3 months. The baseline is left unchanged for reproducibility,
+and the discrepancy is reported.
+
 Single members only (no internal-variability spread). GR4J/GR6J
 parameters calibrated on observed forcings --- transfer to model
 climates assumes structural stationarity (tested via O2/O4
@@ -1629,9 +1836,9 @@ regulation attributes) addresses this and is flagged here, not promised.
 \subsection{8. Publication portfolio and
 timeline}\label{publication-portfolio-and-timeline}
 
-Planned as 3--4 papers --- full objectives, data dependencies, target
+Planned as 3-4 papers - full objectives, data dependencies, target
 journals and quarter-level timeline in
-\textbf{\texttt{research\_plan/PAPER\_PORTFOLIO.md}}. Summary:
+\textbf{\texttt{docs/PAPER\_PORTFOLIO.md}}. Summary:
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}

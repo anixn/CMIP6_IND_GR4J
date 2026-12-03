@@ -7,6 +7,24 @@
 
 <!-- Newest run first. Keep failed and partial runs. -->
 
+## 2026-12-03 15:26 — V2 closes, full figure rebuild, manuscript draft built
+
+**Command:** `Rscript VALID_20_metrics.R 4`; `rmarkdown::render('VALID_20_perfect_model.Rmd')`; `Rscript manuscript/figures/make_figures.R`; `Rscript manuscript/compile_paper.R`
+
+**Result:** Completed — V2 PASS, nine figures written, `manuscript/paper.pdf` built at 32 pages
+
+**Inputs / configuration:** 78-catchment V2 roster; seed 20261118; 10 seeds per noise level; procedures unchanged from addendum 3
+
+**Outputs changed:** `data_processed/valid/v2/` now holds the five V2 CSVs, the noise summary and `v2_verdict.md` (the V2 metrics producer wrote to the old root path until exit, then the files were moved); `v2_pre_registration_addendum_3.md` hash recorded in the verdict; new `manuscript/figures/fig08_roster_map.pdf/.png` (192 catchments by aridity tercile) and a `fig08` block in `make_figures.R`; `FIGURES.md` registers Figure 8; `paper.md` gains §5.6 (V1–V4 validation, 1,000 words plus a summary table), §6.7 (what survives the audit) and a validation-bounds paragraph in §7; `header.tex` maps `− ± φ ρ ×`; all figures regenerated; `paper.tex` and `paper.pdf` rebuilt
+
+**Checks:** V2 verdict computed from the pre-registered rule (control recovery + sham interval covering chance), not hard-coded: control rank 1/22 for all three truths × two structures, sham ranks 3/21/18/19/20/16, sham bootstrap 1–18 covers chance 11.5, noise rank 1 in 1.00 of seeds at 5/10/20 %; corrected AR(1) generator verified at lag-1 acf 0.716/0.699; all ten `VALID_*` files parse; all nine figure PDFs/PNGs written; `pdftools::pdf_info` reports 32 pages, §5.6 on page 23, the map caption found in the text, no undefined citations or references
+
+**Key results:** V2: **PASS**, power strong on the labelled AR(1) supplement (rank 1 in every replicate). V1/V3 remain guardrail FAIL, V4 remains bounded power, as their verdicts state. Table rebuild corrected two manuscript values against source: calibration share of NSE > 0.5 is **0.693** (133/192), not 0.66, and the hybrid shortlist now orders MIROC-ES2L (5.0) before MIROC6 (5.5). H4 range reconciled to the mean-based partition: **18–62 % across terciles (33–62 % dry)** in §5.5, §6.1 and the prior-art table; the caption was already correct.
+
+**Warnings / incomplete work:** The `Tee-Object` log flush failed after its directory was moved mid-run, which produced a cosmetic PowerShell error after all outputs were written; nothing was lost. LaTeX emits microtype protrusion warnings for the newly mapped symbols, which do not affect the PDF. The H4 reconciliation changes a reported range (34–68 → 18–62); it is a text correction against `variance_shares.csv`, recorded in the decision log, and the underlying H4 verdict is unchanged.
+
+**Next action:** Commit and push the V2 close-out and manuscript build; then resume the blocked work-package tasks once `hess_revision_work_package.md` is restored.
+
 ## 2026-12-03 13:58 — Group the validation spine by task
 
 **Command:** folder moves plus path edits; `Rscript` parse check and a path-existence check over all `VALID_*` modules
