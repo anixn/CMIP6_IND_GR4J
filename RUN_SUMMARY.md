@@ -7,6 +7,25 @@
 
 <!-- Newest run first. Keep failed and partial runs. -->
 
+## 2026-12-03 12:20 — Repository organisation pass
+
+**Command:** `git mv` moves plus documentation; no analysis re-run
+
+**Result:** Completed — root reduced to numbered notebooks, governing documents, and paired producers
+
+**Inputs / configuration:** none
+
+**Outputs changed:** `README.md` rewritten from a 16-byte stub to the repository map; new `scripts/README.md`, `scripts/acquisition/` (4 SSP helpers moved), `docs/archive/` (superseded `LOWFLOW_00_inventory.md` moved, with index), `data_processed/valid/README.md` (validation-spine index). Stale local renders deleted.
+
+**Checks:** no `.Rmd` notebook edited, no output table changed, no result recomputed. `.gitignore` extended for `.v2_raw/` and `.v2_series/`.
+
+**Key results:** none — housekeeping only.
+
+**Warnings / incomplete work:** `Suggestion-workflow.md` was checked and **kept**: it is referenced by 8 QED notebook headers and is the governing workflow spec, not an orphan.
+
+**Next action:** finish V2 (metrics pass running), render `VALID_20_perfect_model.Rmd`, then V2 verdict.
+
+
 ## 2026-12-03 10:05 — V4 SPI/SRI robustness and lag-estimator power
 
 **Command:** `Rscript VALID_40_compute.R 4` then `rmarkdown::render("VALID_40_propagation_robustness.Rmd")`
