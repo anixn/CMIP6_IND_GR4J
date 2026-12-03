@@ -1,0 +1,12 @@
+%%{init: {"flowchart": {"curve": "step", "nodeSpacing": 30, "rankSpacing": 40}} }%%
+flowchart LR
+  A("22 CMIP6 models, 472 catchments<br/>out-of-sample low-flow evaluation<br/>forcing and low-flow ranks diverge (rho = -0.03)"):::data
+  B("GR4J vs GR6J in 192 catchments x 4 SSPs<br/>structure owns 33-62 % of projected<br/>low-flow variance"):::analysis
+  C("In dry catchments structure can outweigh<br/>the GCM choice; the bias-correction<br/>tail policy does not (<= 0.5 %)"):::decision
+  A --> B --> C
+  classDef data fill:#D8E8E5,stroke:#34495E,color:#1F2D3A;
+  classDef processing fill:#DCE5F0,stroke:#34495E,color:#1F2D3A;
+  classDef analysis fill:#E5E0EF,stroke:#34495E,color:#1F2D3A;
+  classDef decision fill:#F2E7CE,stroke:#34495E,color:#1F2D3A;
+  classDef validation fill:#EBDDD9,stroke:#34495E,color:#1F2D3A;
+  classDef output fill:#D9E8DE,stroke:#34495E,color:#1F2D3A;

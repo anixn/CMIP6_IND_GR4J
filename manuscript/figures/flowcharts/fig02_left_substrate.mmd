@@ -1,0 +1,14 @@
+%%{init: {"flowchart": {"curve": "step", "nodeSpacing": 22, "rankSpacing": 30}} }%%
+flowchart TB
+  T1("Projection substrate"):::output
+  A("CMIP6 SSP archive<br/>14 GCMs x 4 SSPs, 10,692 daily netCDF files"):::data
+  B("Aggregation + EQM correction<br/>162 of 168 combos; linear/constant tails, range flags"):::processing
+  C("GR4J + GR6J simulation + metrics<br/>124,416 runs; 622,080 low-flow metric rows"):::analysis
+  D("Exact variance partition<br/>11,514 of 11,520 saturated ANOVA cells"):::output
+  T1 --> A --> B --> C --> D
+  classDef data fill:#D8E8E5,stroke:#34495E,color:#1F2D3A;
+  classDef processing fill:#DCE5F0,stroke:#34495E,color:#1F2D3A;
+  classDef analysis fill:#E5E0EF,stroke:#34495E,color:#1F2D3A;
+  classDef decision fill:#F2E7CE,stroke:#34495E,color:#1F2D3A;
+  classDef validation fill:#EBDDD9,stroke:#34495E,color:#1F2D3A;
+  classDef output fill:#D9E8DE,stroke:#34495E,color:#1F2D3A;

@@ -1,0 +1,23 @@
+%%{init: {"flowchart": {"curve": "step", "nodeSpacing": 30, "rankSpacing": 40}} }%%
+flowchart TD
+  OBS("CAMELS-IND observations<br/>472 catchments, 1981-2014"):::data
+  CMIP("CMIP6 historical<br/>22 all-variable models"):::data
+  S1("Stage 1 - Forcing screen<br/>seasonal EQM (fit 1981-2000, score 2001-2014) -> KGE / NSE / PBIAS rank"):::decision
+  S2("Stage 2 - Hydrological evaluation<br/>GR4J and GR6J, identical calibration and windows -> low-flow metrics 2001-2014"):::analysis
+  H1("H1 - rank divergence"):::validation
+  H2("H2 - structural divergence"):::validation
+  H3("H3 - propagation consistency"):::validation
+  H4("H4 - variance decomposition"):::validation
+  H5("H5 - LSTM benchmark"):::validation
+  OUT("Low-flow-aware selection -> 14 GCMs x 4 SSPs (projection substrate)"):::output
+  OBS --> S1
+  CMIP --> S1
+  S1 --> S2
+  S2 --> H1 & H2 & H3 & H4 & H5
+  H1 & H2 & H3 & H4 & H5 --> OUT
+  classDef data fill:#D8E8E5,stroke:#34495E,color:#1F2D3A;
+  classDef processing fill:#DCE5F0,stroke:#34495E,color:#1F2D3A;
+  classDef analysis fill:#E5E0EF,stroke:#34495E,color:#1F2D3A;
+  classDef decision fill:#F2E7CE,stroke:#34495E,color:#1F2D3A;
+  classDef validation fill:#EBDDD9,stroke:#34495E,color:#1F2D3A;
+  classDef output fill:#D9E8DE,stroke:#34495E,color:#1F2D3A;

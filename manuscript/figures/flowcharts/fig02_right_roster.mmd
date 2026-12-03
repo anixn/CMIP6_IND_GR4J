@@ -1,0 +1,14 @@
+%%{init: {"flowchart": {"curve": "step", "nodeSpacing": 22, "rankSpacing": 30}} }%%
+flowchart TB
+  T2("Observation roster"):::output
+  R1("472 CAMELS-IND catchments<br/>the setting, never an analysis n"):::data
+  R2("242 Tier 1-2 catchments<br/>>= 30 % observed streamflow"):::processing
+  R3("192 calibrated in both structures<br/>64 / 64 / 64 aridity terciles"):::decision
+  R4("172 / 78 / 167 analysis sets<br/>H2 base / H1 composite / propagation lags"):::output
+  T2 --> R1 --> R2 --> R3 --> R4
+  classDef data fill:#D8E8E5,stroke:#34495E,color:#1F2D3A;
+  classDef processing fill:#DCE5F0,stroke:#34495E,color:#1F2D3A;
+  classDef analysis fill:#E5E0EF,stroke:#34495E,color:#1F2D3A;
+  classDef decision fill:#F2E7CE,stroke:#34495E,color:#1F2D3A;
+  classDef validation fill:#EBDDD9,stroke:#34495E,color:#1F2D3A;
+  classDef output fill:#D9E8DE,stroke:#34495E,color:#1F2D3A;

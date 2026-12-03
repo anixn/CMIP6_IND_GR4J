@@ -12,8 +12,9 @@
 # Every data figure reads a saved result table from data_processed/ and no
 # number in an annotation is typed by hand: correlations, medians, counts and
 # shares are computed here from those tables (or parsed from the verdict file
-# that owns them). Conceptual figures (fig01, fig02, fig00) are drawn as vector
-# diagrams from the counts stated in §4.3 and §5.5 of the manuscript.
+# that owns them). Conceptual flowcharts (fig00, fig01, fig02) are rendered by
+# Pele from the Mermaid sources in manuscript/figures/flowcharts/; run
+# flowcharts/render_pele.R to rebuild them.
 
 root <- normalizePath(".")
 fig  <- file.path(root, "manuscript", "figures")
@@ -279,149 +280,19 @@ if (want_fig("fig07")) {
 }
 
 # ===========================================================================
-# Conceptual figures -- vector diagrams, same font and type scheme
+# Conceptual flowcharts -- Pele (pele.run) from flowcharts/*.mmd
 # ===========================================================================
-
-slate <- c(data = "#D8E8E5", processing = "#DCE5F0", analysis = "#E5E0EF",
-           decision = "#F2E7CE", validation = "#EBDDD9", output = "#D9E8DE")
-slate_edge <- "#34495E"; slate_link <- "#718096"
-
-# boxes: x, y = lower-left corner (mm); w, h = size (mm); class; label
-# links: straight segments; arrow = TRUE draws the head at (xend, yend), so a
-#        manifold can be built from plain segments plus one arrowed drop.
-draw_diagram <- function(boxes, links, width_mm, height_mm, lead = 4.0) {
-  # lay every label line out explicitly at a fixed 4 mm leading: multi-line
-  # spacing inside geom_text depends on the device and opens up too much
-  txt <- do.call(rbind, lapply(seq_len(nrow(boxes)), function(i) {
-    ln <- strsplit(boxes$label[i], "\n", fixed = TRUE)[[1]]
-    n  <- length(ln)
-    data.table(x = boxes$x[i] + boxes$w[i] / 2,
-               y = boxes$y[i] + boxes$h[i] / 2 +
-                   lead * ((n - 1) / 2 - (seq_len(n) - 1)),
-               label = ln)
-  }))
-
-  ggplot() +
-    geom_segment(data = links[arrow == FALSE],
-                 aes(x = x, y = y, xend = xend, yend = yend),
-                 colour = slate_link, linewidth = 0.45) +
-    geom_segment(data = links[arrow == TRUE],
-                 aes(x = x, y = y, xend = xend, yend = yend),
-                 colour = slate_link, linewidth = 0.45,
-                 arrow = arrow(length = unit(1.6, "mm"), type = "closed")) +
-    geom_rect(data = boxes,
-              aes(xmin = x, xmax = x + w, ymin = y, ymax = y + h,
-                  fill = class),
-              colour = slate_edge, linewidth = 0.4) +
-    geom_text(data = txt, aes(x = x, y = y, label = label),
-              size = pt(9), colour = "#1F2D3A") +
-    scale_fill_manual(values = slate, guide = "none") +
-    coord_cartesian(xlim = c(0, width_mm), ylim = c(0, height_mm),
-                    expand = FALSE) +
-    theme_void() +
-    theme(plot.margin = margin(0, 0, 0, 0),
-          plot.background = element_rect(fill = "white", colour = NA))
-}
-
-# --- fig01 -- the two-stage framework --------------------------------------
-# Stage 1 screens forcing; stage 2 evaluates hydrology; both feed one row of
-# five hypothesis gates (a manifold, not a chain); the gates converge on the
-# low-flow-aware selection.
-if (want_fig("fig01")) {
-  gates <- data.table(
-    gate = c("H1", "H2", "H3", "H4", "H5"),
-    txt  = c("rank\ndivergence", "structural\ndivergence",
-             "propagation\nreproduction", "variance\ndecomposition",
-             "LSTM\nbenchmark"))
-  gap <- 3; wch <- (152 - 4 * gap) / 5
-  gx  <- 4 + (seq_len(nrow(gates)) - 1) * (wch + gap)
-  gcx <- gx + wch / 2                      # manifold joins box centres
-
-  boxes <- rbind(
-    data.table(x = c(4, 82), y = 104, w = 74, h = 16, class = "data",
-               label = c(
-                 "CAMELS-IND observations\n472 catchments \u00b7 1981\u20132014",
-                 "CMIP6 historical\n22 all-variable models")),
-    data.table(x = 4, y = 78, w = 152, h = 18, class = "decision",
-               label = paste("Stage 1 \u00b7 Forcing screen",
-                             "seasonal EQM (fit 1981\u20132000, score 2001\u20132014) \u2192 KGE / NSE / PBIAS rank",
-                             sep = "\n")),
-    data.table(x = 4, y = 50, w = 152, h = 18, class = "analysis",
-               label = paste("Stage 2 \u00b7 Hydrological evaluation",
-                             "GR4J and GR6J, identical calibration and windows \u2192 low-flow metrics 2001\u20132014",
-                             sep = "\n")),
-    data.table(x = gx, y = 26, w = wch, h = 13, class = "validation",
-               label = paste0(gates$gate, " \u00b7 ", gates$txt)),
-    data.table(x = 4, y = 4, w = 152, h = 12, class = "output",
-               label = "Low-flow-aware selection  \u2192  14 GCMs \u00d7 4 SSPs (projection substrate)")
-  )
-  links <- rbind(
-    data.table(x = c(41, 119), y = c(104, 104), xend = c(41, 119),
-               yend = c(96, 96), arrow = TRUE),          # data -> stage 1
-    data.table(x = 80, y = 78, xend = 80, yend = 68, arrow = TRUE),  # stage 1 -> 2
-    data.table(x = 80, y = 50, xend = 80, yend = 43, arrow = FALSE), # into manifold
-    data.table(x = min(gcx), y = 43, xend = max(gcx), yend = 43, arrow = FALSE),
-    data.table(x = gcx, y = 43, xend = gcx, yend = 39, arrow = TRUE),  # drops
-    data.table(x = gcx, y = 26, xend = gcx, yend = 22, arrow = FALSE), # out of gates
-    data.table(x = min(gcx), y = 22, xend = max(gcx), yend = 22, arrow = FALSE),
-    data.table(x = 80, y = 22, xend = 80, yend = 16, arrow = TRUE)   # to selection
-  )
-  p1 <- draw_diagram(boxes, links, 160, 124)
-  save_fig(p1, fig, "fig01_framework", height_mm = 124)
-}
-
-# --- fig02 -- data flow and roster ----------------------------------------
-# Left: the projection substrate (23 Nov: 11,514 of 11,520 saturated cells).
-# Right: the observation side, from the 472-catchment setting down to the
-# analysis n; both columns advance top to bottom in step.
-if (want_fig("fig02")) {
-  rows <- c(120, 98, 76, 54, 32, 10)
-  flow <- data.table(
-    x = 3, w = 86, h = 14, y = rows,
-    class = c("data", "processing", "processing", "analysis",
-              "analysis", "output"),
-    label = c(
-      "CMIP6 SSP archive\n14 GCMs \u00d7 4 SSPs \u00b7 10,692 daily netCDF files",
-      "Aggregation to catchment means\n162 of 168 model \u00d7 SSP \u00d7 variable combos complete",
-      "EQM correction\nlinear and constant tail policies \u00b7 per-value range flags",
-      "GR4J + GR6J simulation\n124,416 runs on the identical parameter sets",
-      "Low-flow metric layer\n622,080 metric rows (2001\u20132014 / future windows)",
-      "Exact variance partition\n11,514 of 11,520 saturated ANOVA cells")
-  )
-  link <- data.table(x = 46, xend = 46, y = rows[1:5], yend = rows[2:6] + 14,
-                     arrow = TRUE)
-
-  ros <- data.table(
-    x = 93, w = 64, h = 14, y = rows[1:4],
-    class = c("data", "processing", "decision", "output"),
-    label = c(
-      "472 CAMELS-IND catchments\nthe setting, never an analysis n",
-      "242 Tier 1\u20132 catchments\n\u2265 30 % observed streamflow",
-      "192 calibrated in both structures\n64 / 64 / 64 aridity terciles",
-      "172 H2 base case\n78 H1 composite \u00b7 167 propagation lags")
-  )
-  rlink <- data.table(x = 125, xend = 125, y = rows[1:3],
-                      yend = rows[2:4] + 14, arrow = TRUE)
-
-  p2 <- draw_diagram(rbind(flow, ros), rbind(link, rlink), 160, 140)
-  save_fig(p2, fig, "fig02_dataflow", height_mm = 140)
-}
-
-# --- fig00 -- graphical abstract ------------------------------------------
-if (want_fig("fig00")) {
-  ga <- data.table(
-    x = 2, w = 156, h = 20,
-    y = c(58, 32, 6),
-    class = c("data", "analysis", "decision"),
-    label = c(
-      "22 CMIP6 models \u00b7 472 catchments \u00b7 out-of-sample low-flow evaluation\nforcing-skill and low-flow-skill ranks diverge (\u03c1 = \u22120.03)",
-      "GR4J vs GR6J in 192 catchments \u00d7 4 SSPs\nstructure owns 33\u201362 % of projected low-flow variance",
-      "In dry catchments the hydrological structure can outweigh the GCM choice\nthe bias-correction tail policy does not (\u2264 0.5 %)")
-  )
-  gal <- data.table(x = 80, xend = 80, y = c(58, 32), yend = c(52, 26),
-                    arrow = TRUE)
-  p0 <- draw_diagram(ga, gal, 160, 80)
-  save_fig(p0, fig, "fig00_graphical_abstract", height_mm = 80)
+# fig00, fig01 and fig02 are rendered by manuscript/figures/flowcharts/
+# render_pele.R: Mermaid sources -> SVG by Pele, printed through Edge/Chrome.
+# Nodes are rounded rectangles and every connector uses curve: step. This
+# script does not redraw them; it checks the printed artefacts exist.
+for (stem in c("fig00_graphical_abstract", "fig01_framework", "fig02_dataflow")) {
+   for (ext in c("pdf", "png")) {
+      fp <- file.path(fig, paste0(stem, ".", ext))
+      if (!file.exists(fp))
+         warning(stem, ".", ext, " missing; run flowcharts/render_pele.R",
+                 call. = FALSE)
+   }
 }
 
 # --- fig08 -- the calibrated roster on the ground -------------------------

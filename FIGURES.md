@@ -6,11 +6,15 @@
 **Target width:** 160 mm (A4 text width at 2.5 cm margins; the compiled PDF uses 2.3 cm)
 **Standard:** Toolkit 3.1 (`00_project-info/standards/FIGURES.md`)
 
-One producer, one style: `manuscript/figures/make_figures.R` writes every figure
-using `manuscript/figures/theme_academic.R`. No figure is edited by hand and no
-number in an annotation is typed into plotting code — data figures read saved
-result tables in `data_processed/`, and the H1/H3 statistics are parsed from the
-verdict files that own them.
+One producer, one style: `manuscript/figures/make_figures.R` writes every data
+figure using `manuscript/figures/theme_academic.R`. The three conceptual
+flowcharts (fig00, fig01, fig02) are the exception: they are Mermaid sources in
+`manuscript/figures/flowcharts/`, rendered by Pele (pele.run) through
+`flowcharts/render_pele.R`, with rounded nodes and `curve: step` connectors
+(3 Dec 2026). No figure is edited by hand and no number in an annotation is
+typed into plotting code — data figures read saved result tables in
+`data_processed/`, the H1/H3 statistics are parsed from the verdict files that
+own them, and the flowchart counts are stated in §4.3/§5.5.
 
 ```r
 Rscript manuscript/figures/make_figures.R              # all eight figures
@@ -28,15 +32,15 @@ Status: `draft` → `review` → `final`. Versions use `v001`, `v002`, … .
 
 | Fig | File stem | Type | Message | Source script / path | Input data | Size (mm) | Status / version | Updated |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `fig01_framework` | conceptual | Low-flow skill, not forcing skill, decides the shortlist: two stages feed five parallel hypothesis gates that converge on the projection substrate. | `manuscript/figures/make_figures.R` (fig01) | Counts stated in §4.3/§5.5 of `manuscript/paper.md` | 160 × 124 | final v001 | 2026-12-02 |
-| 2 | `fig02_dataflow` | conceptual | The projection substrate and the observation roster are separate tracks, and every roster number is exact (472 → 242 → 192 → 172/78/167). | `manuscript/figures/make_figures.R` (fig02) | Acquisition, simulation and roster counts (§4.3) | 160 × 140 | final v001 | 2026-12-02 |
+| 1 | `fig01_framework` | conceptual | Low-flow skill, not forcing skill, decides the shortlist: two stages feed five parallel hypothesis gates that converge on the projection substrate. | `flowcharts/fig01_framework.mmd` via `flowcharts/render_pele.R` | Counts stated in §4.3/§5.5 of `manuscript/paper.md` | 160 × 104 | final v002 | 2026-12-03 |
+| 2 | `fig02_dataflow` | conceptual | The projection substrate and the observation roster are separate tracks, and every roster number is exact (472 → 242 → 192 → 172/78/167). | `flowcharts/fig02_left_substrate.mmd` + `fig02_right_roster.mmd` via `flowcharts/render_pele.R` | Acquisition, simulation and roster counts (§4.3) | 160 × 183 | final v002 | 2026-12-03 |
 | 3 | `fig03_h1_rank_divergence` | data | Forcing-skill rank and low-flow-skill rank are orthogonal (ρ = −0.027), so one-stage forcing selection cannot stand in for low-flow selection. | `manuscript/figures/make_figures.R` (fig03) | `data_processed/lowflow/h1_rank_pairs.csv`, `lowflow/h1_verdict.md` | 160 × 100 | final v001 | 2026-12-02 |
 | 4 | `fig04_h2_structural_divergence` | data | GR4J and GR6J diverge on low-flow bias, most in dry catchments, while whole-flow logNSE stays inside the materiality band. | `manuscript/figures/make_figures.R` (fig04) | `data_processed/gr6j/struct_metrics.csv` | 160 × 185 | final v001 | 2026-12-02 |
 | 5 | `fig05_h3_propagation` | data | Every model reproduces the observed 0–1-month propagation lag, yet forcing rank does not predict that reproduction (ρ = −0.350). | `manuscript/figures/make_figures.R` (fig05) | `data_processed/prop/observed_lags.csv`, `prop/prop_model_scores.csv`, `prop/h3_verdict.md` | 160 × 185 | final v001 | 2026-12-02 |
 | 6 | `fig06_h5_lstm_win_rates` | data | The benchmark LSTM wins low-flow magnitudes but loses drought-duration fidelity (0.39). | `manuscript/figures/make_figures.R` (fig06) | `data_processed/bench/h5_lstm_win_rates_pooled.csv` | 160 × 105 | final v001 | 2026-12-02 |
 | 7 | `fig07_h4_variance_decomposition` | data | Structure owns up to 62 % of projected low-flow variance and exceeds GCM choice in dry catchments, while the bias-correction tail policy is negligible. | `manuscript/figures/make_figures.R` (fig07) | `data_processed/decomp/variance_shares.csv` | 160 × 180 | final v001 | 2026-12-02 |
 | 8 | `fig08_roster_map` | data (spatial) | The 192-catchment analysis roster is spatially structured: dry catchments cluster in the Deccan interior and northwest, wet catchments in the Western Ghats, the northeast and the coastal deltas. | `manuscript/figures/make_figures.R` (fig08) | `data_raw/catchments/merged/all_catchments.shp`, `data_processed/gr6j/struct_metrics.csv` | 160 × 150 | final v001 | 2026-12-03 |
-| — | `fig00_graphical_abstract` | conceptual | The one-sentence story: the ranks diverge, structure owns the variance, the tail policy does not. | `manuscript/figures/make_figures.R` (fig00) | Verdicts of §5.1, §5.5 | 160 × 80 | final v001 | 2026-12-02 |
+| — | `fig00_graphical_abstract` | conceptual | The one-sentence story: the ranks diverge, structure owns the variance, the tail policy does not. | `flowcharts/fig00_graphical_abstract.mmd` via `flowcharts/render_pele.R` | Verdicts of §5.1, §5.5 | 160 × 34 | final v002 | 2026-12-03 |
 
 Figure numbers follow citation order in the manuscript: §5.4 (H5) precedes
 §5.5 (H4), so H5 is Figure 6 and H4 is Figure 7. The roster map is cited in the
@@ -48,6 +52,11 @@ pipeline) and `manuscript/figures/TYPOGRAPHY_SPEC.md` (10 pt scheme, bold axis
 titles). Their content is replaced by this register and by
 `theme_academic.R`; both files are deleted rather than kept as a second,
 contradicting specification.
+
+On 3 Dec 2026 the three conceptual flowcharts returned to Mermaid, rendered by
+Pele (`flowcharts/render_pele.R`), to get rounded nodes and `curve: step`
+connectors. The data figures remain ggplot-only; there are now two producers,
+each owning a different figure class.
 
 ## Detail block — Fig. 1 (framework)
 
@@ -127,6 +136,24 @@ contradicting specification.
 - **Caption draft:** see Figure 8 in `manuscript/paper.md` §5.6.
 - **Final check:** 3 Dec 2026; catchment polygons and roster counts asserted in
   `make_figures.R` (472 polygons, 192 joined, no duplicate ids).
+
+## Conceptual flowcharts — Pele (pele.run)
+
+- **Sources:** `flowcharts/fig00_graphical_abstract.mmd`, `fig01_framework.mmd`;
+  fig02 is two sources composed side by side (`fig02_left_substrate.mmd`,
+  `fig02_right_roster.mmd`).
+- **Renderer:** `flowcharts/render_pele.R` drives the local Edge/Chrome through
+  `chromote`, loads the vendored `flowcharts/pele.global.js`, renders with
+  `config: {flowchart: {curve: "step"}}`, and prints a 160 mm PDF with Chrome.
+  Chrome is used for the print because librsvg does not resolve Pele's
+  CSS-variable strokes and drops every connector.
+- **Rounded corners:** every node uses Mermaid's rounded-rectangle syntax
+  `("...")`, and the container sets `--pele-radius: 8px`.
+- **fig02 composition:** two Pele diagrams are placed side by side in one outer
+  SVG, because Mermaid packs disconnected columns vertically.
+- **Manual step:** a Chromium browser is required; set `CHROMOTE_CHROME` if
+  Edge/Chrome is not at the default path. Pele is vendored from jsDelivr
+  (`pele@1`, MIT) so rendering needs no network.
 
 ## Reproduction notes
 

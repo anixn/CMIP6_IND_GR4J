@@ -7,6 +7,24 @@
 
 <!-- Newest run first. Keep failed and partial runs. -->
 
+## 2026-12-03 17:22 — Pele flowcharts: rounded corners and step connectors
+
+**Command:** `Rscript manuscript/figures/flowcharts/render_pele.R`; `Rscript manuscript/compile_paper.R`
+
+**Result:** Completed — fig00, fig01 and fig02 rebuilt through Pele (pele.run) and the PDF rebuilt at 33 pages
+
+**Inputs / configuration:** Mermaid sources in `manuscript/figures/flowcharts/`; vendored `pele.global.js` (`pele@1`, MIT, jsDelivr); local Edge driven by `chromote`; every node is a Mermaid rounded rectangle and connectors use `curve: step`
+
+**Outputs changed:** new `manuscript/figures/flowcharts/` (three single sources plus two fig02 column sources, SVG captures, `render_pele.R`, `pele.global.js`, README); regenerated `fig00`, `fig01`, `fig02` PDF/PNG; `make_figures.R` no longer draws the conceptual figures and now checks their artefacts instead; `FIGURES.md` records the new sources, sizes and the two-producer split; `paper.pdf` rebuilt
+
+**Checks:** printed figure PDFs measure 160.2 mm wide; Figure 1 is embedded at 159.8 mm on page 9 (measured from the rendered page); connectors are present in the PDF (Chrome print; librsvg was rejected because it drops Pele's CSS-variable strokes); fig02 keeps the two-column layout by composing two Pele diagrams side by side; PDF has 33 pages and no undefined citations or references
+
+**Key results:** fig00 160 x 34 mm, fig01 160 x 104 mm, fig02 160 x 183 mm; rounded corner radius 8 px; step connectors on every edge. Pele is the actual renderer, so the output matches pele.run rather than a hand-drawn approximation.
+
+**Warnings / incomplete work:** rendering needs a Chromium browser (Edge is at the default path here; set `CHROMOTE_CHROME` elsewhere). fig02 was reduced from six to four pipeline rows per column so the figure stays under a page; every count is preserved and the caption still matches. `pele.global.js` (717 KB) is vendored so no network is needed.
+
+**Next action:** Source the Proj training window for B1, and decide the N2 route.
+
 ## 2026-12-03 17:07 — HESS revision N1, N3 and N4; work package restored
 
 **Command:** `manuscript/paper.md` edits; `manuscript/NOVELTY_AND_ANOVA_SPEC.md` amendment; `manuscript/references.bib` additions; `Rscript manuscript/compile_paper.R`
