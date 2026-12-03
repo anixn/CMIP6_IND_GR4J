@@ -33,7 +33,7 @@ analysis plus an audit report; fix nothing silently — report findings.
 8. **No leftover placeholders.** Grep the new outputs and any manuscript edits for
    `TODO`, `XXX`, `FIXME`, `【`, `undefined`, `NaN` (in tables where NaN is not a
    legitimate missing-value marker).
-9. **AGENT_LOG.md.** Every agent-driven change to results or conventions has a row.
+9. **docs/AGENT_LOG.md.** Every agent-driven change to results or conventions has a row.
 
 ## Output
 

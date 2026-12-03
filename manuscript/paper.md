@@ -12,10 +12,10 @@ lang: en
 
 > **Status: O1–O5 all executed with verdicts (§5.1–5.5); validation spine V1–V4 executed (§5.6); H4 executed 23 Nov 2026
 > (`data_processed/decomp/h4_verdict.md`, H4 STANDS).** Novelty framing and the
-> H4 ANOVA specification are governed by `manuscript/NOVELTY_AND_ANOVA_SPEC.md`
+> H4 ANOVA specification are governed by `docs/specs/NOVELTY_AND_ANOVA_SPEC.md`
 > (v2, 23 Nov 2026, headline amended 3 Dec 2026). Points needing the full literature survey are marked
 > **[TODO: survey]** — resolved 23 Nov 2026: the survey is complete and in
-> `manuscript/LITERATURE_SURVEY.md` (see §9 for the remaining camera-ready items). The HESS revision work package is in `docs/hess_revision_work_package.md`.
+> `docs/specs/LITERATURE_SURVEY.md` (see §9 for the remaining camera-ready items). The HESS revision work package is in `docs/hess_revision_work_package.md`.
 
 ---
 
@@ -39,7 +39,7 @@ Scenario-driven water-availability and drought studies over Indian catchments de
 
 **Primary objective.** Determine *which CMIP6 models are fit for low-flow and drought projection over Peninsular India — and how much that answer depends on the hydrological model structure and the bias-correction design* — through an out-of-sample, hydrologically-evaluated selection framework, and deliver the resulting projection engine as the core of a national low-flow/drought programme.
 
-**Scale honesty (roster numbers are exact and never interchangeable — full table in `NOVELTY_AND_ANOVA_SPEC.md` §2).** "472-catchment scale" names the framework's setting (the CAMELS-IND / CAMELS-IND-Proj universe). The decomposition itself runs on the **192** catchments calibrated under both structures (64/64/64 aridity terciles), the H1 composite on **78** non-ephemeral catchments, the H2 base case on **172** paired catchments, and the frozen propagation lags number **167**. "472" never attaches to an ANOVA, divergence or correlation sentence; each roster number is stated exactly where it first appears.
+**Scale honesty (roster numbers are exact and never interchangeable — full table in `docs/specs/NOVELTY_AND_ANOVA_SPEC.md` §2).** "472-catchment scale" names the framework's setting (the CAMELS-IND / CAMELS-IND-Proj universe). The decomposition itself runs on the **192** catchments calibrated under both structures (64/64/64 aridity terciles), the H1 composite on **78** non-ephemeral catchments, the H2 base case on **172** paired catchments, and the frozen propagation lags number **167**. "472" never attaches to an ANOVA, divergence or correlation sentence; each roster number is stated exactly where it first appears.
 
 **Sub-objectives (each with a pre-registered decision rule; negative results are reported as results):**
 
@@ -55,7 +55,7 @@ Scenario-driven water-availability and drought studies over Indian catchments de
 
 **Combination novelty (spec v2 §1).** The novelty is a *combination* — low-flow lens + GR4J/GR6J axis + propagation consistency check + three-factor decomposition — and is stated as such so no reviewer reads the paper as claiming a new method: the ANOVA (Park et al. 2025 [@park2025jhrs]; Kim & Chung 2026 [@kimchung2026hess]; Senatore et al. 2022 [@senatore2022med]), the low-flow metrics and the SPI/SRI index are borrowed; the axes, the selection logic and the application are new (§2 concedes this in the same table).
 
-## 2. Prior-art positioning (verified 23 Nov 2026 — full survey in `LITERATURE_SURVEY.md`)
+## 2. Prior-art positioning (verified 23 Nov 2026 — full survey in `docs/specs/LITERATURE_SURVEY.md`)
 
 | Group / product | What they own (verified) | Why our lane survives |
 |---|---|---|
@@ -101,7 +101,7 @@ Scenario-driven water-availability and drought studies over Indian catchments de
 - **Low-flow metric layer (O1)**: logNSE, Q95 bias, low-flow volume bias (below observed Q90), dry-spell bias, mean annual 7-day minimum bias — computed 2001–2014 only; composite rank after pairwise ρ>0.9 de-duplication.
 - **GR6J axis (O2)**: GR6J (6 parameters) via airGR, identical inputs/windows/warm-up/optimizer as GR4J, calibrated on the same catchments; divergence `div = GR6J − GR4J` (difference for logNSE; percentage points for the % bias metrics — not divided by GR4J, which would explode near zero biases; documented deviation, pre-registered in `GR6J_00_setup.Rmd`); stratified by aridity tercile (annual PET/P); materiality thresholds pre-registered (logNSE ≥ 0.10 or ≥ 10 pp); direction reported, never claimed as superiority.
 - **Propagation (O3)**: SPI-12/SRI-12 (gamma-MLE + normal-quantile transform, identical convention both sides — **the index is borrowed; the pre-registered consistency test is the contribution**); propagation time **defined exclusively** as the SPI–SRI cross-correlation lag (0–12 months, ties → smallest) — **never** inferred from SPI≈SRI near-identity (the Machhar-type artefact; mean |SRI−SPI| computed as diagnostic only); tolerance band `|L_model − L_obs| ≤ 1 month` and the falsification rule (all models ≥ 80% reproduced AND spread < 0.10 AND ρ(forcing rank, prop_share) > 0.6) pre-registered in `PROP_PRE_REGISTRATION.md` (18 Nov 2026) **before** any model SRI was computed; observed lags frozen (167 catchments).
-- **Decomposition (O4 — methods frozen 23 Nov 2026, spec `NOVELTY_AND_ANOVA_SPEC.md` §5):**
+- **Decomposition (O4 — methods frozen 23 Nov 2026, spec `docs/specs/NOVELTY_AND_ANOVA_SPEC.md` §5):**
   1. **Full factorial design** `value ~ gcm × structure × tail_policy`, balanced within every cell; **11,520 cells** (192 catchments × 5 indicators × 4 SSPs × 3 windows); GCM coverage **14/13/13/14** (HadGEM3-GC31-MM has no published ssp245/ssp370 — logged, never padded). The ANOVA over GCM × downscaling/model factors is the canonical construction of Bosshard et al. (2013) [@bosshard2013uncertainty], with the uncertainty-source inventory of Clark et al. (2016) [@clark2016uncertainty] framing the factor choice.
   2. **Saturation statement.** 56 (52) observations per cell equal the full parameter count, so the design has **no residual df**: the per-cell analysis is an **exact variance partition, not a significance test** — no F, no p, no per-cell CI from the ANOVA. Inference rests on the pre-registered rule and the catchment bootstrap, not per-cell F-tests. The arithmetic is verified on the real input table before any fit (`DECOMP_00`, saturation check).
   3. **Variance shares** = SS_term / SS_total over the **seven** terms (3 main effects, three 2-way, and the 3-way interaction, always reported) — classical η² in this balanced design; η²p is identically 1 and ω² undefined under saturation, so neither is computed.
@@ -329,7 +329,7 @@ Planned as 3-4 papers - full objectives, data dependencies, target journals and 
 
 ## 9. Literature survey and verification status
 
-The full survey — every reference verified against its publisher page on 23 Nov 2026, with the per-paper facts used in §1, §2 and §6 and a camera-ready checklist — lives in **`LITERATURE_SURVEY.md`**. Scopus/Web of Science result lists require the institutional sign-in in the app browser; coverage and citation-count checks are pending and re-runnable at camera-ready under that session. Verification highlights:
+The full survey — every reference verified against its publisher page on 23 Nov 2026, with the per-paper facts used in §1, §2 and §6 and a camera-ready checklist — lives in **`docs/specs/LITERATURE_SURVEY.md`**. Scopus/Web of Science result lists require the institutional sign-in in the app browser; coverage and citation-count checks are pending and re-runnable at camera-ready under that session. Verification highlights:
 
 - Park et al. 2025 factor list — **verified**: GR4J/GR6J/SWAT; low-flow model-selection shares 51.9/21.9/50.5 %.
 - Kim & Chung 2026 numbers — **verified**: calibration 3.9–9.8 % (runoff), 2.7 % (drought); GCM dominant; 3-way interactions excluded.

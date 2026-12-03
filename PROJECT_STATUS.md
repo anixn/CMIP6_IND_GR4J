@@ -29,7 +29,7 @@
 
 | Stage                            | Status      | Evidence                                                                                                                              |
 | -------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Research design                  | Complete    | `AGENTS.md`, `manuscript/paper.md` v0.2, `manuscript/NOVELTY_AND_ANOVA_SPEC.md` v2, novelty gate in `manuscript/VERIFICATION_MEMO.md` |
+| Research design                  | Complete    | `AGENTS.md`, `manuscript/paper.md` v0.2, `docs/specs/NOVELTY_AND_ANOVA_SPEC.md` v2, novelty gate in `docs/specs/VERIFICATION_MEMO.md` |
 | Data acquisition and preparation | Complete    | QED chain; 22 all-variable CMIP6 models; 14-model hybrid shortlist in `data_processed/hyd/model_shortlist_final.csv`                  |
 | Analysis and modelling           | Complete    | `h1_verdict.md` through `h5_verdict.md`                                                                                               |
 | Validation and uncertainty       | In progress | V1, V3 and V4 verdicts complete; V2 metrics pass running                                                                              |
@@ -76,19 +76,20 @@
 
 ## 6. Current session
 
-**Objective:** Execute the HESS revision writing tasks N1, N3 and N4, and bring the work package
-into the repository.
+**Objective:** Codify the flowchart configuration in the project-info standards and separate the
+paper from its governing documents.
 **Outcome:** Completed
-**Work completed:** Copied the work package to `docs/hess_revision_work_package.md`; rewrote the
-abstract (350 -> 273 words) around the two defensible contributions and named the rosters exactly;
-restated the headline at 78 words and recorded the supersession as a dated amendment in the binding
-spec; added the "Expected-result lineage" paragraph with five Crossref-verified citations; demoted H3
-to a consistency check in the abstract, O3 row, Figure 1 caption, §5.3 (compressed to one paragraph)
-and §6.5; made the tail-policy conclusion conditional and low-flow-scoped; corrected the pre-fix EQM
-magnitude against the audit log; rebuilt `paper.tex` and `paper.pdf` (33 pages).
-**Checks performed:** abstract <= 300 and headline <= 90 words; five new bib keys each cited once and
-resolved with no undefined references; PDF text contains the reframed claims; "propagation as a
-selection dimension" survives only in negations; page 1 visually checked.
+**Work completed:** Added a dated project addendum to `00_project-info/standards/FIGURES.md` recording
+the Pele/Mermaid flowchart rules (rounded nodes, `curve: step`, `--pele-radius: 8px`, Chrome print at
+160 mm); added a document-placement addendum to `00_project-info/standards/WORKFLOW.md`; moved the
+four governing documents (`NOVELTY_AND_ANOVA_SPEC.md`, `H4_PIPELINE.md`, `LITERATURE_SURVEY.md`,
+`VERIFICATION_MEMO.md`) to `docs/specs/` and the agent log to `docs/AGENT_LOG.md`; updated every live
+reference in `AGENTS.md`, `README.md`, `PRIOR_ART.md`, `paper.md`, `docs/INSTALL.md` and the command
+files, leaving append-only history untouched; rebuilt `paper.pdf` after the path edits.
+**Checks performed:** `manuscript/` now contains only the paper, its build inputs and `figures/`; no
+live file points at the old `manuscript/` paths (historical `AGENT_LOG.md` and `RUN_SUMMARY.md` rows
+are append-only); the standards addenda are labelled as project-specific; PDF still builds with no
+undefined citations.
 **Files changed:** See the latest entry in `RUN_SUMMARY.md`.
 **Problems and warnings:** B1 still needs the CAMELS-IND-Proj training window, which the local
 description PDF/txt do not state. N2 remains blocked for a like-for-like comparison because
@@ -131,3 +132,5 @@ two missing models, or report a labelled 12-common-model comparison plus the com
 | 2026-12-03 | Work package copied to `docs/hess_revision_work_package.md` | It had gone missing from the Desktop path and blocked B1/N2/N1-N4 | Versioned in the repository; `docs/README.md` indexes it |
 | 2026-12-03 | `QED_run_all.Rmd` retired and `Suggestion-workflow.md` archived | `run_all.R` is the single entry point (R3) and the brief is superseded by `WORKFLOW.md` | Root has one entry point; eight QED headers still name the archived brief |
 | 2026-12-03 | Conceptual flowcharts moved from ggplot to Pele/Mermaid with rounded nodes and `curve: step` | User directive; Pele renders Mermaid with CSS-variable theming and gives consistent rounded corners and step connectors | New `flowcharts/` producer; `make_figures.R` checks the artefacts; `FIGURES.md` records the two-producer split and new sizes |
+| 2026-12-03 | Flowchart configuration codified in `00_project-info/standards/FIGURES.md` | The project standard must own the rounded-node/step-connector rule, not only the project register | Dated project addendum; the frozen Toolkit text is unchanged |
+| 2026-12-03 | `manuscript/` reserved for the paper and build inputs; governing documents moved to `docs/specs/`, agent log to `docs/AGENT_LOG.md` | Toolkit R2/R7 separate document roles; a paper folder should not hold specs, surveys and memos | All live references updated; append-only history left untouched; `paper.pdf` rebuilt |

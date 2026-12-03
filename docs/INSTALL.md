@@ -1,7 +1,7 @@
 # OpenCode Kit — Install & Usage Guide
 
 For the CMIP6_IND_GR4J low-flow projection uncertainty project (paper.md v0.1,
-17 Nov 2026). The kit's novelty gate was passed — see `VERIFICATION_MEMO.md`.
+17 Nov 2026). The kit's novelty gate was passed — see `specs/VERIFICATION_MEMO.md`.
 
 ## What is in this kit
 

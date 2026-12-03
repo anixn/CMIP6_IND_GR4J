@@ -2,7 +2,7 @@
 
 **Binding spec for the opencode agent. Dated 23 Nov 2026 (evening). Supersedes the v1 spec of 23 Nov 2026. If a draft sentence conflicts with this file, this file wins — UNLESS the conflict is with a dated pre-registration (`PROP_PRE_REGISTRATION.md`, `GR6J_00_setup.Rmd` materiality thresholds, the DECOMP 5% rule, seed 20261118), in which case the pre-registration wins and this file must be corrected.**
 
-Save as `manuscript/NOVELTY_AND_ANOVA_SPEC.md`, replacing v1. Read before touching paper.md §Abstract, §1, §2, §4.2, §4.3, §5.5, §6, §8.
+Save as `docs/specs/NOVELTY_AND_ANOVA_SPEC.md`, replacing v1. Read before touching paper.md §Abstract, §1, §2, §4.2, §4.3, §5.5, §6, §8.
 
 ---
 
@@ -125,7 +125,7 @@ Consequences (all mandatory):
 1. The per-cell ANOVA is an exact **variance partition**, not a significance test. No F, no p, no per-cell CI from the ANOVA itself. This is not a defect — it is what a designed full factorial is — but it must be stated, not discovered by a reviewer.
 2. η²p = SS_term/(SS_term + SS_error) with SS_error = 0 gives **η²p ≡ 1 for every term**; ω² is undefined (MS_error with 0 df). **Do not compute either.** The SS share IS classical η² in this balanced design — say that once in §4.2 and use "share" everywhere else.
 3. The inference is the pre-registered disjunction rule (§5.8) plus the catchment bootstrap (§5.5). This is WHY the bootstrap exists; say so.
-4. If DECOMP_10 ever emits more than one row per (gcm, structure, tail) combination per cell (e.g., annual values instead of window aggregates), the design gains an error term, residual diagnostics and effect sizes become meaningful, and v1's §4.3–4.4 machinery applies again — re-derive, record the change in `AGENT_LOG.md`, then proceed.
+4. If DECOMP_10 ever emits more than one row per (gcm, structure, tail) combination per cell (e.g., annual values instead of window aggregates), the design gains an error term, residual diagnostics and effect sizes become meaningful, and v1's §4.3–4.4 machinery applies again — re-derive, record the change in `docs/AGENT_LOG.md`, then proceed.
 
 ### 5.1 Model, per cell
 
@@ -205,7 +205,7 @@ for (b in 1:1000) {
 - Do not report per-cell p-values at all — they do not exist.
 - Do not claim the shares generalise beyond the shortlisted GCMs.
 - Do not print "239" anywhere.
-- Do not replace the 5% pre-registered threshold after seeing results. If the threshold ever needs to change, record a dated pre-registration change in `AGENT_LOG.md` before re-running.
+- Do not replace the 5% pre-registered threshold after seeing results. If the threshold ever needs to change, record a dated pre-registration change in `docs/AGENT_LOG.md` before re-running.
 
 ---
 
@@ -277,7 +277,7 @@ for (b in 1:1000) {
 4. Do not report per-cell significance — none exist (saturated design), and any test introduced by a sensitivity must be BH-corrected and labelled sensitivity.
 5. Do not average shares across metrics, SSPs, windows, or terciles.
 6. Do not fit unbalanced cells.
-7. Do not change the 5% threshold after seeing results. If a change is ever needed, record a dated pre-registration change in `AGENT_LOG.md` first.
+7. Do not change the 5% threshold after seeing results. If a change is ever needed, record a dated pre-registration change in `docs/AGENT_LOG.md` first.
 8. Do not frame GR6J as "better" — only as divergent, with direction reported.
 9. Do not frame the LSTM as "worse" — only as winning magnitudes and losing drought duration, with the split reported.
 10. Do not soften a negative H4 result. A structure share < 5% everywhere is a reportable result — report it.

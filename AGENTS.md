@@ -62,7 +62,9 @@ not the product. Portfolio plan: `docs/PAPER_PORTFOLIO.md` (3-4 papers).
 | `HYD_00–30` `.Rmd` | GR4J calibration/discharge evaluation notebooks (setup → inputs → calibrate → simulate) |
 | `data_processed/` | Outputs incl. `hyd/model_shortlist_final.csv` (14-model hybrid shortlist) |
 | `India_Shp/` | India shapefiles for mapping |
-| `manuscript/` | `paper.md`, `NOVELTY_AND_ANOVA_SPEC.md` (binding novelty + ANOVA spec, v2 23 Nov 2026), `H4_PIPELINE.md` (H4 data flow), `AGENT_LOG.md` and manuscript assets |
+| `manuscript/` | `paper.md`, `paper.tex`, `paper.pdf`, build inputs (`references.bib`, `header.tex`, `compile_paper.R`), `figures/`, `archive/` |
+| `docs/specs/` | `NOVELTY_AND_ANOVA_SPEC.md` (binding novelty + ANOVA spec, v2 23 Nov 2026), `H4_PIPELINE.md` (H4 data flow), `LITERATURE_SURVEY.md`, `VERIFICATION_MEMO.md` |
+| `docs/AGENT_LOG.md` | Touched-by-agents registry |
 | `LOWFLOW_*`, `PROP_*`, `DECOMP_*`, `BENCH_*` | New modules to be added (see phase map below) — parallel to existing notebooks, never edits them |
 
 ## Data in play
@@ -123,7 +125,7 @@ attributes — flagged as a limitation in the current paper, not promised in it.
 
 ## Novelty framing & roster discipline (spec v2, 23 Nov 2026 — binding)
 
-Full spec: `manuscript/NOVELTY_AND_ANOVA_SPEC.md`. Summary rules every agent
+Full spec: `docs/specs/NOVELTY_AND_ANOVA_SPEC.md`. Summary rules every agent
 must follow when touching `paper.md`:
 
 1. **Headline (use verbatim or near-verbatim):** the first low-flow-aware
@@ -171,7 +173,7 @@ must follow when touching `paper.md`:
 - **H4** — GCM dominates low-flow projection variance; structure share non-negligible
   (≥5% matters for adaptation). Fails if structure share < 5% everywhere → still a
   useful negative result.
-  - **ANOVA spec (binding: `manuscript/NOVELTY_AND_ANOVA_SPEC.md` v2, 23 Nov 2026).**
+  - **ANOVA spec (binding: `docs/specs/NOVELTY_AND_ANOVA_SPEC.md` v2, 23 Nov 2026).**
     The per-cell factorial is **saturated** (56 or 52 observations = the full
     parameter count → 0 residual df), so the per-cell analysis is an **exact
     variance partition — no F, no p, no per-cell η²p or ω²** (η²p ≡ 1 under
@@ -205,7 +207,7 @@ must follow when touching `paper.md`:
 ## Touched-by-agents registry
 
 When an agent-driven change alters results or conventions, append a row to
-`manuscript/AGENT_LOG.md`: `date | agent | module | what changed | why`.
+`docs/AGENT_LOG.md`: `date | agent | module | what changed | why`.
 
 ## Contributor checklist before any commit
 

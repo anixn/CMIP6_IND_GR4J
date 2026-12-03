@@ -264,3 +264,28 @@ Record publisher exceptions in the relevant row or detail block.
 - **Publisher exception:** None, or the instruction and affected figures.
 - **Final check:** Date and the relevant `RUN_SUMMARY.md` entry.
 ```
+
+---
+
+## Project addendum ??? conceptual flowcharts (2026-12-03)
+
+This project has two figure classes:
+
+1. **Data figures** are drawn by `manuscript/figures/make_figures.R` with
+   `theme_academic.R`.
+2. **Conceptual flowcharts** (`fig00`, `fig01`, `fig02`) are Mermaid sources in
+   `manuscript/figures/flowcharts/`, rendered by Pele (pele.run) through
+   `flowcharts/render_pele.R`.
+
+Flowchart rules (binding for this manuscript):
+
+- Every node MUST be a rounded rectangle: Mermaid syntax `id("label")`.
+- Every connector MUST use `curve: step`, set in the `.mmd` init directive and
+  in the render options.
+- Corner radius: `--pele-radius: 8px` on the diagram container.
+- Target width 160 mm. Print the PDF with Chrome, not librsvg: librsvg does not
+  resolve Pele's CSS-variable strokes and drops every connector.
+- Palette and type follow this standard; node fills use the Academic Slate
+  classes.
+- Mermaid sources and the vendored Pele bundle are committed; regenerate with
+  `Rscript manuscript/figures/flowcharts/render_pele.R`.

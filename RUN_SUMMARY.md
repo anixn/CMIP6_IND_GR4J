@@ -7,6 +7,24 @@
 
 <!-- Newest run first. Keep failed and partial runs. -->
 
+## 2026-12-03 17:33 — Figure config codified; manuscript/docs separation
+
+**Command:** `git mv` moves; path updates; `Rscript manuscript/compile_paper.R`
+
+**Result:** Completed — the flowchart rule is in the project standard and `manuscript/` now holds only the paper
+
+**Inputs / configuration:** Existing documents; no analysis, notebook or verdict changed
+
+**Outputs changed:** `00_project-info/standards/FIGURES.md` gains a dated project addendum with the Pele flowchart rules (rounded nodes, `curve: step`, `--pele-radius: 8px`, Chrome print at 160 mm); `00_project-info/standards/WORKFLOW.md` gains a document-placement addendum; `NOVELTY_AND_ANOVA_SPEC.md`, `H4_PIPELINE.md`, `LITERATURE_SURVEY.md` and `VERIFICATION_MEMO.md` moved to `docs/specs/`; `AGENT_LOG.md` moved to `docs/AGENT_LOG.md`; live references updated in `AGENTS.md`, `README.md`, `PRIOR_ART.md`, `paper.md`, `docs/INSTALL.md`, `docs/README.md` and the command files; `paper.pdf` rebuilt
+
+**Checks:** `manuscript/` now contains only `paper.md`, `paper.tex`, `paper.pdf`, `references.bib`, `header.tex`, `compile_paper.R` and `figures/`; no live file points at the old `manuscript/` doc paths (only append-only `AGENT_LOG.md`/`RUN_SUMMARY.md` history retains them); the standards addenda are labelled project-specific; PDF builds with no undefined citations
+
+**Key results:** The rounded-corner/step-connector configuration is now part of the project-info figure standard, not only the project register. Governing documents live in `docs/specs/`; the paper folder is a paper folder.
+
+**Warnings / incomplete work:** Historical log rows were deliberately not rewritten. B1 and N2 are unchanged and still open.
+
+**Next action:** Source the Proj training window for B1; choose the N2 route.
+
 ## 2026-12-03 17:22 — Pele flowcharts: rounded corners and step connectors
 
 **Command:** `Rscript manuscript/figures/flowcharts/render_pele.R`; `Rscript manuscript/compile_paper.R`

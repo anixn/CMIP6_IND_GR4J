@@ -9,6 +9,8 @@ folder except the README links that point at it.
 | `environment.txt` | Exact environment export (R 4.5.1, dependency versions, full `sessionInfo()`) |
 | `PAPER_PORTFOLIO.md` | Paper portfolio P1-P4: objectives, data dependencies, target journals, timeline |
 | `hess_revision_work_package.md` | Binding HESS/JoH revision specification: V1-V4 validation, N1-N4 reframing, B1 disclosure, N2 shortlist divergence |
+| `specs/` | Governing analysis documents: `NOVELTY_AND_ANOVA_SPEC.md` (binding), `H4_PIPELINE.md`, `LITERATURE_SURVEY.md`, `VERIFICATION_MEMO.md` |
+| `AGENT_LOG.md` | Touched-by-agents registry (`date | agent | module | what changed | why`) |
 | `roadmap/` | 5-year Low-Flow and Drought programme roadmap and tracker (docx, xlsx) |
 | `archive/` | Superseded material kept for audit; see `archive/README.md` |
 
@@ -22,6 +24,8 @@ Toolkit 3.1 keeps four records at the project root, not in `docs/`:
 - `PRIOR_ART.md` -- prior-art register, gap, novelty gate
 - `FIGURES.md` -- figure register
 
-The manuscript and its build inputs live in `manuscript/`.
+The manuscript and its build inputs live in `manuscript/`; nothing else does.
+Governing specs, the literature survey, the verification memo and the agent log
+live in `docs/` so the manuscript folder stays a paper folder.
 
 `docs/` maps to `05_documents/` in the Toolkit 3.1 layout (see the root README).

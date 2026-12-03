@@ -89,7 +89,7 @@ collapses to GCM + bias correction).
    11,520 distinct ANOVA cells (192 x 5 metrics x 4 SSPs x 3 windows)
         |
         |  DECOMP_00_anova.Rmd            [EXECUTED 23 Nov 2026 — H4 STANDS]
-        |  - ANOVA spec: manuscript/NOVELTY_AND_ANOVA_SPEC.md (v2, 23 Nov 2026)
+        |  - ANOVA spec: docs/specs/NOVELTY_AND_ANOVA_SPEC.md (v2, 23 Nov 2026)
         |  - balance guard: unbalanced cells logged (h4_dropped_cells.csv),
         |    never fitted
         |  - SATURATION (verified on the real input before any fit):
@@ -132,7 +132,7 @@ collapses to GCM + bias correction).
 
 ## 3. Why the decomposition has exactly three factors
 
-> **Binding ANOVA/novelty spec: `manuscript/NOVELTY_AND_ANOVA_SPEC.md` (v2, 23 Nov
+> **Binding ANOVA/novelty spec: `docs/specs/NOVELTY_AND_ANOVA_SPEC.md` (v2, 23 Nov
 > 2026).** It fixes: the saturation statement (below), the seven-term reporting,
 > the "no per-cell p-values" rule, the lmer sensitivity, the exact roster
 > numbers, and the novelty claim/do-not-claim structure for the paper. If
@@ -246,7 +246,7 @@ zero files above 500 mm/d (max 464.15), so the policy contrast is clean.
 - slope-estimator census (4 candidates × 20,867 fit-seasons):
   `C:/Users/ankit.deshmukh/AppData/Local/Temp/opencode/slope_estimator_test.csv`
 - dated design note: `QED_50_ssp_apply.Rmd` § 0b (header note 3 updated)
-- registry row: `manuscript/AGENT_LOG.md` entry 2026-11-23
+- registry row: `docs/AGENT_LOG.md` entry 2026-11-23
 - hard guards: QED_50 verification fails if any corrected pr > 1000 mm/d;
   DECOMP_10 fails if any `pr_max_mm > 1000`.
 
@@ -363,5 +363,5 @@ not additive" looks like as evidence.
 | `data_processed/gr6j/struct_metrics.csv` | aridity terciles (64/64/64) |
 | `data_processed/logs/ssp_unavailable.csv` | 6 HadGEM3 gaps, reason-coded |
 | `data_processed/logs/linear_pr_extreme_before_fix.csv` | pre-fix defect evidence |
-| `manuscript/AGENT_LOG.md` | dated registry row for the fix + metric change |
+| `docs/AGENT_LOG.md` | dated registry row for the fix + metric change |
 | `manuscript/paper.md` § 5.5, § 4.3, § 6 | where the verdict lands |

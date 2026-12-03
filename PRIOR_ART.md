@@ -8,9 +8,9 @@ plan. The long-form evidence lives in the documents linked below and is not repe
 
 | Document | Role |
 |---|---|
-| [`manuscript/LITERATURE_SURVEY.md`](manuscript/LITERATURE_SURVEY.md) | Search log and annotated evidence |
-| [`manuscript/NOVELTY_AND_ANOVA_SPEC.md`](manuscript/NOVELTY_AND_ANOVA_SPEC.md) | **Binding** novelty framing and ANOVA specification, v2 (23 Nov 2026) |
-| [`manuscript/VERIFICATION_MEMO.md`](manuscript/VERIFICATION_MEMO.md) | Novelty gate record (passed 17 Nov 2026 against live sources) |
+| [`docs/specs/LITERATURE_SURVEY.md`](docs/specs/LITERATURE_SURVEY.md) | Search log and annotated evidence |
+| [`docs/specs/NOVELTY_AND_ANOVA_SPEC.md`](docs/specs/NOVELTY_AND_ANOVA_SPEC.md) | **Binding** novelty framing and ANOVA specification, v2 (23 Nov 2026) |
+| [`docs/specs/VERIFICATION_MEMO.md`](docs/specs/VERIFICATION_MEMO.md) | Novelty gate record (passed 17 Nov 2026 against live sources) |
 | [`AGENTS.md`](AGENTS.md) | Roster discipline and the five hypothesis decision rules |
 
 ## Gap

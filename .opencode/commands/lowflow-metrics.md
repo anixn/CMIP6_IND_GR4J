@@ -28,7 +28,7 @@ catchment (scoring window 2001–2014 only):
 | `kge`, `nse`, `pbias` | carried over from the existing evaluation for context |
 
 Definitions are fixed once written: any later change bumps `metric_version` and gets an
-`AGENT_LOG.md` row.
+`docs/AGENT_LOG.md` row.
 
 Output `data_processed/lowflow/lowflow_metrics.csv` with columns `model, catchment,
 period, window, metric, value, n_gap_filled, extrapolation_share`. Every catchment

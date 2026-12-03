@@ -379,3 +379,20 @@ Optional one-line receipt for chat:
 ```text
 Run YYYY-MM-DD HH:MM: <command/stage> → <result>; <key output>; changed <files>; next: <action>.
 ```
+
+---
+
+## Project addendum ??? document placement (2026-12-03)
+
+This project applies R2/R7 by role:
+
+- `manuscript/` holds only the paper and its build inputs: `paper.md`,
+  `paper.tex`, `paper.pdf`, `references.bib`, `header.tex`, `compile_paper.R`,
+  `figures/`, `archive/`.
+- `docs/specs/` holds governing analysis documents that are not the paper:
+  binding specs, pipeline notes, literature surveys, verification memos.
+- `docs/AGENT_LOG.md` is the touched-by-agents registry.
+- The R7 records (`README.md`, `PROJECT_STATUS.md`, `RUN_SUMMARY.md`,
+  `PRIOR_ART.md`) and `FIGURES.md` stay at the project root.
+- A document MUST NOT sit in `manuscript/` merely because the paper cites it;
+  cite it by its `docs/specs/` path.

@@ -87,8 +87,9 @@ The existing working layout is preserved (toolkit R1); this table is the require
 | root `*.Rmd`, `*.R` | `02_scripts/` | Numbered phase notebooks and their producers |
 | `scripts/acquisition/` | `02_scripts/` | Historical SSP acquisition helpers (not in the pipeline) |
 | `manuscript/figures/` | `04_figures/` | Working and publication figures |
-| `manuscript/` | `05_documents/` | Paper, novelty/ANOVA spec, H4 pipeline, agent log |
-| `docs/` | `05_documents/` | Install notes, environment export, paper portfolio, 5-year roadmap, archive |
+| `manuscript/` | `05_documents/` | Paper and its build inputs (references, header, compile script, archive) |
+| `docs/` | `05_documents/` | Install notes, environment export, paper portfolio, 5-year roadmap, specs, agent log, archive |
+| `docs/specs/` | `05_documents/` | Binding novelty/ANOVA spec, H4 pipeline, literature survey, verification memo |
 | `docs/archive/`, `manuscript/archive/` | `07_archive/` | Superseded material kept for audit |
 
 Notebook ranges: `QED_00`-`QED_50` (forcing selection), `HYD_00`-`HYD_30` (GR4J), `LOWFLOW_00`-
@@ -105,7 +106,7 @@ Notebook ranges: `QED_00`-`QED_50` (forcing selection), `HYD_00`-`HYD_30` (GR4J)
 | [`RUN_SUMMARY.md`](RUN_SUMMARY.md) | Newest-first evidence of every run, including failures |
 | [`PRIOR_ART.md`](PRIOR_ART.md) | Prior-art register, gap, novelty gate, validation plan |
 | [`FIGURES.md`](FIGURES.md) | Figure source, inputs, design, status, checks |
-| [`manuscript/AGENT_LOG.md`](manuscript/AGENT_LOG.md) | `date \| agent \| module \| what changed \| why` |
+| [`docs/AGENT_LOG.md`](docs/AGENT_LOG.md) | `date \| agent \| module \| what changed \| why` |
 
 ## Conventions
 
