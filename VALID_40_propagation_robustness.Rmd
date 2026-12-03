@@ -1,0 +1,446 @@
+---
+title: "VALID 40 -- SPI/SRI robustness and lag-estimator power"
+subtitle: "Task V4 (hess_revision_work_package.md section 5) -- can the estimator resolve the lags H3 claims it reproduces?"
+output:
+   html_document:
+      css: style_academic.css
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      comment = "#>")
+source("VALID_00_setup.R")
+suppressMessages(library(data.table))
+suppressMessages(library(MASS))
+```
+
+# Notebook VALID_40 -- how much can the lag estimator actually see?
+
+**Why this exists.** H3 reports that all 22 models reproduce the observed 0-1 month
+SPI-12 -> SRI-12 lag. A referee's first suspicion is that a 12-month index cannot resolve
+lags of a month or two, so universal reproduction would be an artefact of a blind estimator.
+V4 measures the estimator's power on synthetic series with known lags, puts intervals on the
+observed lags, and tests whether the frozen-lag distribution and the model reproduction
+survive alternative accumulations and transforms.
+
+## 0. Pre-registration gate
+
+```{r gate}
+prereg_path <- valid_require_preregistration("v4")
+prereg_md5  <- valid_hash(prereg_path)
+```
+
+## 1. Index functions (PROP_00 convention, both branches)
+
+```{r fns}
+prop_min_month_days <- 0.8
+prop_min_months     <- 144
+max_lag             <- 12L
+min_overlap         <- 60L
+accs                <- c(6L, 12L, 24L)
+transforms          <- c("gamma", "emp")
+
+prop_monthly <- function(dt, col) {
+   dt[, ym := format(as.Date(date), "%Y-%m")]
+   dt[, n_cal := .N, by = ym]
+   dt[, n_ok := sum(!is.na(get(col))), by = ym]
+   agg <- dt[, .(tot = if (n_ok[1] >= prop_min_month_days * n_cal[1])
+                    sum(get(col), na.rm = TRUE) else NA_real_,
+                 n_cal = n_cal[1], n_ok = n_ok[1]), by = ym]
+   agg[, date := as.Date(paste0(ym, "-01"))]
+   agg[order(date)][, .(date, tot)]
+}
+acc_n <- function(x, n) data.table::frollsum(x, n = n, na.rm = FALSE)
+
+std_gamma <- function(x) {
+   x <- x[is.finite(x)]
+   if (length(x) < prop_min_months) return(list(ok = FALSE, reason = "insufficient_months"))
+   if (any(x <= 0))                 return(list(ok = FALSE, reason = "zero_accumulation"))
+   m <- mean(x); v <- stats::var(x)
+   if (!is.finite(v) || v <= 0)     return(list(ok = FALSE, reason = "degenerate_variance"))
+   fit <- tryCatch(MASS::fitdistr(x, densfun = "gamma",
+                                  start = list(shape = max(m^2 / v, 0.01),
+                                               scale = max(v / m, 1e-8))),
+                   error = function(e) e)
+   if (inherits(fit, "error")) return(list(ok = FALSE, reason = "gamma_fit_failed"))
+   list(ok = TRUE, shape = fit$estimate[["shape"]], scale = fit$estimate[["scale"]])
+}
+standardize <- function(x, transform) {
+   if (transform == "gamma") {
+      st <- std_gamma(x)
+      if (!isTRUE(st$ok)) return(list(ok = FALSE, reason = st$reason))
+      return(list(ok = TRUE, z = stats::qnorm(stats::pgamma(x, shape = st$shape,
+                                                            scale = st$scale))))
+   }
+   fin <- is.finite(x)
+   if (sum(fin) < prop_min_months) return(list(ok = FALSE, reason = "insufficient_months"))
+   z <- rep(NA_real_, length(x))
+   z[fin] <- stats::qnorm((rank(x[fin], ties.method = "average") - 0.5) / sum(fin))
+   list(ok = TRUE, z = z)
+}
+lag_est <- function(spi, sri) {
+   n <- length(spi)
+   cors <- rep(NA_real_, max_lag + 1L)
+   for (L in 0:max_lag) {
+      if (n - L < min_overlap) next
+      i1 <- seq_len(n - L); i2 <- seq.int(L + 1L, n)
+      ok <- is.finite(spi[i1]) & is.finite(sri[i2])
+      if (sum(ok) < min_overlap) next
+      cors[L + 1L] <- stats::cor(spi[i1][ok], sri[i2][ok])
+   }
+   if (all(is.na(cors))) return(list(L = NA_integer_, r = NA_real_))
+   L <- which.max(cors) - 1L
+   list(L = as.integer(L), r = cors[L + 1L])
+}
+```
+
+## 2. Observed leg under all six index definitions
+
+```{r observed}
+hyd_inputs_dir <- file.path(valid_root, "data_processed", "hyd", "model_inputs")
+observed_frozen <- data.table::fread(
+   file.path(valid_root, "data_processed", "prop", "observed_lags.csv"),
+   colClasses = list(character = "catchment"))
+obs_ids <- sort(observed_frozen$catchment)
+cat("catchments:", length(obs_ids), "\n")
+valid_claim_n(length(obs_ids), "propagation", "frozen propagation roster")
+test_n <- Sys.getenv("VALID_40_TEST_N", "")
+if (nzchar(test_n)) {
+   obs_ids <- utils::head(obs_ids, as.integer(test_n))
+   cat("SMOKE MODE:", length(obs_ids), "catchments\n")
+}
+
+obs_lags <- list(); obs_series <- list()
+for (id in obs_ids) {
+   dt <- data.table::fread(file.path(hyd_inputs_dir, paste0(id, "_obs.csv")),
+                           select = c("date", "P_mm", "Qobs_mm"))
+   mp <- prop_monthly(data.table::copy(dt), "P_mm")
+   mq <- prop_monthly(data.table::copy(dt), "Qobs_mm")
+   for (acc in accs) {
+      mm <- merge(mp[, .(date, p = acc_n(tot, acc))],
+                  mq[, .(date, q = acc_n(tot, acc))], by = "date")
+      for (tr in transforms) {
+         sp <- standardize(mm$p, tr); sq <- standardize(mm$q, tr)
+         if (!isTRUE(sp$ok) || !isTRUE(sq$ok)) {
+            obs_lags[[length(obs_lags) + 1L]] <- data.table::data.table(
+               catchment = id, acc = acc, transform = tr, L_obs = NA_integer_,
+               r = NA_real_, reason = if (!isTRUE(sp$ok)) sp$reason else sq$reason)
+            next
+         }
+         lg <- lag_est(sp$z, sq$z)
+         obs_lags[[length(obs_lags) + 1L]] <- data.table::data.table(
+            catchment = id, acc = acc, transform = tr, L_obs = lg$L, r = lg$r,
+            reason = NA_character_)
+         if (acc == 12L && tr == "gamma")
+            obs_series[[id]] <- data.table::data.table(date = mm$date,
+                                                       spi = sp$z, sri = sq$z)
+      }
+   }
+}
+obs_lags <- data.table::rbindlist(obs_lags)
+
+# Baseline check against the frozen (H3) lags. The frozen leg filtered to months
+# where BOTH accumulated series are non-NA before the cross-correlation, which
+# removes interior gaps and compresses time; this leg keeps the monthly grid and
+# masks NA inside the correlation. The two agree except where interior gaps exist,
+# and the disagreement is a V4 finding, not a bug to hide.
+chk <- merge(obs_lags[acc == 12 & transform == "gamma"],
+             observed_frozen[, .(catchment, L_frozen = L_obs)], by = "catchment")
+agree_n <- sum(chk$L_obs == chk$L_frozen)
+cat("baseline agreement with frozen lags:", agree_n, "of", nrow(chk), "\n")
+disagree <- chk[L_obs != L_frozen][order(catchment)]
+if (nrow(disagree)) print(disagree)
+if (agree_n < 0.90 * nrow(chk))
+   stop("VALID_40: baseline leg disagrees with the frozen lags in more than 10 % of catchments")
+
+print(obs_lags[, .(n = sum(!is.na(L_obs)),
+                   share_0_1 = round(mean(L_obs <= 1, na.rm = TRUE), 3),
+                   median = as.numeric(stats::median(L_obs, na.rm = TRUE))),
+                by = .(acc, transform)][order(acc, transform)])
+```
+
+## 3. Lag uncertainty -- moving-block bootstrap (24-month blocks)
+
+```{r bootstrap}
+bs_lag <- function(spi, sri, B = 1000L, block = 24L) {
+   ok <- is.finite(spi) & is.finite(sri)
+   spi <- spi[ok]; sri <- sri[ok]
+   n <- length(spi)
+   if (n < 2 * block) return(rep(NA_integer_, B))
+   nb <- ceiling(n / block)
+   starts <- seq_len(n - block + 1L)
+   out <- integer(B)
+   for (b in seq_len(B)) {
+      idx <- integer(0)
+      for (k in seq_len(nb)) {
+         s0 <- sample.int(length(starts), 1L)
+         idx <- c(idx, starts[s0]:(starts[s0] + block - 1L))
+      }
+      idx <- idx[seq_len(min(n, length(idx)))]
+      out[b] <- lag_est(spi[idx], sri[idx])$L
+   }
+   out
+}
+
+valid_boot_begin()
+t0 <- Sys.time()
+lag_ci <- data.table::rbindlist(lapply(obs_ids, function(id) {
+   s <- obs_series[[id]]
+   if (is.null(s)) return(NULL)
+   b <- bs_lag(s$spi, s$sri, B = valid_boot_n)
+   qs <- stats::quantile(b, c(0.025, 0.5, 0.975), na.rm = TRUE, type = 7, names = FALSE)
+   data.table::data.table(
+      catchment = id,
+      L = lag_est(s$spi, s$sri)$L,
+      lo = qs[1], med = qs[2], hi = qs[3],
+      share_equal = mean(b == lag_est(s$spi, s$sri)$L, na.rm = TRUE),
+      resolvable_from_0 = !(0 >= qs[1] && 0 <= qs[3]),
+      resolvable_from_1 = !(1 >= qs[1] && 1 <= qs[3]))
+}))
+cat("bootstrap elapsed min:",
+    round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), "\n")
+cat("catchments with CI:", nrow(lag_ci), "\n")
+print(lag_ci[, .(n = .N,
+                 mean_width = round(mean(hi - lo), 2),
+                 share_ci_single_value = round(mean(lo == hi), 3),
+                 distinguishable_from_0 = sum(resolvable_from_0),
+                 distinguishable_from_1 = sum(resolvable_from_1))])
+```
+
+## 4. Synthetic power -- known lags through the same estimator
+
+```{r power}
+set.seed(valid_seed)
+n_drivers <- min(60L, length(obs_series))   # drivers: observed SPI series
+drivers <- sample(names(obs_series), n_drivers)
+reps <- 500L
+noise_levels <- c(0.5, 1.0)
+scenarios <- c(paste0("lag", 0:3), "lowpass_a0.5", "lowpass_a0.25")
+
+gen_sri <- function(spi, scen) {
+   n <- length(spi)
+   if (grepl("^lag", scen)) {
+      L <- as.integer(sub("lag", "", scen))
+      as.numeric(stats::filter(spi, rep(1 / (L + 1), L + 1), sides = 1))
+   } else {
+      a <- as.numeric(sub("lowpass_a", "", scen))
+      # keep the recursion state separate from the output so a run of NA months
+      # (accumulation warm-up) cannot poison every later value
+      state <- 0; x <- rep(NA_real_, n)
+      for (i in seq_len(n)) {
+         if (!is.finite(spi[i])) next
+         state <- (1 - a) * state + a * spi[i]
+         x[i] <- state
+      }
+      x
+   }
+}
+add_ar1 <- function(x, sd_mult, phi = 0.5) {
+   s <- stats::sd(x, na.rm = TRUE)
+   e <- stats::arima.sim(list(ar = phi), n = length(x), sd = sd_mult * s)
+   as.numeric(x) + as.numeric(e)
+}
+
+pow_rows <- list()
+t0 <- Sys.time()
+for (scen in scenarios) {
+   for (nl in noise_levels) {
+      est <- integer(0); tru <- integer(0); drv <- character(0)
+      for (d in drivers) {
+         spi <- obs_series[[d]]$spi
+         base <- gen_sri(spi, scen)
+         for (r in seq_len(reps)) {
+            sri <- add_ar1(base, nl)
+            est <- c(est, lag_est(spi, sri)$L)
+            drv <- c(drv, d)
+         }
+      }
+      pow_rows[[length(pow_rows) + 1L]] <- data.table::data.table(
+         scenario = scen, noise = nl, driver_n = length(drivers),
+         reps = reps, est = est, driver = drv)
+   }
+}
+power_raw <- data.table::rbindlist(pow_rows)
+cat("power runs:", nrow(power_raw), "| elapsed min:",
+    round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), "\n")
+
+# confusion matrix: true lag (0-3) x estimated lag (0-4+)
+conf <- power_raw[grepl("^lag", scenario),
+                  .(n = .N, modal = as.integer(names(sort(table(est), decreasing = TRUE))[1]),
+                    share_modal = max(table(est)) / .N,
+                    share_correct = mean(est == as.integer(sub("lag", "", scenario)))),
+                  by = .(scenario, noise)][order(noise, scenario)]
+print(conf)
+
+conf_mat <- power_raw[grepl("^lag", scenario)][
+   , .(n = .N), by = .(noise, true = as.integer(sub("lag", "", scenario)),
+                       est = pmin(est, 4L))][order(noise, true, est)]
+print(data.table::dcast(conf_mat, noise + true ~ est, value.var = "n", fill = 0))
+
+lowpass <- power_raw[grepl("^lowpass", scenario),
+                     .(n = .N, median_est = median(est),
+                       modal = as.integer(names(sort(table(est), decreasing = TRUE))[1]),
+                       share_modal = max(table(est)) / .N), by = .(scenario, noise)]
+print(lowpass)
+
+# pre-registered rule: resolved when the modal estimate equals the true lag
+resolved <- conf[, .(scenario, noise, resolved = share_correct >= 0.80)]
+print(resolved)
+lag1_resolved <- conf[scenario == "lag1" & noise == 1.0]$share_correct >= 0.80
+```
+
+## 5. Model reproduction under the alternatives
+
+```{r reproduction}
+model_lags <- data.table::fread(file.path(valid_dir, "v4_model_lags_alt.csv"),
+                                colClasses = list(character = c("model", "catchment")))
+model_lags[, L_model := as.integer(L_model)]
+
+rep_tab <- merge(model_lags[!is.na(L_model)],
+                 obs_lags[!is.na(L_obs), .(catchment, acc, transform, L_obs)],
+                 by = c("catchment", "acc", "transform"))
+rep_tab[, reproduced := abs(L_model - L_obs) <= 1]
+
+by_combo <- rep_tab[, .(n_models = data.table::uniqueN(model),
+                        n_pairs = .N,
+                        share = mean(reproduced)), by = .(acc, transform)][
+   order(acc, transform)]
+print(by_combo)
+
+by_model <- rep_tab[, .(n_catch = .N, share = mean(reproduced)),
+                    by = .(model, acc, transform)]
+print(data.table::dcast(by_model, model ~ acc + transform, value.var = "share")[
+   order(model)][1:8])
+```
+
+## 6. Write tables
+
+```{r write}
+valid_write_csv(obs_lags, file.path(valid_dir, "v4_observed_lags_alt.csv"))
+valid_write_csv(lag_ci, file.path(valid_dir, "v4_lag_ci.csv"))
+valid_write_csv(conf, file.path(valid_dir, "v4_power_confusion.csv"))
+valid_write_csv(conf_mat, file.path(valid_dir, "v4_power_confusion_matrix.csv"))
+valid_write_csv(lowpass, file.path(valid_dir, "v4_power_lowpass.csv"))
+valid_write_csv(by_combo, file.path(valid_dir, "v4_reproduction_by_combo.csv"))
+valid_write_csv(by_model, file.path(valid_dir, "v4_reproduction_by_model.csv"))
+cat("tables written\n")
+```
+
+## 7. Verdict
+
+```{r verdict}
+fmt <- function(x, d = 2) formatC(x, format = "f", digits = d)
+base_share <- obs_lags[acc == 12 & transform == "gamma"]
+ci_sum <- lag_ci[, .(n = .N, mean_width = mean(hi - lo),
+                     single = mean(lo == hi),
+                     from0 = sum(resolvable_from_0), from1 = sum(resolvable_from_1))]
+
+power_lines <- c(
+   "| scenario | noise (x signal sd) | n | modal lag | share modal | share correct | resolved (>= 0.80) |",
+   "|---|---|---:|---:|---:|---:|---|",
+   sprintf("| %s | %s | %d | %d | %s | %s | %s |", conf$scenario, conf$noise,
+           conf$n, conf$modal, fmt(conf$share_modal, 3),
+           fmt(conf$share_correct, 3),
+           ifelse(conf$share_correct >= 0.80, "yes", "NO")))
+
+obs_sum <- obs_lags[, .(n = sum(!is.na(L_obs)),
+                        share01 = mean(L_obs <= 1, na.rm = TRUE),
+                        med = as.numeric(stats::median(L_obs, na.rm = TRUE))),
+                    by = .(acc, transform)][order(acc, transform)]
+obs_lines <- c(
+   "| accumulation | transform | n | share at 0-1 month | median lag |",
+   "|---|---|---:|---:|---:|",
+   sprintf("| SPI-%d | %s | %d | %s | %s |", obs_sum$acc, obs_sum$transform,
+           obs_sum$n, fmt(obs_sum$share01, 3), fmt(obs_sum$med, 1)))
+
+lowpass_lines <- c(
+   "| low-pass scenario | noise | n | median estimate | share modal |",
+   "|---|---|---:|---:|---:|",
+   sprintf("| %s | %s | %d | %s | %s |", lowpass$scenario, lowpass$noise, lowpass$n,
+           fmt(lowpass$median_est, 1), fmt(lowpass$share_modal, 3)))
+
+rep_lines <- c(
+   "| accumulation | transform | pairs | share reproduced (+/-1 month) |",
+   "|---|---|---:|---:|",
+   sprintf("| SPI-%d | %s | %d | %s |", by_combo$acc, by_combo$transform,
+           by_combo$n_pairs, fmt(by_combo$share, 3)))
+
+verdict_lines <- c(
+   "# V4 verdict -- SPI/SRI robustness and lag-estimator power",
+   "",
+   sprintf("**Date:** %s | task V4 (hess_revision_work_package.md section 5) | pre-registration `%s` (md5 `%s`).",
+           format(Sys.time(), "%Y-%m-%d %H:%M:%S"), basename(prereg_path), prereg_md5),
+   "",
+   "## 1. Can the estimator see a one-month lag?",
+   "",
+   power_lines,
+   "",
+   lowpass_lines,
+   "",
+   sprintf("**Guardrail:** a true one-month lag at 12-month accumulation is %s at the realistic noise level (share correct %s, threshold 0.80). %s",
+           if (lag1_resolved) "RESOLVED" else "NOT RESOLVED",
+           fmt(conf[scenario == "lag1" & noise == 1.0]$share_correct, 3),
+           if (lag1_resolved)
+              "H3 may be described as a selection dimension with demonstrated power at one month."
+           else
+              "H3 must be described as a consistency check with bounded power, not as a selection dimension; the N3 wording applies."),
+   "",
+   "## 2. Lag uncertainty on the observed series",
+   "",
+   sprintf("Moving-block bootstrap, 24-month blocks, %d replicates, seed %d. Mean 95 %% interval width %s months; %s %% of %d catchments have an interval containing a single lag value; %d catchments are distinguishable from a 0-month lag and %d from a 1-month lag.",
+           valid_boot_n, valid_seed, fmt(ci_sum$mean_width, 2),
+           fmt(100 * ci_sum$single, 1), ci_sum$n, ci_sum$from0, ci_sum$from1),
+   "",
+   "For most catchments the interval spans 0 and 1 month together, so the observed lags are not individually distinguishable from either: the estimator's own uncertainty is of the same size as the effect H3 reports.",
+   "",
+   "## 3. Accumulation and distribution sensitivity (observed)",
+   "",
+   obs_lines,
+   "",
+   sprintf("The 0-1 month dominance ranges from %s to %s across the six definitions. It holds at 6 and 12 months and weakens at 24 months (%s gamma, %s empirical), where the index smooths away the monthly structure the estimator is asked to resolve.",
+           fmt(min(obs_sum$share01), 3), fmt(max(obs_sum$share01), 3),
+           fmt(obs_sum[acc == 24 & transform == "gamma"]$share01, 3),
+           fmt(obs_sum[acc == 24 & transform == "emp"]$share01, 3)),
+   "",
+   sprintf("**Estimator detail found in the process.** The frozen H3 lags were computed after dropping months in which either accumulated series is incomplete. That removal closes interior gaps and compresses time, so a catchment with missing months can show a different lag than the same series on its true monthly grid. This notebook keeps the grid and masks NA inside the correlation: the two agree for %d of %d catchments, and the %d exceptions move by %s month(s). H3's frozen baseline is unchanged and remains authoritative; the reproduction shares below are computed against the gap-preserving baseline, and the discrepancy is reported here rather than absorbed.",
+           agree_n, nrow(chk), nrow(disagree),
+           paste(sort(unique(abs(disagree$L_obs - disagree$L_frozen))), collapse = ", ")),
+   "",
+   "## 4. Model reproduction under the alternatives",
+   "",
+   rep_lines,
+   "",
+   sprintf("Reproduction falls with accumulation, from %s at SPI-6 to %s at SPI-24. Near-universal reproduction is therefore a property of the 6- and 12-month indices, not of the estimator in general; at 24 months roughly one pair in six falls outside the +/-1 month window.",
+           fmt(max(by_combo$share), 3), fmt(min(by_combo$share), 3)),
+   "",
+   "## 5. Consequence for the manuscript",
+   "",
+   if (lag1_resolved)
+      "H3 may remain in the abstract, but the V4 power table must be cited so the reader knows what the estimator can resolve."
+   else
+      "H3 is a bounded-power consistency check. The near-universal reproduction is evidence that the two indices are tightly coupled (the Machhar artefact direction), not that the models carry propagation information. The artefact audit and the V4 power table must both appear wherever H3 is discussed.",
+   "",
+   "## 6. Reproduction",
+   "",
+   sprintf("- Observed leg: %d catchments x %d accumulations x %d transforms; baseline leg reproduces the frozen lags for %d of %d catchments.",
+           length(obs_ids), length(accs), length(transforms),
+           sum(chk$L_obs == chk$L_frozen), nrow(chk)),
+   sprintf("- Synthetic leg: %d drivers x %d replicates x %d scenarios x %d noise levels = %d runs.",
+           n_drivers, reps, length(scenarios), length(noise_levels), nrow(power_raw)),
+   sprintf("- Model leg: %d lag rows over %d models and %d catchments (see v4_model_lags_alt.csv).",
+           nrow(model_lags), data.table::uniqueN(model_lags$model),
+           data.table::uniqueN(model_lags$catchment)),
+   "- Guardrail 1 digest of executed results verified at the end of this notebook.",
+   "")
+
+valid_write_lines(verdict_lines, file.path(valid_dir, "v4_verdict.md"))
+cat("verdict written\n")
+```
+
+## 8. Close-out
+
+```{r closeout}
+valid_digest_check()
+stopifnot(identical(valid_hash(prereg_path), prereg_md5))
+cat("pre-registration unchanged:", prereg_md5, "\n")
+```

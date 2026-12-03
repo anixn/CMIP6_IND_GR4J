@@ -7,6 +7,24 @@
 
 <!-- Newest run first. Keep failed and partial runs. -->
 
+## 2026-12-03 10:05 — V4 SPI/SRI robustness and lag-estimator power
+
+**Command:** `Rscript VALID_40_compute.R 4` then `rmarkdown::render("VALID_40_propagation_robustness.Rmd")`
+
+**Result:** Completed — verdict: H3 is a bounded-power consistency check (guardrail fires)
+
+**Inputs / configuration:** 167 frozen-lag catchments; observed P/Q from `hyd/model_inputs`; corrected pr and cached full-period Qsim for the 22-model leg. Index grid SPI-6/12/24 × gamma/empirical; block bootstrap 1,000 × 24-month blocks, seed 20261118; synthetic 60 drivers × 500 replicates × 6 scenarios × 2 noise levels.
+
+**Outputs changed:** new `VALID_40_compute.R` and `VALID_40_propagation_robustness.Rmd`; `data_processed/valid/` gains `v4_pre_registration.md`, `v4_verdict.md` and 7 tables (incl. `v4_model_lags_alt.csv`, 21,412 rows).
+
+**Checks:** baseline leg agrees with the frozen lags for 159 of 167 catchments (8 differ by 1–3 months, traced to the frozen leg dropping interior NA months); 360,000 synthetic runs; all outputs ASCII; executed results unchanged.
+
+**Key results:** true 0-month lag resolved (0.993–1.000); true 1-month NOT resolved (0.490–0.499); 2-month 0.022–0.139; 3-month 0.002–0.044. Bootstrap: mean CI width 1.00 month, 1 catchment distinguishable from lag 0, 79 from lag 1. Sensitivity: 0–1 dominance 0.788–0.940, weakest at SPI-24; model reproduction 0.987 (SPI-6 emp) → 0.818 (SPI-24 gamma).
+
+**Warnings / incomplete work:** the frozen H3 lags came from dropping incomplete months (time-compressing) — reported as a finding, baseline left untouched. SPI-6 gamma standardisation fails for 128 catchments (zero accumulations) and is reported as n = 39, never imputed. V2 not started.
+
+**Next action:** V2 perfect-model validation (rank recovery + sham test) is the last validation task in §12.
+
 ## 2026-12-02 19:35 — V3 differential split-sample, epoch robustness, drought events
 
 **Command:** `Rscript VALID_30_compute.R 4` then `rmarkdown::render("VALID_30_differential_split.Rmd")`
