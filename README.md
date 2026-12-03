@@ -106,7 +106,6 @@ Notebook ranges: `QED_00`-`QED_50` (forcing selection), `HYD_00`-`HYD_30` (GR4J)
 | [`PRIOR_ART.md`](PRIOR_ART.md) | Prior-art register, gap, novelty gate, validation plan |
 | [`FIGURES.md`](FIGURES.md) | Figure source, inputs, design, status, checks |
 | [`manuscript/AGENT_LOG.md`](manuscript/AGENT_LOG.md) | `date \| agent \| module \| what changed \| why` |
-| [`Suggestion-workflow.md`](Suggestion-workflow.md) | Governing workflow spec referenced by the QED notebook headers |
 
 ## Conventions
 

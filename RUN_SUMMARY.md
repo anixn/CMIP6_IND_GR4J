@@ -7,6 +7,24 @@
 
 <!-- Newest run first. Keep failed and partial runs. -->
 
+## 2026-12-03 15:40 — Stale-file cleanup
+
+**Command:** `git mv` to `docs/archive/`; `Remove-Item` for two gitignored build artifacts; reference and empty-file sweeps
+
+**Result:** Completed — the root has one entry point and no build artifacts
+
+**Inputs / configuration:** Existing files only; no analysis, notebook, result table or pre-registration changed
+
+**Outputs changed:** `Suggestion-workflow.md` -> `docs/archive/Suggestion-workflow.md` (the superseded QED build brief, cited by eight QED headers); `QED_run_all.Rmd` -> `docs/archive/QED_run_all.Rmd` (a second, partial entry point); deleted `VALID_20_perfect_model.html` (648 KB) and `manuscript/paper.log` (59 KB), both gitignored and regenerable; root `README.md` record row for the build brief removed; `docs/archive/README.md` documents both moves
+
+**Checks:** eight `QED_*` headers cite `Suggestion-workflow.md`, so it was archived rather than deleted; `QED_run_all.Rmd` renders only `QED_10`-`QED_30` and points at a `PIPELINE_REPORT.md` that does not exist, whereas `Rscript run_all.R --list` covers all six QED stages; no empty files or directories remain outside the bulk data trees; no dangling `QED_run_all` references
+
+**Key results:** Root now holds 28 phase notebooks, their producers, five governing records plus `FIGURES.md` and `PROP_PRE_REGISTRATION.md`, and `run_all.R`. `PROP_PRE_REGISTRATION.md` was checked and **kept**: `PROP_00`/`PROP_10` cite it as the binding H3 rule, the novelty spec defers to it, and `paper.md` cites it.
+
+**Warnings / incomplete work:** The eight QED headers still name `Suggestion-workflow.md` by filename; their path is now `docs/archive/`. Those notebooks are protected and were not edited. `PROP_PRE_REGISTRATION.md` stays at the root because moving it would require editing the `PROP_*` notebooks.
+
+**Next action:** Commit and push the cleanup.
+
 ## 2026-12-03 15:26 — V2 closes, full figure rebuild, manuscript draft built
 
 **Command:** `Rscript VALID_20_metrics.R 4`; `rmarkdown::render('VALID_20_perfect_model.Rmd')`; `Rscript manuscript/figures/make_figures.R`; `Rscript manuscript/compile_paper.R`
