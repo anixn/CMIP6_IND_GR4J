@@ -1,7 +1,7 @@
 # PAPER_PORTFOLIO.md — publication pipeline for the Low-Flow & Drought programme
 
 **Prepared:** 18 November 2026 · **Owner:** Ankit Deshmukh (PDEU Gandhinagar)
-**Anchor:** 5-year roadmap (`Low-Flow-Profile/`); repo framing in `AGENTS.md` +
+**Anchor:** 5-year roadmap (`docs/roadmap/`); repo framing in `AGENTS.md` +
 `manuscript/paper.md` v0.2. Rules from `AGENTS.md` apply: verdict files
 (`H*_verdict.md`) are the contract between analyses and papers — no results section
 without them; negative results are results.

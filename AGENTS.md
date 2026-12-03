@@ -20,7 +20,7 @@ ONLY as the audited object of H5 — never as substrate, never as input to our m
 Status: `paper.md` (draft v0.2) frames the objective and the prior-art differentiation.
 The missing results are (a) the low-flow metric layer, (b) the GR6J structural axis,
 (c) the drought-propagation selection test. The SSP projections are the demonstration,
-not the product. Portfolio plan: `research_plan/PAPER_PORTFOLIO.md` (3–4 papers).
+not the product. Portfolio plan: `docs/PAPER_PORTFOLIO.md` (3-4 papers).
 
 ## Non-negotiable scientific guardrails
 
@@ -98,7 +98,7 @@ not the product. Portfolio plan: `research_plan/PAPER_PORTFOLIO.md` (3–4 paper
 | **Themeßl, Gobiet & Heinrich 2012** (Climatic Change 112(2):449–468) | Error-correction method choice materially alters the climate-change signal | Same anchoring role as Cannon 2015; cite alongside it |
 | Liu et al. 2025 (Atmosphere 16(6):691, doi:10.3390/atmos16060691 — **journal corrected 23 Nov 2026, was mis-cited "Climate"**) | CMIP6 selection + streamflow + hydrological drought (SWAT+MODFOOD) | Single-basin scale; no 192-catchment out-of-sample rank; no rank-divergence test. Complete author list at camera-ready |
 
-## Roadmap mapping (5-year Low-Flow & Drought programme, `Low-Flow-Profile/`)
+## Roadmap mapping (5-year Low-Flow & Drought programme, `docs/roadmap/`)
 
 This repository is the **Year-1/2 core of Phase 2** (national low-flow climatology &
 projections) and the method foundation for Phase 3 (ML low-flow forecasting). Year-4

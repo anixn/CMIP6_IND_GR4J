@@ -1,0 +1,26 @@
+# docs/ -- project documents and reference material
+
+Everything here is documentation or reference input. No code reads a path in this
+folder except the README links that point at it.
+
+| Path | Role |
+|---|---|
+| `INSTALL.md` | Install notes for the instruction kit and toolchain |
+| `environment.txt` | Exact environment export (R 4.5.1, dependency versions, full `sessionInfo()`) |
+| `PAPER_PORTFOLIO.md` | Paper portfolio P1-P4: objectives, data dependencies, target journals, timeline |
+| `roadmap/` | 5-year Low-Flow and Drought programme roadmap and tracker (docx, xlsx) |
+| `archive/` | Superseded material kept for audit; see `archive/README.md` |
+
+## What is deliberately not here
+
+Toolkit 3.1 keeps four records at the project root, not in `docs/`:
+
+- `README.md` -- stable question, data inventory, setup, commands, structure
+- `PROJECT_STATUS.md` -- current state, findings, blockers, decisions
+- `RUN_SUMMARY.md` -- newest-first run evidence
+- `PRIOR_ART.md` -- prior-art register, gap, novelty gate
+- `FIGURES.md` -- figure register
+
+The manuscript and its build inputs live in `manuscript/`.
+
+`docs/` maps to `05_documents/` in the Toolkit 3.1 layout (see the root README).

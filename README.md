@@ -73,6 +73,7 @@ Manual steps that cannot be automated:
 | Figures | `manuscript/figures/` | One producer, one style; register in [`FIGURES.md`](FIGURES.md) |
 | Manuscript | `manuscript/paper.md`, `paper.tex`, `paper.pdf` | Build with `manuscript/compile_paper.R` |
 | Exclusions | `data_processed/logs/<module>_exclusions.csv` | Every drop carries a reason code |
+| Directory indexes | [`data_processed/README.md`](data_processed/README.md), [`docs/README.md`](docs/README.md) | Each folder states its role, producer, and why it is laid out this way |
 
 ## Structure
 
@@ -87,7 +88,7 @@ The existing working layout is preserved (toolkit R1); this table is the require
 | `scripts/acquisition/` | `02_scripts/` | Historical SSP acquisition helpers (not in the pipeline) |
 | `manuscript/figures/` | `04_figures/` | Working and publication figures |
 | `manuscript/` | `05_documents/` | Paper, novelty/ANOVA spec, H4 pipeline, agent log |
-| `docs/`, `research_plan/` | `05_documents/` | Install notes, paper portfolio |
+| `docs/` | `05_documents/` | Install notes, environment export, paper portfolio, 5-year roadmap, archive |
 | `docs/archive/`, `manuscript/archive/` | `07_archive/` | Superseded material kept for audit |
 
 Notebook ranges: `QED_00`-`QED_50` (forcing selection), `HYD_00`-`HYD_30` (GR4J), `LOWFLOW_00`-

@@ -7,6 +7,24 @@
 
 <!-- Newest run first. Keep failed and partial runs. -->
 
+## 2026-12-03 13:43 — Document consolidation and folder indexes
+
+**Command:** `git mv` moves plus documentation; no analysis re-run
+
+**Result:** Completed — two loose top-level document folders folded into `docs/`, and the two largest data folders now self-describe
+
+**Inputs / configuration:** Existing files only; no notebook, producer, result table or validation output edited
+
+**Outputs changed:** `research_plan/PAPER_PORTFOLIO.md` -> `docs/PAPER_PORTFOLIO.md`; `Low-Flow-Profile/*.docx`/`.xlsx` -> `docs/roadmap/`; both now-empty folders removed; new `docs/README.md` (document index) and `data_processed/README.md` (data-tree index, including why the 66 `agg_*.csv` stay at the root); `README.md` layout mapping and outputs table updated; path references fixed in `AGENTS.md` and `manuscript/paper.md`; stale root render `VALID_20_perfect_model.html` deleted; `manuscript/archive/README.md` tracked
+
+**Checks:** `git status` shows the three moves as renames with no content change; the only stale references left are historical `AGENT_LOG.md` entries, which are append-only and deliberately not rewritten; both new indexes ASCII-checked; no protected notebook touched; `.protected_digest.csv` untouched
+
+**Key results:** Top-level directories reduced from 10 to 8; `docs/` now holds install notes, the environment export, the paper portfolio, the 5-year roadmap and the archive under one index. The 66 aggregate CSVs (~4.5 GB) remain at `data_processed/` root because `QED_00_setup.Rmd` pins that path and is a protected notebook; that constraint is now documented rather than silently ignored.
+
+**Warnings / incomplete work:** `data_processed/valid/` is still a flat 46-file folder. Grouping it into `v1/`-`v4/` needs the V2 producer to finish first (it is writing there now) and about 40 path edits across the four `VALID_*` modules.
+
+**Next action:** Finish V2, then group `data_processed/valid/` by task and re-render the four verdict notebooks.
+
 ## 2026-12-03 12:35 — Toolkit 3.1 record and layout compliance pass
 
 **Command:** `Rscript run_all.R --list`; `Rscript run_all.R --stage valid_v2 --dry-run`; documentation and file moves only, no analysis re-run

@@ -294,7 +294,7 @@ Single members only (no internal-variability spread). GR4J/GR6J parameters calib
 
 ## 8. Publication portfolio and timeline
 
-Planned as 3–4 papers — full objectives, data dependencies, target journals and quarter-level timeline in **`research_plan/PAPER_PORTFOLIO.md`**. Summary:
+Planned as 3-4 papers - full objectives, data dependencies, target journals and quarter-level timeline in **`docs/PAPER_PORTFOLIO.md`**. Summary:
 
 | Paper | Core content | Target | Status |
 |---|---|---|---|
