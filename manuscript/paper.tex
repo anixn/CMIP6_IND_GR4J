@@ -152,19 +152,21 @@ India}\label{a-two-stage-framework-for-selecting-cmip6-earth-system-models-for-c
 GR4J/GR6J-based hydrological evaluation, and uncertainty decomposition
 for out-of-sample model shortlisting}
 
-\textbf{Ankit Deshmukh} --- draft v0.7, 2 December 2026 (v0.2 18 Nov,
-v0.3--0.4 18 Nov, v0.5 21 Nov, v0.6 23 Nov; figure set and organisation
-rebuilt 2 Dec)
+\textbf{Ankit Deshmukh} --- draft v0.8, 3 December 2026 (v0.2 18 Nov,
+v0.3--0.4 18 Nov, v0.5 21 Nov, v0.6 23 Nov; figure set rebuilt 2 Dec;
+HESS revision N1/N3/N4 3 Dec)
 
 \begin{quote}
-\textbf{Status: O1--O5 all executed with verdicts (§5.1--5.5); H4
-executed 23 Nov 2026 (\texttt{data\_processed/decomp/h4\_verdict.md}, H4
-STANDS).} Novelty framing and the H4 ANOVA specification are governed by
-\texttt{manuscript/NOVELTY\_AND\_ANOVA\_SPEC.md} (v2, 23 Nov 2026).
-Points needing the full literature survey are marked \textbf{{[}TODO:
-survey{]}} --- resolved 23 Nov 2026: the survey is complete and in
-\texttt{manuscript/LITERATURE\_SURVEY.md} (see §9 for the remaining
-camera-ready items).
+\textbf{Status: O1--O5 all executed with verdicts (§5.1--5.5);
+validation spine V1--V4 executed (§5.6); H4 executed 23 Nov 2026
+(\texttt{data\_processed/decomp/h4\_verdict.md}, H4 STANDS).} Novelty
+framing and the H4 ANOVA specification are governed by
+\texttt{manuscript/NOVELTY\_AND\_ANOVA\_SPEC.md} (v2, 23 Nov 2026,
+headline amended 3 Dec 2026). Points needing the full literature survey
+are marked \textbf{{[}TODO: survey{]}} --- resolved 23 Nov 2026: the
+survey is complete and in \texttt{manuscript/LITERATURE\_SURVEY.md} (see
+§9 for the remaining camera-ready items). The HESS revision work package
+is in \texttt{docs/hess\_revision\_work\_package.md}.
 \end{quote}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -173,44 +175,34 @@ camera-ready items).
 
 Scenario-driven water-availability and drought studies over Indian
 catchments depend on which CMIP6 models feed the hydrological analysis,
-yet model selection is usually arbitrary or inherited from global
-assessments. We present the \textbf{first low-flow-aware CMIP6
-model-selection framework for Peninsular India at the 472-catchment
-scale} (CAMELS-IND universe), combining a formal forcing-vs-low-flow
-rank-divergence test, a GR4J/GR6J structural-uncertainty axis,
-drought-propagation reproduction as a selection dimension, and a
-three-factor variance decomposition (GCM × structure × bias-correction
-tail policy) that treats tail design as an explicit uncertainty source
---- a combination novelty: the ANOVA machinery, the low-flow metrics and
-the SPI/SRI index are borrowed, the axes, the selection logic and the
-application are new. \textbf{Stage one} bias-corrects daily CMIP6
-precipitation and temperature (1981--2014, 22 all-variable models) onto
-catchment-mean forcings with seasonal empirical quantile mapping (EQM)
-and ranks models on \emph{out-of-sample} forcing skill (fit 1981--2000,
-score 2001--2014). \textbf{Stage two} drives calibrated GR4J and GR6J
-(192 catchments calibrated under both structures; calibration median KGE
-0.80, out-of-sample 0.54) with each bias-corrected series and evaluates
-low-flow realism. The executed results: \textbf{(H1)} forcing-skill and
-low-flow-skill ranks are essentially orthogonal (Spearman ρ = −0.027,
-95\% CI {[}−0.095, 0.038{]}) --- one-stage forcing selection cannot
-stand in for low-flow selection; \textbf{(H2)} GR4J and GR6J diverge
-materially and low-flow-specifically at observed forcings (dry-tercile
-7-day-minimum divergence −449 pp); \textbf{(H3)} all 22 models reproduce
-the observed SPI-12→SRI-12 propagation lag (propagation share
-0.91--0.96), so mean-flow selection does not find propagation skill (ρ =
-−0.350); \textbf{(H5)} the CAMELS-IND-Proj LSTM benchmark wins low-flow
-\emph{magnitudes} (win shares 0.71--0.95) but loses drought
-\emph{duration} (0.39) --- its dry tail is not uniformly superior.
-\textbf{(H4)} the GCM × structure × tail-policy decomposition of
-projected low-flow variance (192 catchments, 4 SSPs, 3 future windows,
-11,520 saturated-design cells) shows hydrological model structure is
-non-negligible in \textbf{149 of 180} summary cells --- it is the
-\emph{largest} single uncertainty source for extreme low flows in dry
-catchments (66--68\% of variance for Q95 and 7-day minima, versus
-\textasciitilde23\% for GCM choice), GCM dominates whole-flow variance
-(95--96\%), and the EQM tail policy is a negligible source (≤ 0.5\%) ---
-the variance-level confirmation that mean-flow-based selection cannot
-arbitrate low-flow projection uncertainty.
+yet model selection is usually inherited from global assessments or
+built on precipitation skill. We present a low-flow-aware selection
+framework for Peninsular India, set in the 472-catchment CAMELS-IND
+universe and analysed on 192 catchments calibrated under both GR4J and
+GR6J (64/64/64 aridity terciles), a 78-catchment low-flow composite and
+a 22-model pool. The paper makes two contributions. First, an
+aridity-structured atlas of structural uncertainty: a saturated
+seven-term decomposition of projected low-flow variance (11,520 cells;
+four SSPs, three windows) shows hydrological model structure explains
+18-62\% of variance across terciles and 33-62\% in dry catchments, where
+it is the largest single source for Q95 and 7-day minima; GCM choice
+dominates whole-flow variance (95-96\%); and the bias-correction tail
+policy contributes at most 0.5\% once per-tail extension is robustly
+estimated and physically bounded. Second, a demonstrated selection
+consequence: a forcing-only top-14 and the low-flow hybrid shortlist
+differ in named models (GISS-E2-1-G and INM-CM5-0 out; MPI-ESM1-2-HR and
+GFDL-ESM4 in), so the selection logic changes the projected ensemble.
+The motivating divergence is a formal out-of-sample test: forcing-skill
+and low-flow-skill ranks are essentially orthogonal (Spearman rho =
+-0.027, 95\% CI {[}-0.095, 0.038{]}). Four validations bound the claims:
+the selection pipeline recovers a known truth (V2), dry-tercile
+instrument skill is two-sided (V1), the GR4J-GR6J sign is
+calibration-window dependent (V3), and the propagation-lag estimator
+cannot resolve a one-month lag (V4), so drought-propagation reproduction
+is reported as a consistency check, not a selection dimension. The
+benchmark LSTM wins low-flow magnitudes but loses drought duration (H5).
+Selection on forcing or mean flow alone cannot arbitrate low-flow
+projection uncertainty.
 
 \subsection{1. Introduction and objective
 framing}\label{introduction-and-objective-framing}
@@ -286,17 +278,40 @@ behaviour is a documented first-order sensitivity of quantile mapping
 matters \emph{for low flows} is an empirical question the decomposition
 answers.
 
-\textbf{Headline claim (spec v2 §1 --- verbatim or near-verbatim;
-everything else is supporting evidence):}
+\textbf{Expected-result lineage.} The suspicion that forcing skill and
+impact skill can diverge is not new, and the revision says so plainly
+rather than claiming the observation. Bias correction itself has been
+challenged as physically inconsistent, because a corrected series can
+preserve the statistics of the reference while losing the model's own
+change signal (\citeproc{ref-ehret2012hess}{Ehret et al. 2012}). Choices
+made in statistical downscaling and hydrologic modelling materially
+reshape hydrologic portrayals of projected climate change
+(\citeproc{ref-mizukami2016jhm}{Mizukami et al. 2016}), and bias
+characterisation is itself sensitive to natural variability and
+interpolation error (\citeproc{ref-addor2015jgr}{Addor and Fischer
+2015}). Scenario-neutral and multi-model frameworks were proposed
+precisely because the climate-model signal carries irreducible
+structural uncertainty (\citeproc{ref-vidal2008ijc}{Vidal and Wade
+2008}; \citeproc{ref-prudhomme2010jhyd}{Prudhomme et al. 2010}). What is
+new here is therefore not the suspicion but the evidence: a formal
+out-of-sample rank-divergence test across 22 models, the demonstration
+that the resulting shortlist changes the composition of the projected
+ensemble, and a low-flow-specific metric layer that makes both testable.
+H3 enters this list as a consistency check, not as a novelty axis.
+
+\textbf{Headline claim (restated 3 Dec 2026 under work-package task N1;
+supersedes the spec v2 §1 sentence):}
 
 \begin{quote}
-We present the first low-flow-aware CMIP6 model-selection framework for
-Peninsular India at the 472-catchment scale, combining a formal
-forcing-vs-low-flow rank-divergence test, a GR4J/GR6J
-structural-uncertainty axis, drought-propagation reproduction as a
-selection dimension, and a three-factor variance decomposition (GCM ×
-structure × bias-correction tail policy) that treats tail design as an
-explicit uncertainty source.
+We present a low-flow-aware CMIP6 selection framework for Peninsular
+India whose product is an aridity-structured atlas of structural
+uncertainty: across 192 catchments calibrated under GR4J and GR6J,
+hydrological structure explains 18-62\% of projected low-flow variance
+(33-62\% in dry catchments), where it can exceed GCM choice, while GCM
+dominates whole-flow variance and the bias-correction tail policy
+contributes at most 0.5\%. A forcing-only shortlist and the low-flow
+shortlist differ in named models, so the selection logic changes the
+projected ensemble.
 \end{quote}
 
 \textbf{Primary objective.} Determine \emph{which CMIP6 models are fit
@@ -349,10 +364,10 @@ O2 & GR6J structural axis: quantify GR4J--GR6J divergence in low-flow
 projections, stratified by aridity/baseflow storage & \textbf{H2}
 structures differ materially & Fails if indistinguishable across
 catchment types \\
-O3 & Drought-propagation selection: SPI-12 → SRI-12 propagation time as
-a selection criterion (pre-registered tolerance band) & \textbf{H3}
-mean-flow selection misses propagation skill & Fails if all 22 models
-reproduce observed propagation within band \\
+O3 & Drought-propagation consistency check: SPI-12 → SRI-12 propagation
+time as a pre-registered falsification test (tolerance band) &
+\textbf{H3} mean-flow selection misses propagation skill & Fails if all
+22 models reproduce observed propagation within band \\
 O4 & Uncertainty decomposition: ANOVA of GCM × structure × EQM tail
 policy on low-flow projection variance & \textbf{H4} GCM dominates,
 structure ≥ 5\% matters & Fails if structure share \textless{} 5\%
@@ -378,14 +393,14 @@ contributions survive scooping; data-application papers do not.
 
 \textbf{Combination novelty (spec v2 §1).} The novelty is a
 \emph{combination} --- low-flow lens + GR4J/GR6J axis + propagation
-selection + three-factor decomposition --- and is stated as such so no
-reviewer reads the paper as claiming a new method: the ANOVA (Park et
-al.~2025 (\citeproc{ref-park2025jhrs}{Park et al. 2025}); Kim \& Chung
-2026 (\citeproc{ref-kimchung2026hess}{Kim and Chung 2026}); Senatore et
-al.~2022 (\citeproc{ref-senatore2022med}{Senatore et al. 2022})), the
-low-flow metrics and the SPI/SRI index are borrowed; the axes, the
-selection logic and the application are new (§2 concedes this in the
-same table).
+consistency check + three-factor decomposition --- and is stated as such
+so no reviewer reads the paper as claiming a new method: the ANOVA (Park
+et al.~2025 (\citeproc{ref-park2025jhrs}{Park et al. 2025}); Kim \&
+Chung 2026 (\citeproc{ref-kimchung2026hess}{Kim and Chung 2026});
+Senatore et al.~2022 (\citeproc{ref-senatore2022med}{Senatore et al.
+2022})), the low-flow metrics and the SPI/SRI index are borrowed; the
+axes, the selection logic and the application are new (§2 concedes this
+in the same table).
 
 \subsection{\texorpdfstring{2. Prior-art positioning (verified 23 Nov
 2026 --- full survey in
@@ -629,9 +644,9 @@ selection logic, and the application.
 two-stage, low-flow-aware selection framework. Stage 1 screens 22 CMIP6
 models on out-of-sample forcing skill (EQM fit 1981--2000, scored
 2001--2014); stage 2 drives the calibrated GR4J and GR6J structures with
-the corrected series and evaluates low-flow metrics over 2001--2014. The
-five hypotheses enter as parallel decision gates --- H1, H2, H3 and H5
-on the historical/discharge level, H4 on the projection layer --- and
+the corrected series and evaluates low-flow metrics over 2001--2014. H1,
+H2 and H5 enter as decision gates on the historical/discharge level, H4
+on the projection layer, and H3 as a consistency check; together they
 converge on the low-flow-aware shortlist that becomes the 14 GCM × 4 SSP
 projection substrate. Aridity terciles stratify every
 claim.}]{figures/fig01_framework.pdf}
@@ -639,11 +654,11 @@ claim.}]{figures/fig01_framework.pdf}
 screens 22 CMIP6 models on out-of-sample forcing skill (EQM fit
 1981--2000, scored 2001--2014); stage 2 drives the calibrated GR4J and
 GR6J structures with the corrected series and evaluates low-flow metrics
-over 2001--2014. The five hypotheses enter as parallel decision gates
---- H1, H2, H3 and H5 on the historical/discharge level, H4 on the
-projection layer --- and converge on the low-flow-aware shortlist that
-becomes the 14 GCM × 4 SSP projection substrate. Aridity terciles
-stratify every claim.}
+over 2001--2014. H1, H2 and H5 enter as decision gates on the
+historical/discharge level, H4 on the projection layer, and H3 as a
+consistency check; together they converge on the low-flow-aware
+shortlist that becomes the 14 GCM × 4 SSP projection substrate. Aridity
+terciles stratify every claim.}
 \end{figure}
 
 \subsubsection{4.1 Historical leg
@@ -705,13 +720,14 @@ in §5.1--5.4; O4 pending,
 \item
   \textbf{Propagation (O3)}: SPI-12/SRI-12 (gamma-MLE + normal-quantile
   transform, identical convention both sides --- \textbf{the index is
-  borrowed; the selection use is the contribution}); propagation time
-  \textbf{defined exclusively} as the SPI--SRI cross-correlation lag
-  (0--12 months, ties → smallest) --- \textbf{never} inferred from
-  SPI≈SRI near-identity (the Machhar-type artefact; mean
-  \textbar SRI−SPI\textbar{} computed as diagnostic only); tolerance
-  band \texttt{\textbar{}L\_model\ −\ L\_obs\textbar{}\ ≤\ 1\ month} and
-  the falsification rule (all models ≥ 80\% reproduced AND spread
+  borrowed; the pre-registered consistency test is the contribution});
+  propagation time \textbf{defined exclusively} as the SPI--SRI
+  cross-correlation lag (0--12 months, ties → smallest) ---
+  \textbf{never} inferred from SPI≈SRI near-identity (the Machhar-type
+  artefact; mean \textbar SRI−SPI\textbar{} computed as diagnostic
+  only); tolerance band
+  \texttt{\textbar{}L\_model\ −\ L\_obs\textbar{}\ ≤\ 1\ month} and the
+  falsification rule (all models ≥ 80\% reproduced AND spread
   \textless{} 0.10 AND ρ(forcing rank, prop\_share) \textgreater{} 0.6)
   pre-registered in \texttt{PROP\_PRE\_REGISTRATION.md} (18 Nov 2026)
   \textbf{before} any model SRI was computed; observed lags frozen (167
@@ -870,14 +886,15 @@ consequential: during a 23 Nov 2026 audit, the pre-fix \texttt{linear}
 implementation extended \emph{both} tails with the slope of the
 \emph{lowest} CDF interval --- for precipitation a drizzle artefact
 (\textasciitilde10⁻¹⁰ mm/d) --- turning a 60 mm/d future storm into
-4.0×10⁹ mm/d; 9,985 of 13,068 corrected precipitation series exceeded
-1,000 mm/d.~The corrected applier (robust upper-tail slope plus a 1,000
-mm/d physical ceiling on extrapolated precipitation, capped days counted
-and logged) was in place \textbf{before any H4 result existed}, and the
-historical leg used \texttt{constant} for precipitation, so the H1--H3
-results are unaffected. The \texttt{constant} level is an H4-only
-experiment (\texttt{QED\_SSP\_TAIL} override), never a reported
-projection.
+extrapolated values up to 1.0x10\^{}7 mm/d; 10,142 of 13,068 corrected
+precipitation series exceeded 1,000 mm/d (audit log:
+data\_processed/logs/linear\_pr\_extreme\_before\_fix.csv). The
+corrected applier (robust upper-tail slope plus a 1,000 mm/d physical
+ceiling on extrapolated precipitation, capped days counted and logged)
+was in place \textbf{before any H4 result existed}, and the historical
+leg used \texttt{constant} for precipitation, so the H1--H3 results are
+unaffected. The \texttt{constant} level is an H4-only experiment
+(\texttt{QED\_SSP\_TAIL} override), never a reported projection.
 
 \textbf{Why the fit window differs from the ranking window.} The
 1981--2000 fit / 2001--2014 score discipline exists to stop a model
@@ -1133,58 +1150,29 @@ forcing rank is uncorrelated with --- indeed slightly negatively related
 to --- propagation skill (Spearman ρ = −0.350).}
 \end{figure}
 
-Propagation from meteorological to hydrological drought has been
-characterised for India as a whole
-(\citeproc{ref-bhardwaj2020propagation}{Bhardwaj et al. 2020}) and for
-individual semi-arid basins (\citeproc{ref-gupta2024propagation}{Gupta
-et al. 2024}); H3 asks a different question --- whether a climate
-model's ability to reproduce the \emph{observed propagation delay}
-carries selection information beyond mean-flow skill.
-
-SPI-12→SRI-12 propagation was computed for all 22 models
-(corrected-forcing SPI-12; full-period GR4J-simulated SRI-12,
-1982--2014) against the \textbf{frozen} observed lags, with the
-pre-registered reproduction band
-\texttt{\textbar{}L\_model\ −\ L\_obs\textbar{}\ ≤\ 1\ month} and the
-pre-registered three-clause falsification rule
-(\texttt{PROP\_PRE\_REGISTRATION.md}, dated before any model SRI was
-computed).
-
-\textbf{H3 STANDS} (verdict file:
-\texttt{data\_processed/prop/h3\_verdict.md}) --- with a structure that
-matters for the selection story:
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Clauses 1--2 TRUE:} every model reproduces 0.91--0.96 of
-  catchments and the inter-model spread is \textless{} 0.10 ---
-  reproduction of the observed 0--1-month propagation regime is nearly
-  universal, and models differ only marginally on it.
-\item
-  \textbf{Clause 3 FALSE:} ρ(forcing rank, prop\_share) =
-  \textbf{−0.350} --- mean-flow selection does not find propagation
-  skill. The two \emph{kinds} of skill (whole-flow forcing skill vs
-  drought-propagation fidelity) are again nearly orthogonal, consistent
-  with H1's near-zero wedge: a framework that selects on mean-flow skill
-  alone cannot claim propagation competence.
-\item
-  \textbf{Artefact audit passed:} per-model mean
-  \textbar SRI−SPI\textbar{} = 0.29--0.34, far from the ≈ 0.013
-  Machhar-type too-tight-coupling signature --- propagation times were
-  measured, not assumed by construction.
-\item
-  109 model-combos excluded with reason codes (77 SRI gamma-fit
-  failures, 32 SPI gamma-fit failures; per-model denominators 156--166,
-  logged in \texttt{PROP\_10\_exclusions.csv}).
-\end{itemize}
-
-\textbf{Implication carried forward to Objective 4:} because clause 3
-fails, the drought-propagation criterion enters the selection test as a
-distinct dimension, not a corollary of forcing rank --- models
-near-universal on the frozen band but unrankable by mean-flow skill is
-precisely the case the two-stage + propagation framework was built to
-separate.
+Propagation from meteorological to hydrological drought is characterised
+for India as a whole (\citeproc{ref-bhardwaj2020propagation}{Bhardwaj et
+al. 2020}) and for individual semi-arid basins
+(\citeproc{ref-gupta2024propagation}{Gupta et al. 2024}); H3 asked
+whether a model's reproduction of the observed propagation delay carries
+selection information beyond mean-flow skill. SPI-12 to SRI-12 lags were
+computed for all 22 models against the frozen observed lags (167
+catchments) under the pre-registered band \textbar L\_model -
+L\_obs\textbar{} \textless= 1 month and the three-clause rule
+(PROP\_PRE\_REGISTRATION.md). Every model reproduces 0.91-0.96 of
+catchments with inter-model spread below 0.10, and the artefact audit
+passes (per-model mean \textbar SRI - SPI\textbar{} = 0.29-0.34, far
+from the \textasciitilde0.013 near-identity signature), so the lags were
+measured rather than assumed. But rho(forcing rank, propagation share) =
+-0.350, and V4 shows the estimator resolves a 0-month lag (share correct
+0.993-1.000) but not a 1-month lag (0.490-0.499 against the
+pre-registered 0.80 threshold), with observed 95\% intervals 1.00 month
+wide. H3 is therefore retained as a pre-registered consistency check
+with bounded power, not as a selection dimension: once low-flow skill is
+measured directly, propagation reproduction is absorbed by the low-flow
+metric layer. A total of 109 model-combos were excluded with reason
+codes (77 SRI and 32 SPI gamma-fit failures, per-model denominators
+156-166, logged in PROP\_10\_exclusions.csv).
 
 \subsubsection{5.4 H5 verdict: the CAMELS-IND-Proj LSTM benchmark
 audited at low flows (Phase 5, executed 19 Nov
@@ -1415,17 +1403,18 @@ Three findings carry the paper's central argument:
   merely weakly correlated with low-flow skill; it is blind to the
   dominant low-flow uncertainty in dry catchments.
 \item
-  \textbf{The bias-correction tail design is a negligible uncertainty
-  source}: the \texttt{tail\_policy} share is ≤ 0.5\% in every cell
-  (median 0.000--0.0015), with \texttt{structure:tail} interaction
-  shares of the same order. Given the 23 Nov EQM defect history (§4.3),
-  this is a substantive result, not an artefact of the fix: once the
-  linear extension is physically bounded, \emph{whether} the quantile
-  mapper clamps or extrapolates future extremes barely moves catchment
-  low-flow indicators. The three sources are also demonstrably not
-  additive --- the \texttt{gcm:structure} interaction reaches 19\% of
-  variance (dry tercile, dry-spell length), which the reported
-  seven-term partition makes visible.
+  \textbf{Conditional on the bounded design, the bias-correction tail
+  policy is a negligible uncertainty source}: the \texttt{tail\_policy}
+  share is ≤ 0.5\% in every cell (median 0.000--0.0015), with
+  \texttt{structure:tail} interaction shares of the same order. Given
+  the 23 Nov EQM defect history (§4.3), this is a substantive result,
+  not an artefact of the fix: once the linear extension is physically
+  bounded, \emph{whether} the quantile mapper clamps or extrapolates
+  future extremes barely moves catchment low-flow indicators. The three
+  sources are also demonstrably not additive --- the
+  \texttt{gcm:structure} interaction reaches 19\% of variance (dry
+  tercile, dry-spell length), which the reported seven-term partition
+  makes visible.
 \end{enumerate}
 
 \textbf{Sensitivity (supplement, \texttt{h4\_lmer\_sensitivity.csv}):}
@@ -1436,8 +1425,10 @@ reproduces the qualitative ordering; the median signed difference to the
 fixed-effects GCM share is +11.5 pp (95th \textbar difference\textbar{}
 65.1 pp), because the ICC-style share conditions only on GCM + residual
 variance while the fixed share partitions all variance including the
-large structure/tail effects. Both are reported; the fixed-effects
-partition remains primary (§7).
+large structure/tail effects. Both are reported, with per-cell values in
+\texttt{h4\_lmer\_sensitivity.csv}; the fixed-effects partition remains
+primary (§7). V1-V3 recalibrate validation subsets and do not alter the
+H4 projection inputs, so the sensitivity was not re-run.
 
 \subsubsection{5.6 Validation of the framework's own claims (V1--V4,
 executed 2--3 Dec
@@ -1653,29 +1644,31 @@ low-flow sensitivity to modelled storage in a temperate setting.
 \subsubsection{6.3 The tail-policy result: a bounded negative
 finding}\label{the-tail-policy-result-a-bounded-negative-finding}
 
-The \texttt{tail\_policy} factor is negligible (≤ 0.5~\% in every cell),
-which must be read against its own audit history. Quantile-mapping tail
-behaviour is a documented first-order sensitivity in general
-(\citeproc{ref-cannon2015qm}{Cannon et al. 2015};
-\citeproc{ref-themessl2012ecc}{Themeßl et al. 2012}), and our pre-fix
-implementation --- extending both tails with a drizzle-interval slope
---- produced 4×10⁹ mm/d precipitation events that would have dominated
-any variance decomposition. The verdict is therefore conditional and
-precise: \emph{once the linear extension is per-tail, robustly estimated
-and physically bounded, whether the quantile mapper clamps or
-extrapolates future extremes does not measurably move catchment low-flow
-indicators} --- the low-flow metrics (Q95, 7-day minima, spells) are
-governed by precipitation timing and storage rather than by
-storm-maximum intensity, which is where the two tail policies differ.
-Senatore et al.'s (2022) (\citeproc{ref-senatore2022med}{Senatore et al.
-2022}) finding that bias-correction choice alters projected runoff
-magnitude is consistent: their comparison spanned whole bias-correction
-\emph{methods} and their response was whole-flow runoff; our comparison
-isolates the extreme-tail \emph{design} of one method against low-flow
-responses. The reportable message for practice is that tail-policy
-anxiety, while justified for flood-oriented applications, can be retired
-for low-flow-oriented model selection --- with the pre-fix audit trail
-kept as the warning.
+The \texttt{tail\_policy} factor is negligible (\textless= 0.5 \% in
+every cell) only under the bounded design, which must be read against
+its own audit history. Quantile-mapping tail behaviour is a documented
+first-order sensitivity in general (\citeproc{ref-cannon2015qm}{Cannon
+et al. 2015}; \citeproc{ref-themessl2012ecc}{Themeßl et al. 2012}), and
+our pre-fix implementation --- extending both tails with a
+drizzle-interval slope --- produced extrapolated daily precipitation up
+to 1.0x10\^{}7 mm/d that would have dominated any variance
+decomposition. The verdict is therefore conditional and precise:
+\emph{once the linear extension is per-tail, robustly estimated and
+physically bounded, whether the quantile mapper clamps or extrapolates
+future extremes does not measurably move catchment low-flow indicators}
+--- the low-flow metrics (Q95, 7-day minima, spells) are governed by
+precipitation timing and storage rather than by storm-maximum intensity,
+which is where the two tail policies differ. Senatore et al.'s (2022)
+(\citeproc{ref-senatore2022med}{Senatore et al. 2022}) finding that
+bias-correction choice alters projected runoff magnitude is consistent:
+their comparison spanned whole bias-correction \emph{methods} and their
+response was whole-flow runoff; our comparison isolates the extreme-tail
+\emph{design} of one method against low-flow responses. The reportable
+message for practice is that tail-policy anxiety, while justified for
+flood-oriented applications, can be retired for low-flow-oriented model
+selection --- with the pre-fix audit trail kept as the warning. The
+conclusion covers low-flow indicators only; storm-maximum and flood
+responses were not tested and are not covered by it.
 
 \subsubsection{6.4 The LSTM audit in the context of the ML
 debate}\label{the-lstm-audit-in-the-context-of-the-ml-debate}
@@ -1700,8 +1693,8 @@ not a selectable model: adopting it wholesale would import an unaudited
 dry tail into drought planning, and our process-based audit is exactly
 the evidence the producers' dataset paper invites future users to check.
 
-\subsubsection{6.5 Propagation as a selection
-dimension}\label{propagation-as-a-selection-dimension}
+\subsubsection{6.5 Propagation as a consistency
+check}\label{propagation-as-a-consistency-check}
 
 H3's result --- all 22 models reproduce the observed SPI-12→SRI-12 lag
 (propagation share 0.91--0.96), yet mean-flow selection is uncorrelated
@@ -1940,6 +1933,12 @@ tracked in the repo; bulk series regenerated by the notebooks.
 
 \protect\phantomsection\label{refs}
 \begin{CSLReferences}{1}{1}
+\bibitem[\citeproctext]{ref-addor2015jgr}
+Addor, Nans, and Erich M. Fischer. 2015. {``The Influence of Natural
+Variability and Interpolation Errors on Bias Characterization in {RCM}
+Simulations.''} \emph{Journal of Geophysical Research: Atmospheres} 120
+(19). \url{https://doi.org/10.1002/2014JD022824}.
+
 \bibitem[\citeproctext]{ref-barker2016propagation}
 Barker, Lucy J., Jamie Hannaford, Alison Chiverton, and Cecilia
 Svensson. 2016. {``From Meteorological to Hydrological Drought Using
@@ -1988,6 +1987,13 @@ Projections Reveal Robust Streamflow Increases in {Indian} Rivers.''}
 {``Characterizing Uncertainty of the Hydrologic Impacts of Climate
 Change.''} \emph{Current Climate Change Reports} 2: 119--28.
 \url{https://doi.org/10.1007/s40641-016-0034-x}.
+
+\bibitem[\citeproctext]{ref-ehret2012hess}
+Ehret, U., E. Zehe, V. Wulfmeyer, K. Warrach-Sagi, and J. Liebert. 2012.
+{``{HESS} Opinions {`Should We Apply Bias Correction to Global and
+Regional Climate Model Data?'}''} \emph{Hydrology and Earth System
+Sciences} 16: 3391--404.
+\url{https://doi.org/10.5194/hess-16-3391-2012}.
 
 \bibitem[\citeproctext]{ref-eyring2016cmip6}
 Eyring, Veronika, Sandrine Bony, Gerald A. Meehl, et al. 2016.
@@ -2085,6 +2091,14 @@ Mishra, Vimal, Udit Bhatia, and Aadhar Tiwari. 2020. {``Bias-Corrected
 Climate Projections for {South Asia} from {CMIP6}.''} \emph{Scientific
 Data} 7: 1--13. \url{https://doi.org/10.1038/s41597-020-00681-1}.
 
+\bibitem[\citeproctext]{ref-mizukami2016jhm}
+Mizukami, Naoki, Martyn P. Clark, Ethan D. Gutmann, et al. 2016.
+{``Implications of the Methodological Choices for Hydrologic Portrayals
+of Climate Change over the Contiguous United States: Statistically
+Downscaled Forcing Data and Hydrologic Models.''} \emph{Journal of
+Hydrometeorology} 17 (1): 73--98.
+\url{https://doi.org/10.1175/JHM-D-14-0187.1}.
+
 \bibitem[\citeproctext]{ref-naresh2026papagni}
 Naresh, C., and A. Mathew. 2026. {``Machine-Learning-Enhanced
 Multi-Model Climate Ensemble for Future Rainfall, Temperature and
@@ -2097,6 +2111,12 @@ Uncertainty Contributions of Hydrologic Modeling Process to Hydrologic
 Drought Projection in {South Korea}.''} \emph{Journal of Hydrology:
 Regional Studies} 62: 102991.
 \url{https://doi.org/10.1016/j.ejrh.2025.102991}.
+
+\bibitem[\citeproctext]{ref-prudhomme2010jhyd}
+Prudhomme, C., R. L. Wilby, S. Crooks, A. L. Kay, and N. S. Reynard.
+2010. {``Scenario-Neutral Approach to Climate Change Impact Studies:
+Application to Flood Risk.''} \emph{Journal of Hydrology} 390: 198--209.
+\url{https://doi.org/10.1016/j.jhydrol.2010.06.043}.
 
 \bibitem[\citeproctext]{ref-pushpalatha2011gr6j}
 Pushpalatha, Raji, Charles Perrin, Nicolas Le Moine, and Vazken
@@ -2130,6 +2150,12 @@ Themeßl, Matthias Jakob, Andreas Gobiet, and Georg Heinrich. 2012.
 Climate Models and Its Impact on the Climate Change Signal.''}
 \emph{Climatic Change} 112 (2): 449--68.
 \url{https://doi.org/10.1007/s10584-011-0224-4}.
+
+\bibitem[\citeproctext]{ref-vidal2008ijc}
+Vidal, Jean-Philippe, and Steven Wade. 2008. {``A Framework for
+Developing High-Resolution Multi-Model Climate Projections: 21st Century
+Scenarios for the {UK}.''} \emph{International Journal of Climatology}
+28: 843--58. \url{https://doi.org/10.1002/joc.1593}.
 
 \end{CSLReferences}
 

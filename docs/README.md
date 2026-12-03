@@ -8,6 +8,7 @@ folder except the README links that point at it.
 | `INSTALL.md` | Install notes for the instruction kit and toolchain |
 | `environment.txt` | Exact environment export (R 4.5.1, dependency versions, full `sessionInfo()`) |
 | `PAPER_PORTFOLIO.md` | Paper portfolio P1-P4: objectives, data dependencies, target journals, timeline |
+| `hess_revision_work_package.md` | Binding HESS/JoH revision specification: V1-V4 validation, N1-N4 reframing, B1 disclosure, N2 shortlist divergence |
 | `roadmap/` | 5-year Low-Flow and Drought programme roadmap and tracker (docx, xlsx) |
 | `archive/` | Superseded material kept for audit; see `archive/README.md` |
 

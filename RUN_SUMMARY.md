@@ -7,6 +7,24 @@
 
 <!-- Newest run first. Keep failed and partial runs. -->
 
+## 2026-12-03 17:07 — HESS revision N1, N3 and N4; work package restored
+
+**Command:** `manuscript/paper.md` edits; `manuscript/NOVELTY_AND_ANOVA_SPEC.md` amendment; `manuscript/references.bib` additions; `Rscript manuscript/compile_paper.R`
+
+**Result:** Completed — abstract and headline reframed, H3 demoted, tail and lmer claims made precise, PDF rebuilt at 33 pages
+
+**Inputs / configuration:** `docs/hess_revision_work_package.md` (copied from `D:\OneDrive\Desktop\`), existing verdicts V1-V4, `data_processed/logs/linear_pr_extreme_before_fix.csv`; five new citations verified against Crossref before use
+
+**Outputs changed:** abstract rewritten to 273 words (was 350), contributions first, roster numbers 192/78/22 with 472 named only as the setting; headline restated at 78 words around the structural-uncertainty atlas and the shortlist consequence; new "Expected-result lineage" paragraph; §5.3 compressed to one consistency-check paragraph; §6.5 retitled "Propagation as a consistency check"; Figure 1 caption and O3 table row updated; tail-policy conclusions made conditional and given a low-flow-only scope; lmer paragraph reports both estimators per cell; `NOVELTY_AND_ANOVA_SPEC.md` §1 carries a dated amendment; `docs/README.md` indexes the work package
+
+**Checks:** abstract 273 words <= 300; headline 78 words <= 90; five citations (`ehret2012hess`, `mizukami2016jhm`, `addor2015jgr`, `vidal2008ijc`, `prudhomme2010jhyd`) each cited once and resolved in the PDF with no undefined references; `pdfinfo` reports 33 pages; "propagation as a selection dimension" survives only in negations; page 1 visually checked
+
+**Key results:** N1, N3 and N4 acceptance conditions met. **N4 correction against the audit log:** the pre-fix EQM maximum is **1.0x10^7 mm/d**, not the paper's 4x10^9 and not the work package's suggested 4x10^4, and **10,142 of 13,068** precipitation series exceeded 1,000 mm/d, not 9,985. The §4.3 and §6.3 sentences now quote the log and name its path.
+
+**Warnings / incomplete work:** B1 still needs the CAMELS-IND-Proj training window, which the local description PDF/txt do not state. N2 remains blocked for a like-for-like 14-vs-14 projection comparison because GISS-E2-1-G and INM-CM5-0 have no SSP archive or projections on disk. §11 hygiene (permutation null, pooled-Spearman definition) was not part of this request and is still pending.
+
+**Next action:** Source the Proj training window for B1, and decide the N2 route (acquire two models' SSP data, or a labelled 12-common-model comparison).
+
 ## 2026-12-03 15:40 — Stale-file cleanup
 
 **Command:** `git mv` to `docs/archive/`; `Remove-Item` for two gitignored build artifacts; reference and empty-file sweeps

@@ -25,7 +25,9 @@ Carried forward unchanged from v1: the five-pillar CLAIM / DO-NOT-CLAIM structur
 
 ## 1. The headline novelty claim (use this sentence, verbatim or near-verbatim)
 
-> We present the first low-flow-aware CMIP6 model-selection framework for Peninsular India at the 472-catchment scale, combining a formal forcing-vs-low-flow rank-divergence test, a GR4J/GR6J structural-uncertainty axis, drought-propagation reproduction as a selection dimension, and a three-factor variance decomposition (GCM × structure × bias-correction tail policy) that treats tail design as an explicit uncertainty source.
+> We present a low-flow-aware CMIP6 selection framework for Peninsular India whose product is an aridity-structured atlas of structural uncertainty: across 192 catchments calibrated under GR4J and GR6J, hydrological structure explains 18-62% of projected low-flow variance (33-62% in dry catchments), where it can exceed GCM choice, while GCM dominates whole-flow variance and the bias-correction tail policy contributes at most 0.5%. A forcing-only shortlist and the low-flow shortlist differ in named models, so the selection logic changes the projected ensemble.
+
+**Amendment 2026-12-03 (HESS revision, work-package task N1).** The sentence above replaces the v2 headline, which centred the claim on a four-axis combination; one of those axes (H3) executed into a bounded consistency check, so it is no longer a novelty axis. The rank-divergence test and the validation spine (V1-V4) are supporting evidence. No second headline claim is introduced.
 
 Everything else in the paper is supporting evidence for this sentence. Do not introduce a second headline claim.
 

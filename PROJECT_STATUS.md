@@ -76,38 +76,38 @@
 
 ## 6. Current session
 
-**Objective:** Close V2, finish the validation-spine layout, rebuild every figure and build the
-manuscript draft.
+**Objective:** Execute the HESS revision writing tasks N1, N3 and N4, and bring the work package
+into the repository.
 **Outcome:** Completed
-**Work completed:** Corrected noise rerun finished (96 min for the 6 noise jobs); V2 outputs moved
-into `data_processed/valid/v2/`; `v2_verdict.md` recomputed from the pre-registered rule and reads
-**PASS** (control rank 1, sham bootstrap 1-18 covers 11.5, corrected AR(1) noise rank 1 at every
-level); added Figure 8 (the 192-catchment roster map) and its `FIGURES.md` entry; added manuscript
-§5.6 (V1-V4 validation plus a summary table), §6.7 (what survives the audit) and a validation-bounds
-paragraph in §7; rebuilt all nine figures; rebuilt `paper.tex` and `paper.pdf` (32 pages).
-**Checks performed:** The verdict word is computed, not hard-coded; all ten `VALID_*` files parse;
-nine figure PDF/PNG pairs written; `pdftools` reports 32 pages, §5.6 on page 23, the map caption in
-the text, and no undefined citations; table values re-derived from source (calibration NSE > 0.5 =
-133/192 = 0.693; H4 tercile x metric means 0.182-0.622).
+**Work completed:** Copied the work package to `docs/hess_revision_work_package.md`; rewrote the
+abstract (350 -> 273 words) around the two defensible contributions and named the rosters exactly;
+restated the headline at 78 words and recorded the supersession as a dated amendment in the binding
+spec; added the "Expected-result lineage" paragraph with five Crossref-verified citations; demoted H3
+to a consistency check in the abstract, O3 row, Figure 1 caption, §5.3 (compressed to one paragraph)
+and §6.5; made the tail-policy conclusion conditional and low-flow-scoped; corrected the pre-fix EQM
+magnitude against the audit log; rebuilt `paper.tex` and `paper.pdf` (33 pages).
+**Checks performed:** abstract <= 300 and headline <= 90 words; five new bib keys each cited once and
+resolved with no undefined references; PDF text contains the reframed claims; "propagation as a
+selection dimension" survives only in negations; page 1 visually checked.
 **Files changed:** See the latest entry in `RUN_SUMMARY.md`.
-**Problems and warnings:** The binding work package
-`D:\OneDrive\Desktop\hess_revision_work_package.md` is no longer at that path. Tasks B1, N2 and
-N1/N3/N4 cannot be started until it is restored or re-pointed. The 66 `agg_*.csv` (~4.5 GB) stay at
-the `data_processed/` root because `QED_00_setup.Rmd` pins that path and is protected.
+**Problems and warnings:** B1 still needs the CAMELS-IND-Proj training window, which the local
+description PDF/txt do not state. N2 remains blocked for a like-for-like comparison because
+GISS-E2-1-G and INM-CM5-0 have no SSP archive or projections on disk. The 66 `agg_*.csv` (~4.5 GB)
+stay at the `data_processed/` root because `QED_00_setup.Rmd` pins that path and is protected.
 
 ## 7. Pending tasks
 
 | Priority | Task | Dependency / reason | Status |
 |---|---|---|---|
-| High | Restore or re-point `hess_revision_work_package.md` | File missing from its recorded path | Blocked |
-| High | Execute remaining work-package tasks B1, N2, N1/N3/N4 | Work package file | Pending |
-| Medium | Add the labelled `lme4` H4 sensitivity to the supplement | Spec v2 requires it as a labelled sensitivity; values already reported in §5.5 | Pending |
+| High | B1 LSTM training-window disclosure | Local Proj docs do not state the training window; needs the dataset paper or metadata | Pending |
+| High | N2 shortlist divergence | `ssp/` holds 14 models; GISS-E2-1-G and INM-CM5-0 have no SSP raw data or projections | Blocked |
+| Medium | §11 reporting hygiene: permutation null for "149 of 180", pooled-Spearman definition | Not part of the N1/N3/N4 request | Pending |
 | Low | Reconcile Figure 8's map with any future roster change | The map asserts 192 joined polygons; re-run `make_figures.R fig08` if the roster moves | Pending |
 
 ## 8. Next action
 
-Commit and push the V2 close-out, the figure rebuild and the manuscript draft; then restore the work
-package and start B1.
+Source the CAMELS-IND-Proj training window for B1, and choose the N2 route: acquire SSP data for the
+two missing models, or report a labelled 12-common-model comparison plus the composition change.
 
 ## 9. Decisions and limitations
 
@@ -125,4 +125,8 @@ package and start B1.
 | 2026-12-03 | Manuscript tables rebuilt against source: calibration NSE > 0.5 share 0.693; shortlist ordered by `hybrid_rank_mean` | The paper carried 0.66 and had MIROC-ES2L/MIROC6 out of order | Values now match `hyd_calib_summary.csv` and `model_shortlist_final.csv` |
 | 2026-12-03 | H4 range reconciled to the mean-based partition: 18-62 % across terciles, 33-62 % in the dry tercile | `variance_shares.csv` gives tercile x metric means of 0.182-0.622; the Figure 7 caption already used this range | §5.5, §6.1 and the prior-art table corrected; the H4 verdict is unchanged |
 | 2026-12-03 | Figure 8 added (roster map) | The spatial structure of the analysis roster was undocumented | `make_figures.R` fig08, registered in `FIGURES.md`, cited in §5.6 |
+| 2026-12-03 | N1: headline and abstract restated around the structural-uncertainty atlas and the shortlist consequence | The old headline led with a four-axis combination, one axis of which (H3) is a bounded consistency check | Spec v2 §1 carries a dated amendment; abstract 273 words, headline 78 words |
+| 2026-12-03 | N3: H3 demoted to a pre-registered consistency check | All 22 models reproduce the lag and V4 shows the estimator cannot resolve one month, so propagation carries no selection information | Abstract, O3 row, Figure 1 caption, §5.3 and §6.5 updated; no positive selection-dimension claim remains |
+| 2026-12-03 | N4: pre-fix EQM magnitude and affected count corrected to the audit log: 1.0x10^7 mm/d and 10,142 of 13,068 series | `linear_pr_extreme_before_fix.csv` gives max 9.998e6 mm/d; the paper carried 4x10^9 and 9,985, the work package suggested 4x10^4 | §4.3 and §6.3 now quote the log and name its path; tail conclusion stated conditionally and scoped to low-flow indicators |
+| 2026-12-03 | Work package copied to `docs/hess_revision_work_package.md` | It had gone missing from the Desktop path and blocked B1/N2/N1-N4 | Versioned in the repository; `docs/README.md` indexes it |
 | 2026-12-03 | `QED_run_all.Rmd` retired and `Suggestion-workflow.md` archived | `run_all.R` is the single entry point (R3) and the brief is superseded by `WORKFLOW.md` | Root has one entry point; eight QED headers still name the archived brief |
