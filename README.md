@@ -1,110 +1,117 @@
 # CMIP6_IND_GR4J
 
-Out-of-sample, low-flow-aware model selection framework for CMIP6 climate models over
-Peninsular India. Models are ranked on **low-flow and drought skill through a calibrated
-hydrological model** (GR4J, with GR6J as a structural axis), not on precipitation statistics.
-Three sources of low-flow projection uncertainty are separated: GCM choice, hydrological model
-structure, and bias-correction tail design.
+**Toolkit version:** 3.1 (frozen copy in `00_project-info/standards/`)
+**Last updated:** 2026-12-03
+
+## Question
+
+Which CMIP6 models are fit for low-flow and drought projection over Peninsular India, and how
+much does the answer depend on the hydrological model and the bias correction? Models are ranked
+on **low-flow and drought skill through a calibrated hydrological model** (GR4J, with GR6J as a
+structural axis), not on precipitation statistics. Three sources of low-flow projection
+uncertainty are separated: GCM choice, hydrological model structure, and bias-correction tail
+design.
 
 The binding scientific rules, roster numbers and hypothesis decision rules live in
-[`AGENTS.md`](AGENTS.md). Read that before touching anything; this file is only a map.
+[`AGENTS.md`](AGENTS.md). Read that before touching anything; this file is the map and the data
+inventory.
 
-## Two-track design
+## Data
 
-- **Track A (ours, the substrate).** Our own QED-corrected CMIP6 series (14 shortlisted GCMs x
-  4 SSPs) driven through GR4J/GR6J.
-- **Track B (theirs, the benchmark).** CAMELS-IND-Proj is used *only* as the audited object of H5.
-  It is never substrate and never an input to our models.
+| Dataset | Provider / DOI / URL | Period | Units / CRS | Licence / access | Checksum / known gaps |
+|---|---|---|---|---|---|
+| CAMELS-IND | Mangukiya et al. 2025, *ESSD* 17:461; Zenodo 14999580 | 1980-2020, daily | mm/day (P, PET), degC, m3/s | CC BY 4.0 | 472 catchments; 228 have observed streamflow on >= 30 % of days. Tier 1 n=180, Tier 2 n=62, Tier 3 n=230 excluded. Local: `data_raw/camels_ind_forcings/`, `data_raw/catchments/` |
+| CMIP6 historical + SSP | ESGF (CMIP6 archive) | 1981-2014 historical; 2015-2100 for ssp126/245/370/585 | daily pr, tasmax, tasmin (converted to mm/day and degC) | CMIP6 terms of use | 22 all-variable models in the archive; 14 shortlisted. Projection coverage is 14/13/13/14 GCMs for ssp126/245/370/585 and is stated, never padded. Local: `data_raw/cmip6/` |
+| CAMELS-IND-Proj | Singh et al. 2026, Zenodo 21775597 | 2015-2100 plus historical per GCM, daily | mm/day | CC BY 4.0 | 13 GCMs x 4 SSPs x 472 catchments, LSTM. **Track B only** (the audited object of H5); never substrate and never an input to our models |
+| India shapefiles | `India_Shp/` | - | WGS84 / project CRS | as distributed | Mapping only; no analysis reads them |
 
-## Repository map
+Source SHA-256 checksums are **not** recorded: the raw archives are re-downloadable from ESGF and
+Zenodo, and R4 permits stating why. Executed result files are protected by an md5 snapshot
+(`data_processed/valid/.protected_digest.csv`, guardrail G1); any change to them is a hard error.
 
-### Notebooks (repo root, numbered by phase)
+## Setup
 
-| Range | Role |
-|---|---|
-| `QED_00`-`QED_50` | Forcing selection: setup, CMIP6 aggregation, inventory/tiers, EQM fit and apply, ranking, SSP aggregation and apply |
-| `HYD_00`-`HYD_30` | GR4J calibration and discharge evaluation |
-| `LOWFLOW_00`-`LOWFLOW_10` | Low-flow metric layer (`metric_version = "v1"`) and the H1 composite ranking |
-| `GR6J_00`-`GR6J_40` | GR6J structural axis: setup, calibration, divergence, CMIP-driven metrics |
-| `PROP_00`-`PROP_10` | SPI/SRI indices and the SPI-12 -> SRI-12 propagation lag |
-| `DECOMP_00`-`DECOMP_10` | H4 variance decomposition and SSP low-flow metrics |
-| `BENCH_00`-`BENCH_10` | Track-B ingest and the H5 low-flow benchmark |
-| `VALID_00`-`VALID_40` | Out-of-sample validation spine (see below) |
-
-### Validation spine (`VALID_*`)
-
-A post-hoc audit of the framework's own claims. Guardrails are **enforced in code**, not prose:
-
-| File | Role |
-|---|---|
-| `VALID_00_setup.R` | Guardrail module G1-G12: digest of executed results, roster assertions, seeded catchment bootstrap, non-overwriting pre-registration writer, ASCII-safe writers |
-| `VALID_10_hyd_lowflow_validation.Rmd` | V1 - is the low-flow instrument certified where the ranking lives? |
-| `VALID_20_*.Rmd` + `VALID_20_cache/compute/metrics.R` | V2 - perfect-model validation of the selection pipeline |
-| `VALID_30_*.Rmd` + `VALID_30_compute.R` | V3 - differential split-sample and drought-episode robustness |
-| `VALID_40_*.Rmd` + `VALID_40_compute.R` | V4 - SPI/SRI robustness and lag-estimator power |
-
-Every task writes a pre-registration before computing and a verdict in
-`data_processed/valid/`. See [`data_processed/valid/README.md`](data_processed/valid/README.md)
-for the output index.
-
-### Data and outputs
-
-| Path | Role |
-|---|---|
-| `data_processed/qed/` | Forcing selection outputs, EQM parameters, corrected series |
-| `data_processed/hyd/` | GR4J calibration parameters, model inputs |
-| `data_processed/lowflow/` | Low-flow metrics and the H1 composite ranking |
-| `data_processed/gr6j/` | GR6J parameters, metrics, divergence table, H2 verdict |
-| `data_processed/prop/` | Frozen observed lags, model lags, H3 verdict |
-| `data_processed/decomp/` | H4 ANOVA cells and summary |
-| `data_processed/bench/` | Track-B ingest, unit check, H5 verdict |
-| `data_processed/valid/` | Validation spine outputs (V1-V4) |
-| `data_processed/logs/` | `<module>_exclusions.csv` - every drop carries a reason code |
-| `data_raw/` | Raw inputs (gitignored, re-downloadable) |
-
-Bulk series (corrected forcings, per-catchment discharge, benchmark matrices) are **regenerated,
-never committed**; see `.gitignore`.
-
-### Documentation
-
-| Path | Role |
-|---|---|
-| `AGENTS.md` | Binding guardrails, roster discipline, hypothesis decision rules, phase map |
-| `Suggestion-workflow.md` | Governing workflow spec for the QED notebooks (referenced by their headers) |
-| `manuscript/` | `paper.md` and build, novelty/ANOVA spec, H4 pipeline, agent log, literature survey |
-| `manuscript/AGENT_LOG.md` | `date \| agent \| module \| what changed \| why` |
-| `RUN_SUMMARY.md` | Run registry, newest first; failed and partial runs kept |
-| `FIGURES.md` | Figure register and type standards |
-| `docs/` | Install notes; `docs/archive/` holds superseded scans |
-| `scripts/acquisition/` | Historical SSP download/validation helpers (not part of the reproducible pipeline) |
-| `research_plan/` | Paper portfolio |
-
-## Reproducing
-
-R 4.5.x with `airGR` (1.7.9), `data.table`, `MASS`, `knitr`/`rmarkdown`. See
+R 4.5.1 with `airGR` 1.7.9, `data.table`, `MASS`, `knitr`/`rmarkdown`, and `lme4` for the labelled
+H4 sensitivity. The exact environment export is [`docs/environment.txt`](docs/environment.txt)
+(R version, direct dependency versions, full `sessionInfo()`). Installation notes are in
 [`docs/INSTALL.md`](docs/INSTALL.md).
 
-Run order follows the phase map in `AGENTS.md`:
+## Run
 
-```
-QED_00 -> QED_05 -> QED_10 -> QED_20 -> QED_30      (forcing selection)
-HYD_00 -> HYD_10 -> HYD_20 -> HYD_30                (GR4J calibration)
-LOWFLOW_00 -> LOWFLOW_10                            (low-flow metrics, H1)
-GR6J_00 -> GR6J_20 -> GR6J_30 -> GR6J_40            (structure axis, H2)
-PROP_00 -> PROP_10                                  (propagation, H3)
-DECOMP_00 -> DECOMP_10                              (variance decomposition, H4)
-BENCH_00 -> BENCH_10                                (benchmark, H5)
+From the project root:
+
+```powershell
+Rscript run_all.R --list        # print the stages and their commands
+Rscript run_all.R --all         # run the analysis chain in order
+Rscript run_all.R --from lowflow_metrics
+Rscript run_all.R --stage valid_v2
+Rscript run_all.R --all --dry-run
 ```
 
-Validation tasks are independent of that chain and read its outputs read-only.
+`run_all.R` renders the notebooks and runs the `VALID_*` producers in the order fixed by the phase
+map. Configuration has one home per chain and is **not** duplicated in `run_all.R`:
+
+| Scope | Authoritative configuration |
+|---|---|
+| Forcing selection (QED) | `QED_00_setup.Rmd` |
+| GR4J calibration (HYD) | `HYD_00_setup.Rmd` |
+| Validation spine | `VALID_00_setup.R` (guardrails, roster constants, seed `20261118`) |
+
+Manual steps that cannot be automated:
+
+1. Set `qed_test_mode <- FALSE` in `QED_00_setup.Rmd` before a production run.
+2. Download CAMELS-IND-Proj from Zenodo into `data_raw/` for the H5 benchmark; it is not committed.
+3. Re-run `qed_aggregate` (`QED_05`) whenever the raw CMIP6 archive changes.
+
+## Outputs
+
+| Output | Location | Check |
+|---|---|---|
+| Processed forcing and discharge series | `data_processed/{qed,hyd,ssp}/` | Regenerated, never committed; `.gitignore` |
+| Result tables (H1-H5) | `data_processed/{lowflow,gr6j,prop,decomp,bench}/` | Every table carries `n_gap_filled` and `extrapolation_share` |
+| Validation spine | `data_processed/valid/` | Pre-registration, outputs, verdict per task; index in [`data_processed/valid/README.md`](data_processed/valid/README.md) |
+| Figures | `manuscript/figures/` | One producer, one style; register in [`FIGURES.md`](FIGURES.md) |
+| Manuscript | `manuscript/paper.md`, `paper.tex`, `paper.pdf` | Build with `manuscript/compile_paper.R` |
+| Exclusions | `data_processed/logs/<module>_exclusions.csv` | Every drop carries a reason code |
+
+## Structure
+
+The existing working layout is preserved (toolkit R1); this table is the required mapping.
+
+| Existing path | Toolkit equivalent | Purpose |
+|---|---|---|
+| `00_project-info/standards/` | `00_project-info/` | Frozen Toolkit 3.1 copy |
+| `data_raw/` | `01_data/raw/`, `01_data/external/` | Untouched CMIP6, CAMELS-IND, shapefiles |
+| `data_processed/` | `01_data/processed/`, `03_results/` | Regenerable series and the result tables |
+| root `*.Rmd`, `*.R` | `02_scripts/` | Numbered phase notebooks and their producers |
+| `scripts/acquisition/` | `02_scripts/` | Historical SSP acquisition helpers (not in the pipeline) |
+| `manuscript/figures/` | `04_figures/` | Working and publication figures |
+| `manuscript/` | `05_documents/` | Paper, novelty/ANOVA spec, H4 pipeline, agent log |
+| `docs/`, `research_plan/` | `05_documents/` | Install notes, paper portfolio |
+| `docs/archive/`, `manuscript/archive/` | `07_archive/` | Superseded material kept for audit |
+
+Notebook ranges: `QED_00`-`QED_50` (forcing selection), `HYD_00`-`HYD_30` (GR4J), `LOWFLOW_00`-
+`LOWFLOW_10` (low-flow metrics and H1), `GR6J_00`-`GR6J_40` (structure axis and H2), `PROP_00`-
+`PROP_10` (propagation and H3), `DECOMP_00`-`DECOMP_10` (variance decomposition and H4),
+`BENCH_00`-`BENCH_10` (benchmark and H5), `VALID_00`-`VALID_40` (validation spine).
+
+## Records
+
+| Record | Owns |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | Guardrails, roster discipline, hypothesis decision rules, phase map |
+| [`PROJECT_STATUS.md`](PROJECT_STATUS.md) | Current state, findings, blockers, decisions, next action |
+| [`RUN_SUMMARY.md`](RUN_SUMMARY.md) | Newest-first evidence of every run, including failures |
+| [`PRIOR_ART.md`](PRIOR_ART.md) | Prior-art register, gap, novelty gate, validation plan |
+| [`FIGURES.md`](FIGURES.md) | Figure source, inputs, design, status, checks |
+| [`manuscript/AGENT_LOG.md`](manuscript/AGENT_LOG.md) | `date \| agent \| module \| what changed \| why` |
+| [`Suggestion-workflow.md`](Suggestion-workflow.md) | Governing workflow spec referenced by the QED notebook headers |
 
 ## Conventions
 
 - Calibration window is **1981-2000**; scoring window is **2001-2014**. Never score on fit data.
 - New modules are **parallel, not invasive**: add `MODULE_*.Rmd`, never edit `QED_*`/`HYD_*`.
-- Every output table carries `n_gap_filled` and `extrapolation_share`.
-- No silent drops: every exclusion is a logged row with a reason code.
-- Seeds are fixed (`20261118` for the catchment bootstrap); resampling is catchment-level, never
-  row-level.
+- Seeds are fixed (`20261118`); resampling is catchment-level, never row-level.
 - Roster numbers are exact and never interchangeable (472 / 242 / 192 / 172 / 78 / 167 / 22 /
   14-13-13-14 / 11,520 / 180). See `AGENTS.md`.
+- Negative results are results; pre-registered rules are never relaxed after inspection.

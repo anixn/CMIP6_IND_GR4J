@@ -1,11 +1,29 @@
 # Run Summary
 
 **Project:** Low-flow-aware CMIP6 model selection for Peninsular India (CMIP6_IND_GR4J)
-**Last updated:** 2026-12-02 10:20
+**Last updated:** 2026-12-03 12:35
 
 ## Entries
 
 <!-- Newest run first. Keep failed and partial runs. -->
+
+## 2026-12-03 12:35 — Toolkit 3.1 record and layout compliance pass
+
+**Command:** `Rscript run_all.R --list`; `Rscript run_all.R --stage valid_v2 --dry-run`; documentation and file moves only, no analysis re-run
+
+**Result:** Completed — the four R7 records now exist and the layout mapping is documented
+
+**Inputs / configuration:** `00_project-info/standards/` Toolkit 3.1 (R1-R10); existing outputs read, none recomputed
+
+**Outputs changed:** new `PROJECT_STATUS.md` (stage table, four sourced metrics, findings, blocker, pending tasks, decision log); new `PRIOR_ART.md` (gap, novelty gate, differentiation anchors, do-not-claims, validation plan); new `run_all.R` (single entry point, 24 stages, `--list`/`--all`/`--from`/`--stage`/`--dry-run`); new `docs/environment.txt` (R 4.5.1 and dependency versions, full `sessionInfo()`); `README.md` rewritten to the template with the four-dataset inventory, setup, run commands, outputs, layout mapping, manual steps and limitations; `QED_README.md` moved to `docs/archive/`; `docs/archive/README.md` and `manuscript/AGENT_LOG.md` updated; 24 stale HTML renders deleted (gitignored, regenerable)
+
+**Checks:** `run_all.R --list` prints 24 stages in order; `--stage valid_v2 --dry-run` prints the four expected steps; no `.Rmd` notebook or result table edited; `.protected_digest.csv` untouched; all new files ASCII-checked
+
+**Key results:** None — records and navigation only. The four R7 records are `README.md`, `PROJECT_STATUS.md`, `RUN_SUMMARY.md`, `PRIOR_ART.md`; `FIGURES.md` already existed.
+
+**Warnings / incomplete work:** The binding work package `D:\OneDrive\Desktop\hess_revision_work_package.md` is no longer at that path, so tasks B1, N2 and N1/N3/N4 are blocked. The V2 metrics producer is still running.
+
+**Next action:** Finish V2: render `VALID_20_perfect_model.Rmd` and review `data_processed/valid/v2_verdict.md`.
 
 ## 2026-12-03 12:20 — Repository organisation pass
 
