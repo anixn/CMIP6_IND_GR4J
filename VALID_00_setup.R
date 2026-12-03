@@ -131,7 +131,7 @@ valid_hash <- function(path) {
 }
 
 valid_prereg_path <- function(task) {
-   file.path(valid_dir, paste0(task, "_pre_registration.md"))
+   file.path(valid_dir, task, paste0(task, "_pre_registration.md"))
 }
 
 # Writes a pre-registration exactly once. Never overwrites: a pre-registration
@@ -259,6 +259,7 @@ valid_write_lines <- function(lines, path) {
       stop("guardrail 11: non-ASCII characters in line(s) ",
            paste(utils::head(bad, 5), collapse = ", "), " of ", basename(path),
            call. = FALSE)
+   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
    con <- file(path, open = "wb")
    on.exit(close(con), add = TRUE)
    writeLines(lines, con, useBytes = TRUE)
@@ -266,6 +267,7 @@ valid_write_lines <- function(lines, path) {
 }
 
 valid_write_csv <- function(dt, path) {
+   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
    data.table::fwrite(dt, path, na = "NA")
    raw <- readBin(path, "raw", file.size(path))
    if (any(raw > as.raw(127)))

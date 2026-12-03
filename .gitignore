@@ -78,9 +78,10 @@ Desktop.ini
 data_processed/decomp/input_metrics.csv
 
 # ---- VALID_30 / VALID_40 compute caches: per catchment, regenerable ----
-data_processed/valid/.v3_arm_cache/
-data_processed/valid/.v4_model_cache/
+data_processed/valid/v3/.v3_arm_cache/
+data_processed/valid/v4/.v4_model_cache/
 
 # ---- VALID_20 caches: forcing matrices and daily discharge series ----
-data_processed/valid/.v2_raw/
-data_processed/valid/.v2_series/
+data_processed/valid/v2/.v2_raw/
+data_processed/valid/v2/.v2_series/
+data_processed/valid/v2/.v2_discarded/

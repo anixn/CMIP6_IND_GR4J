@@ -459,16 +459,16 @@ cat("\nSupplement (192 catchments):", if (supp_pass) "PASS" else "FAIL", "\n")
 ## 8. Write the result tables
 
 ```{r write-csv}
-valid_write_csv(skill, file.path(valid_dir, "v1_lowflow_skill_by_structure.csv"))
-valid_write_csv(share_tab, file.path(valid_dir, "v1_lognse_positive_share.csv"))
-valid_write_csv(eph, file.path(valid_dir, "v1_ephemeral_degeneracy.csv"))
-valid_write_csv(div_all, file.path(valid_dir, "v1_calibration_robustness.csv"))
-valid_write_csv(comp_metrics, file.path(valid_dir, "v1_composite_params_metrics.csv"))
-valid_write_csv(div_all192, file.path(valid_dir, "v1_composite_all192_divergence.csv"))
-valid_write_csv(gr_comp, file.path(valid_dir, "v1_guardrail_conditions_60.csv"))
-valid_write_csv(gr_all192, file.path(valid_dir, "v1_guardrail_conditions_192.csv"))
-valid_write_csv(gr_base192, file.path(valid_dir, "v1_guardrail_conditions_base192.csv"))
-cat("written: 8 tables in", valid_dir, "\n")
+valid_write_csv(skill, file.path(valid_dir, "v1", "v1_lowflow_skill_by_structure.csv"))
+valid_write_csv(share_tab, file.path(valid_dir, "v1", "v1_lognse_positive_share.csv"))
+valid_write_csv(eph, file.path(valid_dir, "v1", "v1_ephemeral_degeneracy.csv"))
+valid_write_csv(div_all, file.path(valid_dir, "v1", "v1_calibration_robustness.csv"))
+valid_write_csv(comp_metrics, file.path(valid_dir, "v1", "v1_composite_params_metrics.csv"))
+valid_write_csv(div_all192, file.path(valid_dir, "v1", "v1_composite_all192_divergence.csv"))
+valid_write_csv(gr_comp, file.path(valid_dir, "v1", "v1_guardrail_conditions_60.csv"))
+valid_write_csv(gr_all192, file.path(valid_dir, "v1", "v1_guardrail_conditions_192.csv"))
+valid_write_csv(gr_base192, file.path(valid_dir, "v1", "v1_guardrail_conditions_base192.csv"))
+cat("written: 8 tables in", file.path(valid_dir, "v1"), "\n")
 ```
 
 ## 9. Verdict file
@@ -640,8 +640,8 @@ verdict_lines <- c(
    "- Guardrail 1 digest of executed results verified at the end of this notebook; pre-registration hash re-checked.",
    "")
 
-valid_write_lines(verdict_lines, file.path(valid_dir, "v1_verdict.md"))
-cat("verdict written:", file.path(valid_dir, "v1_verdict.md"), "\n")
+valid_write_lines(verdict_lines, file.path(valid_dir, "v1", "v1_verdict.md"))
+cat("verdict written:", file.path(valid_dir, "v1", "v1_verdict.md"), "\n")
 ```
 
 ## 10. Close-out: executed results untouched

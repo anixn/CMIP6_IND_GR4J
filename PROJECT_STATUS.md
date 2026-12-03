@@ -72,25 +72,29 @@
 
 ## 6. Current session
 
-**Objective:** Bring the repository to Toolkit 3.1 record and layout discipline without changing
-any analysis.
+**Objective:** Reduce top-level clutter without touching the analysis layout, and make the two
+largest data folders self-describing.
 **Outcome:** Completed
-**Work completed:** Added `run_all.R` (single entry point), `PROJECT_STATUS.md`, `PRIOR_ART.md`,
-`docs/environment.txt` (exact environment export); rewrote `README.md` with the data inventory and
-layout mapping; archived superseded `QED_README.md` and `LOWFLOW_00_inventory.md`; removed 24 stale
-HTML renders (gitignored, regenerable).
-**Checks performed:** `run_all.R --list` and `--dry-run` parse and list 24 stages; no notebook,
-output table or result recomputed; md5 digest untouched.
+**Work completed:** Folded `research_plan/` and `Low-Flow-Profile/` into `docs/` (portfolio under
+`docs/`, 5-year roadmap under `docs/roadmap/`) and removed the emptied folders; added `docs/README.md`
+and `data_processed/README.md`; fixed the path references in `AGENTS.md`, `README.md`,
+`manuscript/paper.md` and `docs/PAPER_PORTFOLIO.md`; deleted the stale gitignored root render
+`VALID_20_perfect_model.html`; tracked `manuscript/archive/README.md`.
+**Checks performed:** `git status` shows the three moves as renames with no content change; the only
+stale references left are append-only `AGENT_LOG.md` history; both new indexes ASCII-checked; no
+protected notebook touched; `.protected_digest.csv` untouched.
 **Files changed:** See the latest entry in `RUN_SUMMARY.md`.
 **Problems and warnings:** The binding work package
 `D:\OneDrive\Desktop\hess_revision_work_package.md` is no longer at that path. Tasks B1, N2 and
-N1/N3/N4 cannot be started until it is restored or re-pointed.
+N1/N3/N4 cannot be started until it is restored or re-pointed. The 66 `agg_*.csv` (~4.5 GB) stay at
+the `data_processed/` root because `QED_00_setup.Rmd` pins that path and is protected.
 
 ## 7. Pending tasks
 
 | Priority | Task | Dependency / reason | Status |
 |---|---|---|---|
 | High | Finish V2: metrics pass, render `VALID_20_perfect_model.Rmd`, write `v2_verdict.md` | Producer running | In progress |
+| High | Group `data_processed/valid/` into `v1/`-`v4/` and update the `VALID_*` paths | V2 producer must finish first; about 40 path edits | Pending |
 | High | Restore or re-point `hess_revision_work_package.md` | File missing from its recorded path | Blocked |
 | High | Execute remaining work-package tasks B1, N2, N1/N3/N4 | Work package file | Pending |
 | Medium | Add the labelled `lme4` H4 sensitivity to the supplement | Spec v2 requires it as a labelled sensitivity | Pending |
@@ -98,8 +102,8 @@ N1/N3/N4 cannot be started until it is restored or re-pointed.
 
 ## 8. Next action
 
-Wait for `VALID_20_metrics.R` to finish, then render `VALID_20_perfect_model.Rmd` and review
-`data_processed/valid/v2_verdict.md`.
+Wait for `VALID_20_metrics.R` to finish, then render `VALID_20_perfect_model.Rmd`, review
+`data_processed/valid/v2_verdict.md`, and group `data_processed/valid/` by task.
 
 ## 9. Decisions and limitations
 
@@ -112,3 +116,4 @@ Wait for `VALID_20_metrics.R` to finish, then render `VALID_20_perfect_model.Rmd
 | 2026-12-03 | Superseded `QED_README.md` and `LOWFLOW_00_inventory.md` archived | Their content is superseded by the root README and the modules they describe | Kept under `docs/archive/` for provenance |
 | 2026-12-03 | `docs/environment.txt` is the exact environment export; no renv lockfile | R3 requires an exact export, not a specific tool | Regenerate when dependencies change |
 | 2026-12-03 | Validation producers stay separate from their notebooks | A full render exceeded the 60-minute window and lost a run | Producers are resumable and cached; `run_all.R` runs them before the render |
+| 2026-12-03 | Document folders `research_plan/` and `Low-Flow-Profile/` consolidated into `docs/` | They are documents, not analysis, and `docs/` is the mapped `05_documents/` | No code path changed; README mapping and all path references updated |

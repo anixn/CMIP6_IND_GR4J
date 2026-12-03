@@ -292,7 +292,7 @@ lag1_resolved <- conf[scenario == "lag1" & noise == 1.0]$share_correct >= 0.80
 ## 5. Model reproduction under the alternatives
 
 ```{r reproduction}
-model_lags <- data.table::fread(file.path(valid_dir, "v4_model_lags_alt.csv"),
+model_lags <- data.table::fread(file.path(valid_dir, "v4", "v4_model_lags_alt.csv"),
                                 colClasses = list(character = c("model", "catchment")))
 model_lags[, L_model := as.integer(L_model)]
 
@@ -316,13 +316,13 @@ print(data.table::dcast(by_model, model ~ acc + transform, value.var = "share")[
 ## 6. Write tables
 
 ```{r write}
-valid_write_csv(obs_lags, file.path(valid_dir, "v4_observed_lags_alt.csv"))
-valid_write_csv(lag_ci, file.path(valid_dir, "v4_lag_ci.csv"))
-valid_write_csv(conf, file.path(valid_dir, "v4_power_confusion.csv"))
-valid_write_csv(conf_mat, file.path(valid_dir, "v4_power_confusion_matrix.csv"))
-valid_write_csv(lowpass, file.path(valid_dir, "v4_power_lowpass.csv"))
-valid_write_csv(by_combo, file.path(valid_dir, "v4_reproduction_by_combo.csv"))
-valid_write_csv(by_model, file.path(valid_dir, "v4_reproduction_by_model.csv"))
+valid_write_csv(obs_lags, file.path(valid_dir, "v4", "v4_observed_lags_alt.csv"))
+valid_write_csv(lag_ci, file.path(valid_dir, "v4", "v4_lag_ci.csv"))
+valid_write_csv(conf, file.path(valid_dir, "v4", "v4_power_confusion.csv"))
+valid_write_csv(conf_mat, file.path(valid_dir, "v4", "v4_power_confusion_matrix.csv"))
+valid_write_csv(lowpass, file.path(valid_dir, "v4", "v4_power_lowpass.csv"))
+valid_write_csv(by_combo, file.path(valid_dir, "v4", "v4_reproduction_by_combo.csv"))
+valid_write_csv(by_model, file.path(valid_dir, "v4", "v4_reproduction_by_model.csv"))
 cat("tables written\n")
 ```
 
@@ -433,7 +433,7 @@ verdict_lines <- c(
    "- Guardrail 1 digest of executed results verified at the end of this notebook.",
    "")
 
-valid_write_lines(verdict_lines, file.path(valid_dir, "v4_verdict.md"))
+valid_write_lines(verdict_lines, file.path(valid_dir, "v4", "v4_verdict.md"))
 cat("verdict written\n")
 ```
 

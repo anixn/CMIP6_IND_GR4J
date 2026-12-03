@@ -1,0 +1,348 @@
+---
+title: "VALID 20 -- Perfect-model validation of the selection pipeline"
+subtitle: "Task V2 (hess_revision_work_package.md section 3) -- does the pipeline recover a known truth?"
+output:
+   html_document:
+      css: style_academic.css
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      comment = "#>")
+source("VALID_00_setup.R")
+suppressMessages(library(data.table))
+```
+
+# Notebook VALID_20 -- can the selection logic find a model it already knows?
+
+**Why this exists.** V1 tested the instrument against real observations and found the dry tercile
+two-sided. That leaves a separate question: does the *selection logic* -- EQM, GR4J/GR6J, the
+four-metric composite -- recover a model whose forcing is the truth, even where the real-world
+instrument is weak? V2 replaces the observations with a discharge simulated from a model's own
+corrected forcing, so the answer is known by construction.
+
+Two defects were found and corrected before any result was reported; both are documented in
+`v2_pre_registration_addendum_2.md`:
+
+1. the first implementation compared model simulations against **real observed discharge**, which
+   is not a pseudo-observation and cannot recover a synthetic truth;
+2. the EQM used a single annual quantile map, where the pipeline (`QED_20`) fits **per season**.
+
+The corrected EQM reproduces `qm_corrected` exactly (max absolute difference 0 over 223,524 cells,
+self-test in `VALID_20_compute.R`).
+
+## 0. Pre-registration gate
+
+```{r gate}
+prereg_path  <- valid_require_preregistration("v2")
+prereg_md5   <- valid_hash(prereg_path)
+add1 <- file.path(valid_dir, "v2", "v2_pre_registration_addendum_1.md")
+add2 <- file.path(valid_dir, "v2", "v2_pre_registration_addendum_2.md")
+add3 <- file.path(valid_dir, "v2", "v2_pre_registration_addendum_3.md")
+add1_md5 <- valid_hash(add1); add2_md5 <- valid_hash(add2); add3_md5 <- valid_hash(add3)
+cat("pre-registration:", basename(prereg_path), prereg_md5, "\n")
+cat("addendum 1      :", basename(add1), add1_md5, "\n")
+cat("addendum 2      :", basename(add2), add2_md5, "\n")
+cat("addendum 3      :", basename(add3), add3_md5, "\n")
+```
+
+## 1. Composite construction (identical to LOWFLOW_10)
+
+```{r composite-fn}
+kept <- c("logNSE", "lf_volume_bias", "dry_spell_bias", "mam7_bias")
+better_high <- c(logNSE = TRUE, lf_volume_bias = FALSE, dry_spell_bias = FALSE,
+                 mam7_bias = FALSE)
+
+build_composite <- function(long, struct) {
+   d <- long[structure == struct]
+   w <- data.table::dcast(d, catchment + candidate ~ metric, value.var = "value")
+   for (m in kept) {
+      dirv <- if (better_high[[m]]) -1 else 1
+      w[, paste0("rk_", m) := data.table::frank(dirv * get(m),
+                                                 ties.method = "average",
+                                                 na.last = "keep"), by = catchment]
+   }
+   w <- w[stats::complete.cases(w[, ..kept])]
+   w[, rank_mean := rowMeans(.SD), .SDcols = paste0("rk_", kept)]
+   agg <- w[, .(n_catch = data.table::uniqueN(catchment),
+                composite = mean(rank_mean)), by = candidate][order(composite)]
+   agg[, rank := seq_len(.N)]
+   list(wide = w, table = agg[])
+}
+
+# catchment bootstrap of the recovered rank
+boot_rank <- function(long, struct, target, B = valid_boot_n) {
+   w <- build_composite(long, struct)$wide
+   rows_by_catch <- split(seq_len(nrow(w)), w$catchment)
+   ids <- names(rows_by_catch); n <- length(ids)
+   out <- integer(B)
+   for (b in seq_len(B)) {
+      s <- sample.int(n, n, replace = TRUE)
+      idx <- unlist(rows_by_catch[s], use.names = FALSE)
+      dd <- w[idx]
+      dd[, copy_id := rep(seq_len(n), lengths(rows_by_catch[s]))]
+      for (m in kept) {
+         dirv <- if (better_high[[m]]) -1 else 1
+         dd[, paste0("rk_", m) := data.table::frank(dirv * get(m),
+                                                    ties.method = "average",
+                                                    na.last = "keep"),
+            by = .(catchment, copy_id)]
+      }
+      dd[, rank_mean := rowMeans(.SD), .SDcols = paste0("rk_", kept)]
+      agg <- dd[, .(composite = mean(rank_mean)), by = candidate][order(composite)]
+      agg[, rank := seq_len(.N)]
+      out[b] <- agg[candidate == target]$rank
+   }
+   out
+}
+```
+
+## 2. Load the V2 outputs
+
+```{r load}
+rd <- function(f) data.table::fread(file.path(valid_dir, "v2", f),
+   colClasses = list(character = c("catchment", "candidate", "truth", "structure")))
+control <- rd("v2_control_metrics.csv")
+rec_control <- rd("v2_recovery_control.csv")
+rec_sham    <- rd("v2_sham.csv")
+rec_noise   <- rd("v2_noise_ranks.csv")
+rec_terc    <- rd("v2_recovery_terciles.csv")
+
+control[, value := as.numeric(value)]
+cat("control rows:", nrow(control), "| truths:", uniqueN(control$truth),
+    "| candidates:", uniqueN(control$candidate),
+    "| catchments:", uniqueN(control$catchment), "\n")
+valid_claim_n(uniqueN(control$catchment), "h1_composite", "V2 roster")
+stopifnot(nrow(control) == 3L * 22L * 78L * 2L * 5L)
+```
+
+## 3. Positive control: the truth must win, and that is not evidence of power
+
+```{r control}
+print(rec_control[order(structure, recovered_rank)])
+
+cat("\nchance baselines: rank 11.5 of 22, pair statistic 0.5\n")
+cat("control is perfect by construction: the truth candidate is driven by the very",
+    "forcing that generated the pseudo-observed discharge.\n")
+```
+
+## 4. Sham test -- metrics permuted within catchment across candidates
+
+```{r sham}
+set.seed(valid_seed)
+sham_metrics <- data.table::copy(control)
+sham_metrics[, value := sample(value), by = .(truth, structure, catchment, metric)]
+
+rec_sham_nb <- data.table::rbindlist(lapply(unique(control$truth), function(t) {
+   data.table::rbindlist(lapply(c("GR4J", "GR6J"), function(st) {
+      bc <- build_composite(sham_metrics[truth == t], st)
+      data.table::data.table(truth = t, structure = st,
+                             recovered_rank = bc$table[candidate == t]$rank)
+   }))
+}))
+print(rec_sham_nb[order(structure, truth)])
+
+# the script's sham and the notebook's sham must be the same permutation
+stopifnot(all(merge(rec_sham, rec_sham_nb,
+                    by = c("truth", "structure"))$recovered_rank.x ==
+              merge(rec_sham, rec_sham_nb,
+                    by = c("truth", "structure"))$recovered_rank.y))
+
+sham_boot <- data.table::rbindlist(lapply(c("GR4J", "GR6J"), function(st) {
+   valid_boot_begin()
+   b <- boot_rank(sham_metrics[truth == "NorESM2-MM"], st, "NorESM2-MM")
+   data.table::data.table(structure = st,
+                          lo = as.integer(quantile(b, 0.025)),
+                          med = as.integer(median(b)),
+                          hi = as.integer(quantile(b, 0.975)),
+                          covers_chance = (11.5 >= quantile(b, 0.025) &&
+                                           11.5 <= quantile(b, 0.975)))
+}))
+cat("\ncatchment bootstrap of the sham rank (NorESM2-MM), 1,000 resamples:\n")
+print(sham_boot)
+```
+
+## 5. Power supplement -- observation noise on the pseudo-observation
+
+```{r noise}
+noise_sum <- rec_noise[, .(n = .N,
+                           median_rank = as.numeric(median(recovered_rank)),
+                           q05 = as.numeric(quantile(recovered_rank, 0.05)),
+                           q95 = as.numeric(quantile(recovered_rank, 0.95)),
+                           share_rank1 = mean(recovered_rank == 1),
+                           share_top5 = mean(recovered_rank <= 5),
+                           median_pair = as.numeric(median(pair_stat))),
+                       by = .(truth, structure, level)][order(structure, truth, level)]
+print(noise_sum)
+cat("\nclipped negative pseudo-observations (should be 0):",
+    sum(unique(rec_noise[, .(truth, structure, level, seed, n_clipped)])$n_clipped), "\n")
+```
+
+## 6. Aridity terciles (control)
+
+```{r terciles}
+print(rec_terc[order(structure, truth, tercile)])
+```
+
+## 7. Write tables
+
+```{r write}
+valid_write_csv(noise_sum, file.path(valid_dir, "v2", "v2_noise_summary.csv"))
+cat("summary written\n")
+```
+
+## 8. Verdict
+
+```{r verdict}
+fmt <- function(x, d = 2) formatC(x, format = "f", digits = d)
+strong <- "NorESM2-MM"
+
+ctrl_ok <- all(rec_control$recovered_rank == 1L)
+sham_mid <- rec_sham_nb[truth == strong & structure == "GR4J"]$recovered_rank
+sham_collapses <- isTRUE(sham_boot[structure == "GR4J"]$covers_chance)
+
+# pre-registered pass rule (v2_pre_registration.md section 7): PASS needs the
+# control recovery and a sham interval covering chance; PARTIAL when one leg
+# holds; FAIL when neither does.
+verdict_word <- if (ctrl_ok && sham_collapses) {
+   "PASS"
+} else if (ctrl_ok || sham_collapses) {
+   "PARTIAL"
+} else {
+   "FAIL"
+}
+
+pw <- noise_sum[truth == strong & structure == "GR4J"]
+pw10 <- pw[level == 0.10]
+pw20 <- pw[level == 0.20]
+power_word <- if (pw10$share_rank1 >= 0.8) {
+   "strong"
+} else if (pw10$median_rank <= 5) {
+   "moderate"
+} else {
+   "weak"
+}
+
+ctrl_lines <- c(
+   "| truth | structure | recovered rank | pair statistic |",
+   "|---|---|---:|---:|",
+   sprintf("| %s | %s | %d | %s |", rec_control$truth, rec_control$structure,
+           rec_control$recovered_rank, fmt(rec_control$pair_stat, 3)))
+
+sham_lines <- c(
+   "| truth | structure | sham recovered rank |",
+   "|---|---|---:|",
+   sprintf("| %s | %s | %d |", rec_sham_nb$truth, rec_sham_nb$structure,
+           rec_sham_nb$recovered_rank))
+
+noise_lines <- c(
+   "| truth | structure | noise sd | seeds | median rank | 5-95 % | P(rank 1) | P(top-5) |",
+   "|---|---|---:|---:|---:|---|---:|---:|",
+   sprintf("| %s | %s | %s | %d | %s | %d-%d | %s | %s |", noise_sum$truth,
+           noise_sum$structure, fmt(noise_sum$level, 2), noise_sum$n,
+           fmt(noise_sum$median_rank, 1), noise_sum$q05, noise_sum$q95,
+           fmt(noise_sum$share_rank1, 2), fmt(noise_sum$share_top5, 2)))
+
+terc_lines <- c(
+   "| truth | structure | tercile | catchments | recovered rank |",
+   "|---|---|---|---:|---:|",
+   sprintf("| %s | %s | %s | %d | %d |", rec_terc$truth, rec_terc$structure,
+           rec_terc$tercile, rec_terc$n_catch, rec_terc$recovered_rank))
+
+verdict_lines <- c(
+   "# V2 verdict -- perfect-model validation of the selection pipeline",
+   "",
+   sprintf("**Date:** %s | task V2 (hess_revision_work_package.md section 3) | pre-registration `%s` (md5 `%s`), addendum 1 (md5 `%s`), addendum 2 (md5 `%s`), addendum 3 (md5 `%s`).",
+           format(Sys.time(), "%Y-%m-%d %H:%M:%S"), basename(prereg_path),
+           prereg_md5, add1_md5, add2_md5, add3_md5),
+   "",
+   sprintf("**Verdict: %s on the pre-registered rule, with the power leg reported separately (power: %s).**",
+           verdict_word, power_word),
+   "",
+   "## 1. Positive control",
+   "",
+   "Pseudo-observed discharge is the discharge simulated from the truth forcing with the frozen",
+   "parameters. The truth candidate is therefore perfect by construction, so the control certifies",
+   "**the construction** -- sign of the metrics, per-catchment ranking, aggregation, absence of",
+   "leakage -- and is not evidence that the pipeline can pick a truth it cannot reproduce.",
+   "",
+   ctrl_lines,
+   "",
+   if (ctrl_ok)
+      "All three truths are recovered at rank 1 in both structures, as they must be. The composite is built correctly."
+   else
+      "At least one truth is NOT recovered at rank 1, which would mean the composite itself is mis-built and every downstream ranking claim is suspect.",
+   "",
+   "## 2. Sham test (metrics permuted within catchment across candidates)",
+   "",
+   sham_lines,
+   "",
+   sprintf("The strong truth's sham rank is %d of 22 against a chance rank of 11.5; the catchment bootstrap of the sham rank is %d-%d and %s the chance rank. %s",
+           sham_mid, sham_boot[structure == "GR4J"]$lo, sham_boot[structure == "GR4J"]$hi,
+           if (sham_collapses) "covers" else "does not cover",
+           if (sham_collapses) {
+              "The sham therefore collapses to chance; the pre-registered rule's sham leg is satisfied and there is no evidence that the recovery is mechanical."
+           } else {
+              "The sham does not collapse to chance; the pre-registered rule then returns PARTIAL and the verdict says so."
+           }),
+   "",
+   "## 3. Power supplement (observation noise, addenda 2 and 3)",
+   "",
+   "Per-catchment multiplicative AR(1) noise (phi = 0.7) on the pseudo-observed discharge, 10 seeds per level, 78-catchment roster (addendum 3).",
+   "This is the only arm in which the truth is not perfect, so it is the only arm that measures power.",
+   "",
+   noise_lines,
+   "",
+   sprintf("At 10 %% noise the strong truth is recovered at rank 1 in %s of seeds and inside the top 5 in %s; median rank %s. At 20 %% noise the rank-1 share is %s and the median rank is %s. %s",
+           fmt(pw10$share_rank1, 2), fmt(pw10$share_top5, 2), fmt(pw10$median_rank, 1),
+           fmt(pw20$share_rank1, 2), fmt(pw20$median_rank, 1),
+           if (pw20$share_rank1 >= 0.8) {
+              "Recovery does not degrade over the tested range, so the power statement is 'strong' at every level rather than a claim about how it falls with error."
+           } else {
+              "Recovery degrades as the error grows, and the power statement is 'strong' only where the rank-1 share stays high."
+           }),
+   "",
+   "## 4. Stratification by aridity tercile (control)",
+   "",
+   terc_lines,
+   "",
+   "## 5. Consequence for the manuscript",
+   "",
+   "Three statements, kept separate because they answer different questions:",
+   "",
+   sprintf("1. **Construction is %s.** The composite recovers a perfect candidate at rank 1 for all 3 truths x 2 structures, and the sham %s to chance. %s",
+           if (ctrl_ok) "certified" else "NOT certified",
+           if (sham_collapses) "collapses" else "does not collapse",
+           if (ctrl_ok && sham_collapses) {
+              "There is no sign error, no aggregation error and no leakage in the selection logic."
+           } else {
+              "The pre-registered rule returns PARTIAL, and the verdict must say which leg failed."
+           }),
+   sprintf("2. **Power against the tested noise model is %s.** With 10 %% per-catchment AR(1) noise the strong truth is first in %s of seeds; at 20 %% it is first in %s. This is a bounded statement: it covers AR(1) noise (phi = 0.7) on the 78-catchment roster, not arbitrary observational error.",
+           power_word, fmt(pw10$share_rank1, 2), fmt(pw20$share_rank1, 2)),
+   sprintf("3. **The main arm is a control, not a result.** Reporting rank 1 from the noise-free arm as evidence of recovery would be circular, and the manuscript must not do it."),
+   "",
+   "## 6. Reproduction",
+   "",
+   "- Self-test: the seasonal EQM reproduces `qm_corrected` with max absolute difference 0 over 223,524 cells.",
+   "- Series: `VALID_20_compute.R series` -- 3 truths x 22 candidates x 78 catchments x 2 structures = 10,296 simulations, 8.5 min on 4 workers, cached per (truth, candidate).",
+   sprintf("- Metrics: `VALID_20_metrics.R` -- control %d rows; noise %d rows over 3 levels x 10 seeds x 3 truths x 2 structures.",
+           nrow(control), nrow(rec_noise)),
+   "- Noise: per-catchment AR(1) (phi = 0.7) on the 78-catchment roster; `v2_pre_registration_addendum_3.md` records the generator defect and the 60-vs-78 deviation.",
+   "- Guardrail 1 digest of executed results verified at the end of this notebook.",
+   "")
+
+valid_write_lines(verdict_lines, file.path(valid_dir, "v2", "v2_verdict.md"))
+cat("verdict written\n")
+```
+
+## 9. Close-out
+
+```{r closeout}
+valid_digest_check()
+stopifnot(identical(valid_hash(prereg_path), prereg_md5))
+stopifnot(identical(valid_hash(add1), add1_md5))
+stopifnot(identical(valid_hash(add2), add2_md5))
+stopifnot(identical(valid_hash(add3), add3_md5))
+cat("pre-registration and all three addenda unchanged\n")
+```

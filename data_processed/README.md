@@ -17,7 +17,7 @@ tracked. See `.gitignore` for the exclusions.
 | `prop/` | SPI/SRI propagation lags and `h3_verdict.md` | `PROP_*` |
 | `decomp/` | H4 ANOVA cells and `h4_verdict.md` | `DECOMP_*` |
 | `bench/` | H5 LSTM benchmark and `h5_verdict.md` | `BENCH_*` |
-| `valid/` | Validation spine V1-V4: pre-registration, outputs, verdict | `VALID_*` |
+| `valid/` | Validation spine V1-V4, one folder per task (`v1/`-`v4/`), plus the guardrail registry | `VALID_*` |
 | `logs/` | Machine-readable exclusion and provenance logs | all modules |
 
 ## Why the aggregate CSVs sit at this level

@@ -7,6 +7,24 @@
 
 <!-- Newest run first. Keep failed and partial runs. -->
 
+## 2026-12-03 13:58 — Group the validation spine by task
+
+**Command:** folder moves plus path edits; `Rscript` parse check and a path-existence check over all `VALID_*` modules
+
+**Result:** Completed for V1/V3/V4 and the V2 metadata; the V2 metric CSVs move when the producer exits
+
+**Inputs / configuration:** `data_processed/valid/` (46 tracked files); no statistic recomputed
+
+**Outputs changed:** `data_processed/valid/{v1,v2,v3,v4}/` created; 11 V1, 14 V3, 10 V4 files and the four V2 pre-registration documents moved into their task folder; V3/V4/V2 caches moved under their task folder; `VALID_00_setup.R` (`valid_prereg_path` now resolves to `valid/<task>/`, and the writers create the directory), `VALID_10`, `VALID_20_*`, `VALID_30_*`, `VALID_40_*` paths updated at about 40 call sites; `.gitignore` cache paths updated; `data_processed/valid/README.md` and `data_processed/README.md` describe the new layout
+
+**Checks:** all ten `VALID_*` R/Rmd files parse (`knitr::purl` + `parse`); every `file.path(valid_dir, "vN", ...)` reference for V1/V3/V4 resolves on disk; the only unresolved paths are the V2 outputs still being written by the running producer; no protected notebook touched; `.protected_digest.csv` untouched
+
+**Key results:** the `data_processed/valid/` root now holds only `README.md`, `valid_00_guardrails.md` and `.protected_digest.csv`; each task is self-contained.
+
+**Warnings / incomplete work:** The V2 producer (PID 17748) writes `v2_*.csv` to the old root path until it exits; those files and the `.v2_raw`/`.v2_series` caches are moved immediately afterwards, then the notebook is re-rendered. The `Tee-Object` log stayed at the old cache path because the file handle was open; it moves with the cache.
+
+**Next action:** On producer exit, move the V2 CSVs and caches, render `VALID_20_perfect_model.Rmd`, review `v2_verdict.md`.
+
 ## 2026-12-03 13:43 — Document consolidation and folder indexes
 
 **Command:** `git mv` moves plus documentation; no analysis re-run

@@ -14,7 +14,7 @@ source("VALID_00_setup.R")
 suppressMessages(library(data.table))
 suppressMessages(library(MASS))
 
-cache_dir <- file.path(valid_dir, ".v4_model_cache")
+cache_dir <- file.path(valid_dir, "v4", ".v4_model_cache")
 dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
 
 qm_corr_dir <- file.path(valid_root, "data_processed", "qed", "qm_corrected")
@@ -195,7 +195,7 @@ cat("assembled:", nrow(model_lags), "lag rows | models",
 print(model_lags[, .(n = .N, n_na = sum(is.na(L_model))),
                  by = .(acc, transform)][order(acc, transform)])
 
-valid_write_csv(model_lags, file.path(valid_dir, "v4_model_lags_alt.csv"))
+valid_write_csv(model_lags, file.path(valid_dir, "v4", "v4_model_lags_alt.csv"))
 if (nrow(fails)) {
    fails[, catchment := ids[rep(seq_along(all_res),
                                 vapply(all_res, function(x) nrow(x$fails), integer(1)))]]

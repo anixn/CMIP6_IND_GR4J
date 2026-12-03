@@ -18,7 +18,7 @@ source("VALID_00_setup.R")
 suppressMessages(library(airGR))
 suppressMessages(library(data.table))
 
-cache_dir <- file.path(valid_dir, ".v3_arm_cache")
+cache_dir <- file.path(valid_dir, "v3", ".v3_arm_cache")
 dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
 
 ## ---- constants (identical to VALID_30_differential_split.Rmd) --------------
@@ -314,8 +314,8 @@ if (nrow(arm_metrics) == 0)
 print(arm_metrics[, .(n_catch = data.table::uniqueN(catchment),
                       n_rows = .N), by = arm][order(arm)])
 
-valid_write_csv(arm_metrics, file.path(valid_dir, "v3_arm_metrics_long.csv"))
-valid_write_csv(year_classes, file.path(valid_dir, "v3_year_classes.csv"))
+valid_write_csv(arm_metrics, file.path(valid_dir, "v3", "v3_arm_metrics_long.csv"))
+valid_write_csv(year_classes, file.path(valid_dir, "v3", "v3_year_classes.csv"))
 
 excl_path <- file.path(valid_log_dir, "VALID_30_exclusions.csv")
 if (nrow(fails) && "arm" %in% names(fails)) {

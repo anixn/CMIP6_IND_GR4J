@@ -255,12 +255,12 @@ caches one RDS per catchment under `data_processed/valid/.v3_arm_cache/` and res
 from the cache, so an interrupted job neither loses work nor double-counts.
 
 ```{r read-arms}
-arm_fp <- file.path(valid_dir, "v3_arm_metrics_long.csv")
+arm_fp <- file.path(valid_dir, "v3", "v3_arm_metrics_long.csv")
 valid_require_files(arm_fp, "VALID_30")
 arm_metrics <- data.table::fread(arm_fp, colClasses = list(character = "catchment"))
 arm_metrics[, value := as.numeric(value)]
 arm_metrics[, kge_valid := as.numeric(kge_valid)]
-year_classes <- data.table::fread(file.path(valid_dir, "v3_year_classes.csv"),
+year_classes <- data.table::fread(file.path(valid_dir, "v3", "v3_year_classes.csv"),
                                   colClasses = list(character = "catchment"))
 cat("arm metric rows:", nrow(arm_metrics),
     "| catchments:", data.table::uniqueN(arm_metrics$catchment), "\n")
@@ -537,18 +537,18 @@ print(ne_sum)
 ## 10. Write tables
 
 ```{r write}
-valid_write_csv(kge_arm, file.path(valid_dir, "v3_kge_by_arm.csv"))
-valid_write_csv(lnse_arm, file.path(valid_dir, "v3_lognse_by_arm.csv"))
-valid_write_csv(div_arms, file.path(valid_dir, "v3_divergence_by_arm.csv"))
-valid_write_csv(gr_arms, file.path(valid_dir, "v3_guardrail_conditions.csv"))
-valid_write_csv(arm_metrics, file.path(valid_dir, "v3_arm_metrics_long.csv"))
-valid_write_csv(year_classes, file.path(valid_dir, "v3_year_classes.csv"))
-valid_write_csv(share_dry, file.path(valid_dir, "v3_national_drought_share_by_month.csv"))
-valid_write_csv(nat_months, file.path(valid_dir, "v3_national_drought_months.csv"))
-valid_write_csv(episodes, file.path(valid_dir, "v3_drought_episodes.csv"))
-valid_write_csv(events, file.path(valid_dir, "v3_drought_events.csv"))
-valid_write_csv(ev_sum, file.path(valid_dir, "v3_event_summary.csv"))
-valid_write_csv(ne_sum, file.path(valid_dir, "v3_nonevent_summary.csv"))
+valid_write_csv(kge_arm, file.path(valid_dir, "v3", "v3_kge_by_arm.csv"))
+valid_write_csv(lnse_arm, file.path(valid_dir, "v3", "v3_lognse_by_arm.csv"))
+valid_write_csv(div_arms, file.path(valid_dir, "v3", "v3_divergence_by_arm.csv"))
+valid_write_csv(gr_arms, file.path(valid_dir, "v3", "v3_guardrail_conditions.csv"))
+valid_write_csv(arm_metrics, file.path(valid_dir, "v3", "v3_arm_metrics_long.csv"))
+valid_write_csv(year_classes, file.path(valid_dir, "v3", "v3_year_classes.csv"))
+valid_write_csv(share_dry, file.path(valid_dir, "v3", "v3_national_drought_share_by_month.csv"))
+valid_write_csv(nat_months, file.path(valid_dir, "v3", "v3_national_drought_months.csv"))
+valid_write_csv(episodes, file.path(valid_dir, "v3", "v3_drought_episodes.csv"))
+valid_write_csv(events, file.path(valid_dir, "v3", "v3_drought_events.csv"))
+valid_write_csv(ev_sum, file.path(valid_dir, "v3", "v3_event_summary.csv"))
+valid_write_csv(ne_sum, file.path(valid_dir, "v3", "v3_nonevent_summary.csv"))
 cat("tables written\n")
 ```
 
@@ -688,7 +688,7 @@ verdict_lines <- c(
    "- Guardrail 1 digest of executed results verified at the end of this notebook; pre-registration hash re-checked.",
    "")
 
-valid_write_lines(verdict_lines, file.path(valid_dir, "v3_verdict.md"))
+valid_write_lines(verdict_lines, file.path(valid_dir, "v3", "v3_verdict.md"))
 cat("verdict written\n")
 ```
 
