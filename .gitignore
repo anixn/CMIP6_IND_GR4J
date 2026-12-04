@@ -85,3 +85,13 @@ data_processed/valid/v4/.v4_model_cache/
 data_processed/valid/v2/.v2_raw/
 data_processed/valid/v2/.v2_series/
 data_processed/valid/v2/.v2_discarded/
+
+# ---- STRUCT_* bulk per-cell tables: 11,520 cells x 5 indicators of monthly ----
+# ---- discharge, ~92 MB; regenerate with STRUCT_20_project.R + --------------
+# ---- STRUCT_30_decompose.R.  The small share/gradient/controls/LOO tables, ---
+# ---- the calibrated parameter sets and the exclusion logs stay tracked.  ----
+data_processed/struct/input_metrics_struct*.csv
+data_processed/struct/variance_shares_4struct*.csv
+data_processed/struct/cache*/
+data_processed/struct/one*/
+data_processed/struct/struct_calib_summary_*shard*.csv

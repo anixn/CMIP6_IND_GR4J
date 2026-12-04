@@ -6,19 +6,32 @@
 **Target width:** 160 mm (A4 text width at 2.5 cm margins; the compiled PDF uses 2.3 cm)
 **Standard:** Toolkit 3.1 (`00_project-info/standards/FIGURES.md`)
 
-One producer, one style: `manuscript/figures/make_figures.R` writes every data
-figure using `manuscript/figures/theme_academic.R`. The three conceptual
-flowcharts (fig00, fig01, fig02) are the exception: they are Mermaid sources in
-`manuscript/figures/flowcharts/`, rendered by Pele (pele.run) through
+> **Current set (4 Dec 2026) — read this first.** The manuscript carries nine
+> figures: `figM1`–`figM4` (method schematics) and `figS1`–`figS5` (results),
+> produced by `manuscript/figures/make_figures_method.R` and
+> `manuscript/figures/make_figures_struct.R`. Their register is the
+> [Current figure set](#current-figure-set-4-dec-2026-single-objective-manuscript)
+> section at the end of this file. Everything from here to that section
+> documents the withdrawn four-objective manuscript: its figures
+> (`fig00`–`fig10`), its producer `make_figures.R` and its Mermaid flowcharts
+> moved to `07_archive/2026-12-04_withdrawn-four-objective-manuscript/` on
+> 4 Dec 2026 and are kept for audit only. Nothing in `manuscript/` reads them.
+
+In the withdrawn set, one producer wrote every data figure:
+`manuscript/figures/make_figures.R` (now archived) using
+`manuscript/figures/theme_academic.R` (still current, shared by all three
+producers). Its three conceptual flowcharts (fig00, fig01, fig02) were the
+exception: Mermaid sources rendered by Pele (pele.run) through
 `flowcharts/render_pele.R`, with rounded nodes and `curve: step` connectors
 (3 Dec 2026). No figure is edited by hand and no number in an annotation is
 typed into plotting code — data figures read saved result tables in
-`data_processed/`, the H1/H3 statistics are parsed from the verdict files that
-own them, and the flowchart counts are stated in §4.3/§5.5.
+`data_processed/`, and statistics are parsed from the result files that own
+them.
 
 ```r
-Rscript manuscript/figures/make_figures.R              # all eight figures
-Rscript manuscript/figures/make_figures.R fig05        # one figure
+Rscript manuscript/figures/make_figures_method.R        # figM1-figM4
+Rscript manuscript/figures/make_figures_struct.R        # figS1-figS5
+Rscript manuscript/figures/make_figures_method.R figM3  # one figure
 ```
 
 Each run writes a vector PDF (cairo, fonts outlined by showtext) and a 300-dpi
@@ -32,20 +45,24 @@ Status: `draft` → `review` → `final`. Versions use `v001`, `v002`, … .
 
 | Fig | File stem | Type | Message | Source script / path | Input data | Size (mm) | Status / version | Updated |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `fig01_framework` | conceptual | Low-flow skill, not forcing skill, decides the shortlist: two stages feed five parallel hypothesis gates that converge on the projection substrate. | `flowcharts/fig01_framework.mmd` via `flowcharts/render_pele.R` | Counts stated in §4.3/§5.5 of `manuscript/paper.md` | 160 × 104 | final v002 | 2026-12-03 |
+| 1 | `fig01_framework` | conceptual | Low-flow skill, not forcing skill, decides the shortlist: two stages feed five parallel hypothesis gates that converge on the projection substrate. | `flowcharts/fig01_framework.mmd` via `flowcharts/render_pele.R` | Counts stated in the Results of `manuscript/paper.tex` | 160 × 104 | final v002 | 2026-12-03 |
 | 2 | `fig02_dataflow` | conceptual | The projection substrate and the observation roster are separate tracks, and every roster number is exact (472 → 242 → 192 → 172/78/167). | `flowcharts/fig02_left_substrate.mmd` + `fig02_right_roster.mmd` via `flowcharts/render_pele.R` | Acquisition, simulation and roster counts (§4.3) | 160 × 183 | final v002 | 2026-12-03 |
-| 3 | `fig03_h1_rank_divergence` | data | Forcing-skill rank and low-flow-skill rank are orthogonal (ρ = −0.027), so one-stage forcing selection cannot stand in for low-flow selection. | `manuscript/figures/make_figures.R` (fig03) | `data_processed/lowflow/h1_rank_pairs.csv`, `lowflow/h1_verdict.md` | 160 × 100 | final v001 | 2026-12-02 |
-| 4 | `fig04_h2_structural_divergence` | data | GR4J and GR6J diverge on low-flow bias, most in dry catchments, while whole-flow logNSE stays inside the materiality band. | `manuscript/figures/make_figures.R` (fig04) | `data_processed/gr6j/struct_metrics.csv` | 160 × 185 | final v001 | 2026-12-02 |
-| 5 | `fig05_h3_propagation` | data | Every model reproduces the observed 0–1-month propagation lag, yet forcing rank does not predict that reproduction (ρ = −0.350). | `manuscript/figures/make_figures.R` (fig05) | `data_processed/prop/observed_lags.csv`, `prop/prop_model_scores.csv`, `prop/h3_verdict.md` | 160 × 185 | final v001 | 2026-12-02 |
-| 6 | `fig06_h5_lstm_win_rates` | data | The benchmark LSTM wins low-flow magnitudes but loses drought-duration fidelity (0.39). | `manuscript/figures/make_figures.R` (fig06) | `data_processed/bench/h5_lstm_win_rates_pooled.csv` | 160 × 105 | final v001 | 2026-12-02 |
-| 7 | `fig07_h4_variance_decomposition` | data | Structure owns up to 62 % of projected low-flow variance and exceeds GCM choice in dry catchments, while the bias-correction tail policy is negligible. | `manuscript/figures/make_figures.R` (fig07) | `data_processed/decomp/variance_shares.csv` | 160 × 180 | final v001 | 2026-12-02 |
-| 8 | `fig08_roster_map` | data (spatial) | The 192-catchment analysis roster is spatially structured: dry catchments cluster in the Deccan interior and northwest, wet catchments in the Western Ghats, the northeast and the coastal deltas. | `manuscript/figures/make_figures.R` (fig08) | `data_raw/catchments/merged/all_catchments.shp`, `data_processed/gr6j/struct_metrics.csv` | 160 × 150 | final v001 | 2026-12-03 |
+| 4 | `fig03_h1_rank_divergence` | data | Forcing-skill rank and low-flow-skill rank are orthogonal (ρ = −0.027), so one-stage forcing selection cannot stand in for low-flow selection. | `manuscript/figures/make_figures.R` (fig03) | `data_processed/lowflow/h1_rank_pairs.csv`, `lowflow/h1_verdict.md` | 160 × 100 | final v001 | 2026-12-02 |
+| 6 | `fig04_h2_structural_divergence` | data | GR4J and GR6J diverge on low-flow bias, most in dry catchments, while whole-flow logNSE stays inside the materiality band. | `manuscript/figures/make_figures.R` (fig04) | `data_processed/gr6j/struct_metrics.csv` | 160 × 185 | final v001 | 2026-12-02 |
+| 7 | `fig05_h3_propagation` | data | Every model reproduces the observed 0–1-month propagation lag, yet forcing rank does not predict that reproduction (ρ = −0.350). | `manuscript/figures/make_figures.R` (fig05) | `data_processed/prop/observed_lags.csv`, `prop/prop_model_scores.csv`, `prop/h3_verdict.md` | 160 × 185 | final v001 | 2026-12-02 |
+| 9 | `fig06_h5_lstm_win_rates` | data | The benchmark LSTM wins low-flow magnitudes but loses drought-duration fidelity (0.39). | `manuscript/figures/make_figures.R` (fig06) | `data_processed/bench/h5_lstm_win_rates_pooled.csv` | 160 × 105 | final v001 | 2026-12-02 |
+| 8 | `fig07_h4_variance_decomposition` | data | Structure owns up to 62 % of projected low-flow variance and exceeds GCM choice in dry catchments, while the bias-correction tail policy is negligible. | `manuscript/figures/make_figures.R` (fig07) | `data_processed/decomp/variance_shares.csv` | 160 × 180 | final v001 | 2026-12-02 |
+| 3 | `fig08_lowflow_atlas` | data (spatial) | Four-panel atlas: study extent and roster, the aridity gradient, the structure share of projected Q95 variance, and the GR6J–GR4J divergence class; polygons are painted largest-first so small catchments stay visible. | `manuscript/figures/make_figures.R` (fig08) | `data_raw/catchments/merged/all_catchments.shp`, CAMELS-IND attributes, `data_processed/gr6j/struct_metrics.csv`, `decomp/variance_shares.csv` | 160 × 182 | final v001 | 2026-12-03 |
+| 5 | `fig09_lowflow_regime` | data | Flow-duration curves and the dry-season cycle: the observed dry-tercile stream reaches zero where every simulated curve keeps water, and GR6J sits below GR4J in the dry tail. | `manuscript/figures/make_figures.R` (fig09) | `data_processed/lowflow/series/`, `data_processed/gr6j/series/` | 160 × 96 | final v001 | 2026-12-03 |
+| 10 | `fig10_verification` | data | Four verification outcomes: dry-tercile skill spans zero, the truth model is recovered at rank 1 while the sham scatters, the divergence sign flips with the calibration arm, and the lag estimator loses power at 1 month. | `manuscript/figures/make_figures.R` (fig10) | `data_processed/valid/v1`–`v4` | 160 × 150 | final v001 | 2026-12-03 |
 | — | `fig00_graphical_abstract` | conceptual | The one-sentence story: the ranks diverge, structure owns the variance, the tail policy does not. | `flowcharts/fig00_graphical_abstract.mmd` via `flowcharts/render_pele.R` | Verdicts of §5.1, §5.5 | 160 × 34 | final v002 | 2026-12-03 |
 
-Figure numbers follow citation order in the manuscript: §5.4 (H5) precedes
-§5.5 (H4), so H5 is Figure 6 and H4 is Figure 7. The roster map is cited in the
-validation section §5.6, so it is Figure 8. The graphical abstract is
-unnumbered and is not referenced in the text.
+Figure numbers follow citation order in the manuscript: the atlas opens the
+Results (Figure 3), the regime figure sits in the rank-divergence subsection
+(Figure 5), the decomposition follows the structural divergence (Figure 8), the
+benchmark follows it (Figure 9), and the verification figure closes the results
+(Figure 10). The graphical abstract is unnumbered and is not referenced in the
+text.
 
 Superseded on 2 Dec 2026: `manuscript/figures/FIGURES.md` (old pele/Mermaid
 pipeline) and `manuscript/figures/TYPOGRAPHY_SPEC.md` (10 pt scheme, bold axis
@@ -70,7 +87,7 @@ each owning a different figure class.
   catchments, 22 models, 14 GCMs × 4 SSPs) are the roster numbers of §4.3.
 - **Palette:** Academic Slate fills `#D8E8E5`, `#DCE5F0`, `#E5E0EF`, `#F2E7CE`,
   `#EBDDD9`, `#D9E8DE`; borders `#34495E`; connectors `#718096`.
-- **Caption draft:** see Figure 1 in `manuscript/paper.md`.
+- **Caption draft:** authoritative caption in `manuscript/paper.tex` (Figure 1).
 - **Final check:** 2 Dec 2026; RUN_SUMMARY entry "manuscript reorganisation".
 
 ## Detail block — Fig. 2 (data flow and roster)
@@ -84,10 +101,10 @@ each owning a different figure class.
   runs, 622,080 metric rows, 11,514/11,520 decomposed cells — all stated in
   §4.3 and §5.5.
 - **Palette:** as Fig. 1.
-- **Caption draft:** see Figure 2 in `manuscript/paper.md`.
+- **Caption draft:** authoritative caption in `manuscript/paper.tex` (Figure 2).
 - **Final check:** 2 Dec 2026.
 
-## Detail block — Fig. 5 (H3 propagation)
+## Detail block - Fig. 7 (H3 propagation)
 
 - **Panels:** a.) histogram of observed SPI-12 → SRI-12 lags (n = 167);
   b.) dot-and-stem plot of per-model propagation share against the
@@ -99,10 +116,10 @@ each owning a different figure class.
   (median 1); share range 0.909–0.962; ρ(forcing rank, share) = −0.350, parsed
   from `data_processed/prop/h3_verdict.md`, not typed.
 - **Palette:** greyscale only (bars `#636363`, ink `#282828`).
-- **Caption draft:** see Figure 5 in `manuscript/paper.md`.
+- **Caption draft:** authoritative caption in `manuscript/paper.tex` (Figure 7).
 - **Final check:** 2 Dec 2026.
 
-## Detail block — Fig. 7 (H4 variance decomposition)
+## Detail block - Fig. 8 (H4 variance decomposition)
 
 - **Panels:** five facets (Q95, 7-day minimum, low-tail ratio, dry-spell days,
   mean flow), each with three aridity-tercile bars. No panel letters: the
@@ -118,24 +135,53 @@ each owning a different figure class.
   tail policy `#E69F00`); interactions are pale tints of the same families, so
   lightness double-encodes main effect vs interaction. Stack order
   (GCM, structure, tail, interactions) is stable, and the legend follows it.
-- **Caption draft:** see Figure 7 in `manuscript/paper.md`.
+- **Caption draft:** authoritative caption in `manuscript/paper.tex` (Figure 8).
 - **Final check:** 2 Dec 2026.
 
-## Detail block — Fig. 8 (roster map)
+## Detail block - Fig. 3 (low-flow atlas)
 
-- **Panels:** single map of Peninsular India.
-- **Encodings:** catchment polygons filled by aridity tercile (dry `#A63603`,
-  intermediate `#BDBDBD`, wet `#1F78B4`), white 0.15 pt borders; national
-  boundary in grey. No points, no labels: the map is a roster check, not a
-  station plot.
-- **Statistics / uncertainty:** 192 calibrated catchments, 64/64/64 by
-  tercile; the 242 Tier-1/2 roster and the 50 uncalibrated catchments are
-  stated in the caption, not drawn.
-- **Palette:** three ordered classes; colour is double encoded by the
-  legend labels that carry the counts. Not the H4 partition palette.
-- **Caption draft:** see Figure 8 in `manuscript/paper.md` §5.6.
-- **Final check:** 3 Dec 2026; catchment polygons and roster counts asserted in
-  `make_figures.R` (472 polygons, 192 joined, no duplicate ids).
+- **Panels:** four maps of Peninsular India: (a) study extent and roster,
+  (b) aridity (PET/P) on the analysis roster, (c) mean structure share of
+  projected Q95 variance, (d) class of the GR6J-GR4J divergence on 7-day
+  minima.
+- **Encodings:** catchment polygons; (a) three roster classes
+  (`#EDEDED` / `#BDBDBD` / `#4D4D4D`), (b) YlOrRd ramp on PET/P, (c) Greens
+  ramp on the structure share, (d) red/blue divergence classes with grey for
+  the undefined metric. National boundary in grey.
+- **Z-order:** polygons are sorted largest-area first inside every layer, so
+  the smallest catchments (120 km2) are painted last and sit on top of the
+  largest (3.1e5 km2). Area comes from `cwc_area` in the CAMELS-IND
+  topography table, not from the geometry.
+- **Statistics:** 472 / 242 / 192 roster; 192 calibrated catchments
+  (64/64/64); variance shares averaged over 4 scenarios x 3 windows;
+  divergence classes from the validation-window metrics with a 10 pp band.
+- **Caption draft:** authoritative caption in `manuscript/paper.tex` (Figure 3).
+- **Final check:** 3 Dec 2026; polygon validity repaired with `st_make_valid`
+  (198 of 472 input polygons are invalid), counts asserted in
+  `make_figures.R`.
+
+## Detail block - Fig. 5 (low-flow regime)
+
+- **Panels:** (a) flow-duration curves, dry tercile; (b) flow-duration
+  curves, wet tercile; (c) mean monthly flow, dry tercile.
+- **Encodings:** observed (black), GR4J and GR6J driven by observed forcing
+  (two greens), 22-model CMIP6 ensemble median with a 5-95 % band (grey).
+- **Statistics:** all catchment-days of the 64 catchments in each tercile,
+  validation window 2001-2014; zero flows plotted at a 1e-4 mm/d floor.
+- **Caption draft:** authoritative caption in `manuscript/paper.tex` (Figure 5).
+- **Final check:** 3 Dec 2026; reads the cached daily series in
+  `data_processed/lowflow/series` and `data_processed/gr6j/series`.
+
+## Detail block - Fig. 10 (verification)
+
+- **Panels:** (a) median validation logNSE with 95 % bootstrap intervals by
+  structure and tercile; (b) recovered rank in the perfect-model test,
+  control versus sham; (c) dry-tercile low-flow volume divergence across
+  calibration arms; (d) power of the lag estimator by true lag and noise.
+- **Statistics:** read directly from `data_processed/valid/v1`-`v4`; no
+  number is typed by hand.
+- **Caption draft:** authoritative caption in `manuscript/paper.tex` (Figure 10).
+- **Final check:** 3 Dec 2026.
 
 ## Conceptual flowcharts — Pele (pele.run)
 
@@ -165,3 +211,30 @@ each owning a different figure class.
   script, one font and one geometry rule reproduce the whole set.
 - PDF and PNG are written from the same plot object at the same physical size;
   the PNG is a 300-dpi raster of the PDF geometry (F6).
+
+## Current figure set (4 Dec 2026): single-objective manuscript
+
+The rows above describe the withdrawn four-objective manuscript and are kept as
+history. The manuscript now carries four method schematics and five result
+figures, and the numbering below is the citation order in `manuscript/paper.tex`.
+Two producers, one style: `make_figures_method.R` draws the schematics on a
+millimetre canvas (no maps, no Mermaid), `make_figures_struct.R` draws the result
+figures from `data_processed/struct/*_log.csv`, and both use
+`theme_academic.R`.
+
+| Fig | File stem | Type | Message | Source script | Input data | Size (mm) | Updated |
+|---|---|---|---|---|---|---|---|
+| 1 | `figM1_workflow` | conceptual | The whole design: observations calibrate, CMIP6 forces, four structures are calibrated once under one rule, the ensemble is partitioned exactly, and the dry-tercile answer closes the chain. | `make_figures_method.R` (figM1) | counts stated in the manuscript | 160 x 160 | 2026-12-04 |
+| 2 | `figM2_structures` | conceptual | Component matrix of GR4J/GR5J/GR6J (nested) and HBV-type (independent), which is why the three structure df split 2 + 1. | `make_figures_method.R` (figM2) | structure configuration in `manuscript/paper.tex` | 160 x 112 | 2026-12-04 |
+| 3 | `figM4_windows` | conceptual | Warm-up, calibration, validation and the three projection windows, with the 2061-2080 archive gap counted and never interpolated. | `make_figures_method.R` (figM4) | `STRUCT_00_setup.R` window definitions | 160 x 62 | 2026-12-04 |
+| 4 | `figM3_partition` | conceptual | The saturated cell: 56 or 52 observations equal the parameter count, so shares are classical eta-squared with no F, no p and no omega-squared. | `make_figures_method.R` (figM3) | `STRUCT_30_decompose.R` design | 160 x 96 | 2026-12-04 |
+| 5 | `figS1_struct_vs_gcm` | data | Structure against GCM share by indicator and aridity tercile, with catchment-bootstrap intervals; the ordering reverses for mean flow. | `make_figures_struct.R` (figS1) | `struct/shares_tercile_log.csv` | 160 x 62 | 2026-12-04 |
+| 6 | `figS2_aridity_gradient` | data | Per-catchment structure share against continuous PET/P, one panel per indicator, with the linear fit and its band. | `make_figures_struct.R` (figS2) | `struct/variance_shares_4struct_log.csv`, `struct/gradient_boot_log.csv` | 160 x 62 | 2026-12-04 |
+| 7 | `figS3_family_partition` | data | Within-family (GR4J/GR5J/GR6J) against cross-family (HBV) components of the structure share. | `make_figures_struct.R` (figS3) | `struct/shares_tercile_log.csv` | 160 x 62 | 2026-12-04 |
+| 8 | `figS4_controls` | data | Standardised regression coefficients of the per-catchment share on five attributes, coloured where Benjamini-Hochberg q < 0.05. | `make_figures_struct.R` (figS4) | `struct/controls_log.csv` | 160 x 62 | 2026-12-04 |
+| 9 | `figS5_leave_one_out` | data | Dry-tercile structure share with each structure removed in turn; no single member carries it. | `make_figures_struct.R` (figS5) | `struct/loo_log.csv` | 160 x 62 | 2026-12-04 |
+
+Schematic and result figures are drawn at 160 mm and never scaled: the method
+figures at their natural height, the result figures at 62 mm. `save_fig()` sets
+the showtext dpi per device (72 for `cairo_pdf`, 300 for `agg_png`), so the PNG
+preview matches the printed PDF.

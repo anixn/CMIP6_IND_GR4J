@@ -386,9 +386,10 @@ Run YYYY-MM-DD HH:MM: <command/stage> → <result>; <key output>; changed <files
 
 This project applies R2/R7 by role:
 
-- `manuscript/` holds only the paper and its build inputs: `paper.md`,
-  `paper.tex`, `paper.pdf`, `references.bib`, `header.tex`, `compile_paper.R`,
-  `figures/`, `archive/`.
+- `manuscript/` holds only the paper and its build inputs: `paper.tex`,
+  `paper.pdf`, `references.bib`, `compile_paper.R`, the Copernicus class
+  (`copernicus.cls`, `copernicus.bst`, `copernicus.cfg` and screen styles),
+  and `figures/`.
 - `docs/specs/` holds governing analysis documents that are not the paper:
   binding specs, pipeline notes, literature surveys, verification memos.
 - `docs/AGENT_LOG.md` is the touched-by-agents registry.

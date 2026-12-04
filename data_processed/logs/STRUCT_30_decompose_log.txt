@@ -1,0 +1,8 @@
+2026-12-04 00:13:04 | metric rows: 622080 | structures: GR4J,GR5J,GR6J,HBV | GCMs per SSP: ssp126=14 ssp245=13 ssp370=13 ssp585=14 
+2026-12-04 00:13:06 | cells: 11325 complete, 195 cells excluded (unbalanced or missing) 
+2026-12-04 00:13:34 | cells decomposed: 11325 | saturated: TRUE 
+2026-12-04 00:14:01 | metric rows: 622080 | structures: GR4J,GR5J,GR6J,HBV | GCMs per SSP: ssp126=14 ssp245=13 ssp370=13 ssp585=14 
+2026-12-04 00:14:02 | cells: 11325 complete, 195 cells excluded (unbalanced or missing) 
+2026-12-04 00:14:26 | dropping 6 cells with zero total variance 
+2026-12-04 00:14:27 | cells decomposed: 11319 | saturated: TRUE 
+2026-12-04 00:16:07 | STRUCT_30 complete 

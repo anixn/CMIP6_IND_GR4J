@@ -17,7 +17,7 @@ CMIP6 series (14 hybrid-shortlisted GCMs × 4 SSPs incl. ssp370) → GR4J/GR6J �
 projections. Track B (benchmark, theirs): CAMELS-IND-Proj (Zenodo 21775597) is used
 ONLY as the audited object of H5 — never as substrate, never as input to our models.
 
-Status: `paper.md` (draft v0.2) frames the objective and the prior-art differentiation.
+Status: the manuscript (`manuscript/paper.tex`, Copernicus/HESS) frames the objective and the prior-art differentiation.
 The missing results are (a) the low-flow metric layer, (b) the GR6J structural axis,
 (c) the drought-propagation selection test. The SSP projections are the demonstration,
 not the product. Portfolio plan: `docs/PAPER_PORTFOLIO.md` (3-4 papers).
@@ -62,7 +62,7 @@ not the product. Portfolio plan: `docs/PAPER_PORTFOLIO.md` (3-4 papers).
 | `HYD_00–30` `.Rmd` | GR4J calibration/discharge evaluation notebooks (setup → inputs → calibrate → simulate) |
 | `data_processed/` | Outputs incl. `hyd/model_shortlist_final.csv` (14-model hybrid shortlist) |
 | `India_Shp/` | India shapefiles for mapping |
-| `manuscript/` | `paper.md`, `paper.tex`, `paper.pdf`, build inputs (`references.bib`, `header.tex`, `compile_paper.R`), `figures/`, `archive/` |
+| `manuscript/` | `paper.tex`, `paper.pdf`, `references.bib`, `compile_paper.R`, Copernicus class files (`copernicus.cls`, `.bst`, `.cfg`), `figures/` |
 | `docs/specs/` | `NOVELTY_AND_ANOVA_SPEC.md` (binding novelty + ANOVA spec, v2 23 Nov 2026), `H4_PIPELINE.md` (H4 data flow), `LITERATURE_SURVEY.md`, `VERIFICATION_MEMO.md` |
 | `docs/AGENT_LOG.md` | Touched-by-agents registry |
 | `LOWFLOW_*`, `PROP_*`, `DECOMP_*`, `BENCH_*` | New modules to be added (see phase map below) — parallel to existing notebooks, never edits them |
@@ -126,7 +126,7 @@ attributes — flagged as a limitation in the current paper, not promised in it.
 ## Novelty framing & roster discipline (spec v2, 23 Nov 2026 — binding)
 
 Full spec: `docs/specs/NOVELTY_AND_ANOVA_SPEC.md`. Summary rules every agent
-must follow when touching `paper.md`:
+must follow when touching `paper.tex`:
 
 1. **Headline (use verbatim or near-verbatim):** the first low-flow-aware
    CMIP6 model-selection framework for Peninsular India — ρ-divergence test +
@@ -202,7 +202,7 @@ must follow when touching `paper.md`:
 | 3. Drought propagation | `PROP_00_indices.R` → `PROP_10_lag.R` → `LOWFLOW_11_propagate.R` | H3 / Obj  3 | 2–3 wk |
 | 4. Uncertainty decomposition | `DECOMP_00_anova.R` | H4 / Obj 4 | 2 wk |
 | 3→5. C21 benchmark | `BENCH_00_ingest_lstm.R` → `BENCH_10_lowflow_eval.R` | H5 / Obj 5 | 2–3 wk |
-| 5b. Manuscript assembly | `paper.md` updates | all | — |
+| 5b. Manuscript assembly | `paper.tex` updates | all | — |
 
 ## Touched-by-agents registry
 

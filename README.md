@@ -71,7 +71,7 @@ Manual steps that cannot be automated:
 | Result tables (H1-H5) | `data_processed/{lowflow,gr6j,prop,decomp,bench}/` | Every table carries `n_gap_filled` and `extrapolation_share` |
 | Validation spine | `data_processed/valid/` | Pre-registration, outputs, verdict per task; index in [`data_processed/valid/README.md`](data_processed/valid/README.md) |
 | Figures | `manuscript/figures/` | One producer, one style; register in [`FIGURES.md`](FIGURES.md) |
-| Manuscript | `manuscript/paper.md`, `paper.tex`, `paper.pdf` | Build with `manuscript/compile_paper.R` |
+| Manuscript | `manuscript/paper.tex`, `paper.pdf` | Build with `manuscript/compile_paper.R` |
 | Exclusions | `data_processed/logs/<module>_exclusions.csv` | Every drop carries a reason code |
 | Directory indexes | [`data_processed/README.md`](data_processed/README.md), [`docs/README.md`](docs/README.md) | Each folder states its role, producer, and why it is laid out this way |
 
@@ -86,11 +86,12 @@ The existing working layout is preserved (toolkit R1); this table is the require
 | `data_processed/` | `01_data/processed/`, `03_results/` | Regenerable series and the result tables |
 | root `*.Rmd`, `*.R` | `02_scripts/` | Numbered phase notebooks and their producers |
 | `scripts/acquisition/` | `02_scripts/` | Historical SSP acquisition helpers (not in the pipeline) |
-| `manuscript/figures/` | `04_figures/` | Working and publication figures |
-| `manuscript/` | `05_documents/` | Paper and its build inputs (references, header, compile script, archive) |
+| `manuscript/figures/` | `04_figures/` | Publication figures: `figM1`-`figM4`, `figS1`-`figS5`, their three producers, `theme_academic.R` and the Roboto fonts |
+| `manuscript/` | `05_documents/` | Paper and its build inputs (references, Copernicus class, compile script) |
 | `docs/` | `05_documents/` | Install notes, environment export, paper portfolio, 5-year roadmap, specs, agent log, archive |
 | `docs/specs/` | `05_documents/` | Binding novelty/ANOVA spec, H4 pipeline, literature survey, verification memo |
-| `docs/archive/`, `manuscript/archive/` | `07_archive/` | Superseded material kept for audit |
+| `07_archive/` | `07_archive/` | Superseded material kept for audit. Physically present since 4 Dec 2026: `2026-12-04_withdrawn-four-objective-manuscript/` holds `fig00`-`fig10`, `make_figures.R` and the Mermaid flowcharts |
+| `docs/archive/` | `07_archive/` | Superseded governing documents (kept in place for its internal links) |
 
 Notebook ranges: `QED_00`-`QED_50` (forcing selection), `HYD_00`-`HYD_30` (GR4J), `LOWFLOW_00`-
 `LOWFLOW_10` (low-flow metrics and H1), `GR6J_00`-`GR6J_40` (structure axis and H2), `PROP_00`-

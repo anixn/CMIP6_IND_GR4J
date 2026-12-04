@@ -1,0 +1,10 @@
+% Build shim for copernicus.cls 7.16 on TeX Live 2023+.
+% The class \input's the fontawesome5 v4 symbol tables
+% (fontawesomesymbols-generic.tex / -pdftex.tex), which the current
+% fontawesome5 package no longer ships. The class only uses \faRibbon and
+% \faStar (deceased / equal-contribution markers), both optional here, so an
+% empty table is sufficient and no icon font is loaded.
+\providecommand*{\faRibbon}{}
+\providecommand*{\faStar}{}
+\providecommand*{\faHourglass}[1][]{}
+\providecommand*{\faBattery}[1][]{}

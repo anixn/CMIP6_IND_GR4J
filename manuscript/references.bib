@@ -1,10 +1,8 @@
-% references.bib -- bibliography for paper.md (draft v0.6).
-% Kept SEPARATE from the manuscript on purpose: pandoc --citeproc builds the
-% PDF reference list from this file; the markdown keeps inline author-year
-% mentions. Entries marked VERIFY need checking at camera-ready (see paper.md
-% section 8 verification list and manuscript/NOVELTY_AND_ANOVA_SPEC.md).
+% references_hess.bib -- bibliography for manuscript.tex (Copernicus/HESS build).
+% Entries inherited from manuscript/references.bib, with build comments and
+% internal notes removed. Only fields that appear in the reference list are kept.
 
-% ---------------- GR models / PET / KGE / CMIP6 ----------------
+% ---------------- Hydrological models, PET, KGE, CMIP6 ----------------
 
 @article{perrin2003gr4j,
   author  = {Perrin, Charles and Michel, Claude and Andr{\'e}assian, Vazken},
@@ -16,9 +14,19 @@
   doi     = {10.1016/S0022-1694(03)00225-7}
 }
 
+@article{pushpalatha2011gr6j,
+  author  = {Pushpalatha, Raji and Perrin, Charles and Le Moine, Nicolas and Andr{\'e}assian, Vazken},
+  title   = {A downward structural sensitivity analysis of hydrological models to improve low-flow simulation},
+  journal = {Journal of Hydrology},
+  volume  = {411},
+  pages   = {66--79},
+  year    = {2011},
+  doi     = {10.1016/j.jhydrol.2011.10.022}
+}
+
 @article{oudin2005pet,
   author  = {Oudin, Ludovic and Hervier, Fr{\'e}d{\'e}ric and Michel, Claude and Perrin, Charles and Andr{\'e}assian, Vazken and Anctil, Fran{\c{c}}ois and Loumagne, C{\'e}cile},
-  title   = {Which potential evapotranspiration input for a lumped rainfall--runoff model? Part 2 --- Towards a simple and efficient potential evapotranspiration model for rainfall--runoff modelling},
+  title   = {Which potential evapotranspiration input for a lumped rainfall--runoff model? {Part} 2 --- {Towards} a simple and efficient potential evapotranspiration model for rainfall--runoff modelling},
   journal = {Journal of Hydrology},
   volume  = {303},
   pages   = {290--306},
@@ -28,9 +36,11 @@
 
 @article{coron2017airgr,
   author  = {Coron, Laurent and Thirel, Guillaume and Delaigue, Olivier and Perrin, Charles and Andr{\'e}assian, Vazken},
-  title   = {airGR: Suite of GR hydrological models and procedures for their calibration and evaluation}, % VERIFY exact title
-  journal = {Journal of Hydrologic Engineering}, % VERIFY
+  title   = {{airGR}: Suite of {GR} hydrological models and procedures for their calibration and evaluation},
+  journal = {Journal of Hydrologic Engineering},
   volume  = {22},
+  number  = {10},
+  pages   = {06017001},
   year    = {2017},
   doi     = {10.1061/(ASCE)HE.1943-5584.0001539}
 }
@@ -45,18 +55,20 @@
   doi     = {10.1016/j.jhydrol.2009.08.033}
 }
 
-@article{hargreaves1985pet,
-  author  = {Hargreaves, George H. and Samani, Zohrab A.},
-  title   = {Reference crop evapotranspiration from temperature},
-  journal = {Applied Engineering in Agriculture},
-  volume  = {1},
-  pages   = {96--99},
-  year    = {1985}
+@article{nash1970nse,
+  author  = {Nash, J. E. and Sutcliffe, J. V.},
+  title   = {River flow forecasting through conceptual models part {I} --- {A} discussion of principles},
+  journal = {Journal of Hydrology},
+  volume  = {10},
+  number  = {3},
+  pages   = {282--290},
+  year    = {1970},
+  doi     = {10.1016/0022-1694(70)90255-6}
 }
 
 @article{eyring2016cmip6,
   author  = {Eyring, Veronika and Bony, Sandrine and Meehl, Gerald A. and Senior, Catherine A. and Stevens, Bjorn and Stouffer, Ronald J. and Taylor, Karl E.},
-  title   = {Overview of the Coupled Model Intercomparison Project Phase 6 ({CMIP6}) experimental design and organization},
+  title   = {Overview of the {Coupled Model Intercomparison Project Phase 6} ({CMIP6}) experimental design and organization},
   journal = {Geoscientific Model Development},
   volume  = {9},
   pages   = {1937--1958},
@@ -64,11 +76,44 @@
   doi     = {10.5194/gmd-9-1937-2016}
 }
 
-% ---------------- Indian datasets / monitoring / projections ----------------
+@article{klemes1986split,
+  author  = {Kleme{\v{s}}, V.},
+  title   = {Operational testing of hydrological simulation models},
+  journal = {Hydrological Sciences Journal},
+  volume  = {31},
+  number  = {1},
+  pages   = {13--24},
+  year    = {1986},
+  doi     = {10.1080/02626668609491024}
+}
+
+% ---------------- Drought indices ----------------
+
+@inproceedings{mckee1993spi,
+  author    = {McKee, Thomas B. and Doesken, Nolan J. and Kleist, John},
+  title     = {The relationship of drought frequency and duration to time scales},
+  booktitle = {Proceedings of the 8th Conference on Applied Climatology},
+  publisher = {American Meteorological Society},
+  address   = {Boston, MA},
+  pages     = {179--184},
+  year      = {1993}
+}
+
+@article{shukla2008sri,
+  author  = {Shukla, Shraddhanand and Wood, Andrew W.},
+  title   = {Use of a standardized runoff index for characterizing hydrologic drought},
+  journal = {Geophysical Research Letters},
+  volume  = {35},
+  pages   = {L02405},
+  year    = {2008},
+  doi     = {10.1029/2007GL032487}
+}
+
+% ---------------- Indian datasets, monitoring and projections ----------------
 
 @article{mangukiya2025camelsind,
-  author  = {Mangukiya, Nishant Kumar and Sharma, Anurag and Wany, Ankita and Sarangi, Kartik and Jain, Pallavi and Tiwari, Aadhar and others}, % VERIFY complete author list
-  title   = {{CAMELS-IND}: hydrometeorological time series and catchment attributes for 472 catchments in Peninsular India},
+  author  = {Mangukiya, Nishant Kumar and Sharma, Anurag and Wany, Ankita and Sarangi, Kartik and Jain, Pallavi and Tiwari, Aadhar and others},
+  title   = {{CAMELS-IND}: hydrometeorological time series and catchment attributes for 472 catchments in {Peninsular India}},
   journal = {Earth System Science Data},
   volume  = {17},
   pages   = {461--491},
@@ -78,7 +123,7 @@
 
 @article{chuphal2024droughtatlas,
   author  = {Chuphal, Dharm Singh and Kushwaha, Apurv Prakash and Aadhar, Saran and Mishra, Vimal},
-  title   = {Drought Atlas of {India}, 1901--2020},
+  title   = {Drought {Atlas} of {India}, 1901--2020},
   journal = {Scientific Data},
   volume  = {11},
   pages   = {7},
@@ -86,41 +131,56 @@
   doi     = {10.1038/s41597-023-02862-0}
 }
 
+@article{chuphal2026obsconstrained,
+  author  = {Chuphal, Dharm Singh and Mishra, Vimal},
+  title   = {Observation-constrained projections reveal robust streamflow increases in {Indian} rivers},
+  journal = {Earth's Future},
+  volume  = {14},
+  year    = {2026}
+}
+
 @article{mishra2020biascorrected,
   author  = {Mishra, Vimal and Bhatia, Udit and Tiwari, Aadhar},
   title   = {Bias-corrected climate projections for {South Asia} from {CMIP6}},
   journal = {Scientific Data},
   volume  = {7},
-  pages   = {1--13}, % VERIFY article number
+  pages   = {315},
   year    = {2020},
   doi     = {10.1038/s41597-020-00681-1}
 }
 
-@misc{singh2026camelsindproj,
-  author  = {Singh, A. and Mangukiya, N. K. and Sahu, G. and Sharma, A.}, % VERIFY complete author list
-  title   = {{CAMELS-IND-Proj}: daily streamflow projections for 472 {Peninsular Indian} catchments under future climate scenarios},
+@article{singh2026scidata,
+  author  = {Singh, A. and Mangukiya, N. K. and Sahu, G. and others},
+  title   = {{CAMELS-IND-Proj}: Daily streamflow projections for 472 {Peninsular Indian} catchments under future climate scenarios},
+  journal = {Scientific Data},
   year    = {2026},
-  doi     = {10.5281/zenodo.21775597},
-  publisher = {Zenodo},
-  note    = {CC BY 4.0}
+  doi     = {10.1038/s41597-026-08858-w}
 }
 
 @article{mangukiya2026wrr,
-  author  = {Mangukiya, Nishant Kumar and others}, % VERIFY complete author list
+  author  = {Mangukiya, Nishant Kumar and Sahu, G. and Gupta, V. and Sharma, A.},
   title   = {Benchmarking and selecting optimal hydrological models for catchment-scale streamflow simulation in {Peninsular India}},
   journal = {Water Resources Research},
   volume  = {62},
-  year    = {2026},
-  note    = {2026WR044753}
+  number  = {7},
+  pages   = {e2026WR044753},
+  year    = {2026}
 }
 
 @article{sharma2026hp,
-  author  = {Sharma, V. and Barbhuiya, S. and Gupta, V.}, % VERIFY complete author list / initials
+  author  = {Sharma, V. and Barbhuiya, S. and Gupta, V.},
   title   = {Projections of future streamflow for {India} informed by {CMIP6} global climate models},
   journal = {Hydrological Processes},
   volume  = {40},
   number  = {3},
   pages   = {e70476},
+  year    = {2026}
+}
+
+@article{naresh2026papagni,
+  author  = {Naresh, C. and Mathew, A.},
+  title   = {Machine-learning-enhanced multi-model climate ensemble for future rainfall, temperature and drought assessment in the semi-arid {Papagni River} basin, {India}},
+  journal = {Journal of Atmospheric and Solar-Terrestrial Physics},
   year    = {2026}
 }
 
@@ -134,7 +194,7 @@
   doi     = {10.1029/2005WR004065}
 }
 
-% ---------------- ANOVA / decomposition prior art (conceded machinery) -------
+% ---------------- Variance decomposition prior art ----------------
 
 @article{park2025jhrs,
   author  = {Park, J. and Kim, J. H. and Sung, J. H. and Chung, E. S.},
@@ -166,7 +226,37 @@
   doi     = {10.1016/j.ejrh.2022.101120}
 }
 
-% ---------------- Bias-correction tail behaviour (tail_policy anchors) -------
+@article{bosshard2013uncertainty,
+  author  = {Bosshard, Thomas and Carambia, Maria and Goergen, Klaus and Kotlarski, Sven and Kr{\"a}henmann, Stefan and Zappa, Massimiliano},
+  title   = {Quantifying uncertainty sources in an ensemble of hydrological climate-impact projections},
+  journal = {Water Resources Research},
+  volume  = {49},
+  pages   = {1523--1536},
+  year    = {2013},
+  doi     = {10.1029/2011WR011533}
+}
+
+@article{chen2011uncertainty,
+  author  = {Chen, Jie and Brissette, Fran{\c{c}}ois P. and Poulin, Annie and Leconte, Robert},
+  title   = {Overall uncertainty study of the hydrological impacts of climate change for a {Canadian} watershed},
+  journal = {Water Resources Research},
+  volume  = {47},
+  pages   = {W12542},
+  year    = {2011},
+  doi     = {10.1029/2011WR010602}
+}
+
+@article{clark2016uncertainty,
+  author  = {Clark, Martyn P. and Wilby, Robert L. and Gutmann, Ethan D. and Vano, Julie A. and Gangopadhyay, Subhrendu and Wood, Andrew W. and others},
+  title   = {Characterizing uncertainty of the hydrologic impacts of climate change},
+  journal = {Current Climate Change Reports},
+  volume  = {2},
+  pages   = {119--128},
+  year    = {2016},
+  doi     = {10.1007/s40641-016-0034-x}
+}
+
+% ---------------- Bias correction and its tail behaviour ----------------
 
 @article{cannon2015qm,
   author  = {Cannon, Alex J. and Sobie, Stephen R. and Murdock, Trevor Q.},
@@ -190,27 +280,99 @@
   doi     = {10.1007/s10584-011-0224-4}
 }
 
-@article{liu2025atmosphere,
-  author  = {Liu, Tao and Liu, Yan and Si, Zhenjiang and Wang, Longfei and Zhao, Yusu and Wang, Jing},
-  title   = {Future streamflow and hydrological drought under {CMIP6} climate projections},
-  journal = {Atmosphere},
+@article{gudmundsson2012eqm,
+  author  = {Gudmundsson, Luc and Bremnes, J. B. and Haugen, J. E. and Engen-Skaugen, T.},
+  title   = {Technical {Note}: Downscaling {RCM} precipitation to the station scale using statistical transformations --- a comparison of methods},
+  journal = {Hydrology and Earth System Sciences},
   volume  = {16},
-  number  = {6},
-  pages   = {691},
-  year    = {2025},
-  doi     = {10.3390/atmos16060691}
+  pages   = {3383--3390},
+  year    = {2012},
+  doi     = {10.5194/hess-16-3383-2012}
 }
 
-% ---- verified 23 Nov 2026 via open publisher pages (LITERATURE_SURVEY.md) ----
+@article{ehret2012hess,
+  author  = {Ehret, U. and Zehe, E. and Wulfmeyer, V. and Warrach-Sagi, K. and Liebert, J.},
+  title   = {{HESS} {Opinions} ``Should we apply bias correction to global and regional climate model data?''},
+  journal = {Hydrology and Earth System Sciences},
+  volume  = {16},
+  pages   = {3391--3404},
+  year    = {2012},
+  doi     = {10.5194/hess-16-3391-2012}
+}
 
-@article{pushpalatha2011gr6j,
-  author  = {Pushpalatha, Raji and Perrin, Charles and Le Moine, Nicolas and Andr{\'e}assian, Vazken},
-  title   = {A downward structural sensitivity analysis of hydrological models to improve low-flow simulation},
+@article{mizukami2016jhm,
+  author  = {Mizukami, Naoki and Clark, Martyn P. and Gutmann, Ethan D. and Mendoza, Pablo A. and Newman, Andrew J. and Nijssen, Bart and Livneh, Ben and Hay, Lauren E. and Arnold, Jeffrey R. and Brekke, Levi D.},
+  title   = {Implications of the methodological choices for hydrologic portrayals of climate change over the contiguous {United States}: Statistically downscaled forcing data and hydrologic models},
+  journal = {Journal of Hydrometeorology},
+  volume  = {17},
+  number  = {1},
+  pages   = {73--98},
+  year    = {2016},
+  doi     = {10.1175/JHM-D-14-0187.1}
+}
+
+@article{addor2015jgr,
+  author  = {Addor, Nans and Fischer, Erich M.},
+  title   = {The influence of natural variability and interpolation errors on bias characterization in {RCM} simulations},
+  journal = {Journal of Geophysical Research: Atmospheres},
+  volume  = {120},
+  number  = {19},
+  pages   = {10,195--10,213},
+  year    = {2015},
+  doi     = {10.1002/2014JD022824}
+}
+
+@article{vidal2008ijc,
+  author  = {Vidal, Jean-Philippe and Wade, Steven},
+  title   = {A framework for developing high-resolution multi-model climate projections: 21st century scenarios for the {UK}},
+  journal = {International Journal of Climatology},
+  volume  = {28},
+  pages   = {843--858},
+  year    = {2008},
+  doi     = {10.1002/joc.1593}
+}
+
+@article{prudhomme2010jhyd,
+  author  = {Prudhomme, C. and Wilby, R. L. and Crooks, S. and Kay, A. L. and Reynard, N. S.},
+  title   = {Scenario-neutral approach to climate change impact studies: Application to flood risk},
   journal = {Journal of Hydrology},
-  volume  = {411},
-  pages   = {66--79}, % VERIFY end page at camera-ready
-  year    = {2011},
-  doi     = {10.1016/j.jhydrol.2011.10.022}
+  volume  = {390},
+  pages   = {198--209},
+  year    = {2010},
+  doi     = {10.1016/j.jhydrol.2010.06.043}
+}
+
+% ---------------- Drought propagation ----------------
+
+@article{barker2016propagation,
+  author  = {Barker, Lucy J. and Hannaford, Jamie and Chiverton, Alison and Svensson, Cecilia},
+  title   = {From meteorological to hydrological drought using standardised indicators},
+  journal = {Hydrology and Earth System Sciences},
+  volume  = {20},
+  pages   = {2483--2505},
+  year    = {2016},
+  doi     = {10.5194/hess-20-2483-2016}
+}
+
+@article{bhardwaj2020propagation,
+  author  = {Bhardwaj, Kunal and Shah, Deep and Aadhar, Saran and Mishra, Vimal},
+  title   = {Propagation of meteorological to hydrological droughts in {India}},
+  journal = {Journal of Geophysical Research: Atmospheres},
+  volume  = {125},
+  pages   = {e2020JD033455},
+  year    = {2020},
+  doi     = {10.1029/2020JD033455}
+}
+
+@article{gupta2024propagation,
+  author  = {Gupta, Ajay and Jain, Manoj Kumar and Pandey, Rajendra Prasad},
+  title   = {The changing characteristics of propagation time from meteorological drought to hydrological drought in a semi-arid river basin in {India}},
+  journal = {Hydrological Processes},
+  volume  = {38},
+  number  = {6},
+  pages   = {e15266},
+  year    = {2024},
+  doi     = {10.1002/hyp.15266}
 }
 
 @article{meresa2023jgr,
@@ -234,26 +396,29 @@
   doi     = {10.3390/w14101556}
 }
 
-@article{barker2016propagation,
-  author  = {Barker, Lucy J. and Hannaford, Jamie and Chiverton, Alison and Svensson, Cecilia},
-  title   = {From meteorological to hydrological drought using standardised indicators},
-  journal = {Hydrology and Earth System Sciences},
-  volume  = {20},
-  pages   = {2483--2505},
-  year    = {2016},
-  doi     = {10.5194/hess-20-2483-2016}
-}
-
 @article{ma2023yangtze,
-  author  = {Ma, F. and others}, % VERIFY complete author list (ADS 2023IJCli..43.5640M; lead author F. Ma)
+  author  = {Ma, F. and others},
   title   = {Intensification of drought propagation over the {Yangtze River} basin under climate warming},
   journal = {International Journal of Climatology},
   volume  = {43},
   number  = {12},
-  pages   = {5640--5658}, % VERIFY end page
+  pages   = {5640--5658},
   year    = {2023},
   doi     = {10.1002/joc.8165}
 }
+
+@article{liu2025atmosphere,
+  author  = {Liu, Tao and Liu, Yan and Si, Zhenjiang and Wang, Longfei and Zhao, Yusu and Wang, Jing},
+  title   = {Future streamflow and hydrological drought under {CMIP6} climate projections},
+  journal = {Atmosphere},
+  volume  = {16},
+  number  = {6},
+  pages   = {691},
+  year    = {2025},
+  doi     = {10.3390/atmos16060691}
+}
+
+% ---------------- Machine learning ----------------
 
 @article{kratzert2018lstm,
   author  = {Kratzert, Frederik and Klotz, Daniel and Brenner, Christoph and Schulz, Karsten and Herrnegger, Mathias},
@@ -277,7 +442,7 @@
 
 @article{kratzert2024nevertrain,
   author  = {Kratzert, Frederik and Gauch, Martin and Klotz, Daniel and Nearing, Grey},
-  title   = {{HESS Opinions}: Never train a {Long Short-Term Memory} ({LSTM}) network on a single basin},
+  title   = {{HESS} {Opinions}: Never train a {Long Short-Term Memory} ({LSTM}) network on a single basin},
   journal = {Hydrology and Earth System Sciences},
   volume  = {28},
   pages   = {4187--4201},
@@ -285,139 +450,50 @@
   doi     = {10.5194/hess-28-4187-2024}
 }
 
-@article{gudmundsson2012eqm,
-  author  = {Gudmundsson, Luc and Bremnes, J. B. and Haugen, J. E. and Engen-Skaugen, T.},
-  title   = {Technical Note: Downscaling {RCM} precipitation to the station scale using statistical transformations -- a comparison of methods},
-  journal = {Hydrology and Earth System Sciences},
-  volume  = {16},
-  pages   = {3383--3390},
-  year    = {2012},
-  doi     = {10.5194/hess-16-3383-2012}
+% ---------------- Added structures: GR5J and HBV (single-objective revision) ----------------
+
+@phdthesis{lemoine2008gr5j,
+  author = {Le Moine, Nicolas},
+  title  = {Le bassin versant de la {S}eine: un mod{\`e}le hydrologique et hydraulique, et la caract{\'e}risation des r{\'e}gimes hydrologiques},
+  school = {Universit{\'e} Paris VI},
+  year   = {2008}
 }
 
-@article{singh2026scidata,
-  author  = {Singh, A. and Mangukiya, N. K. and Sahu, G. and others}, % VERIFY complete author list
-  title   = {{CAMELS-IND-Proj}: Daily streamflow projections for 472 {Peninsular Indian} catchments under future climate scenarios},
-  journal = {Scientific Data},
-  year    = {2026},
-  doi     = {10.1038/s41597-026-08858-w}
-}
-
-@article{naresh2026papagni,
-  author  = {Naresh, C. and Mathew, A.},
-  title   = {Machine-learning-enhanced multi-model climate ensemble for future rainfall, temperature and drought assessment in the semi-arid {Papagni River} basin, {India}},
-  journal = {Journal of Atmospheric and Solar-Terrestrial Physics}, % VERIFY volume/pages
-  year    = {2026},
-  note    = {Resolves the spec's HP-vs-PCE question: the paper is in JASTP}
-}
-
-@article{chuphal2026obsconstrained,
-  author  = {Chuphal, Dharm Singh and Mishra, Vimal},
-  title   = {Observation-constrained projections reveal robust streamflow increases in {Indian} rivers},
-  journal = {Earth's Future},
-  volume  = {14},
-  year    = {2026}
-}
-
-% ---- added 23 Nov 2026 via OpenAlex (verified metadata, citation counts) ----
-
-@article{bhardwaj2020propagation,
-  author  = {Bhardwaj, Kunal and Shah, Deep and Aadhar, Saran and Mishra, Vimal},
-  title   = {Propagation of meteorological to hydrological droughts in {India}},
-  journal = {Journal of Geophysical Research: Atmospheres},
-  volume  = {125},
-  pages   = {e2020JD033455},
-  year    = {2020},
-  doi     = {10.1029/2020JD033455}
-}
-
-@article{gupta2024propagation,
-  author  = {Gupta, Ajay and Jain, Manoj Kumar and Pandey, Rajendra Prasad},
-  title   = {The changing characteristics of propagation time from meteorological drought to hydrological drought in a semi-arid river basin in {India}},
+@article{parajka2007hbv,
+  author  = {Parajka, J. and Merz, R. and Bl{\"o}schl, G.},
+  title   = {Uncertainty and multiple objective calibration in regional water balance modelling: case study in 320 {A}ustrian catchments},
   journal = {Hydrological Processes},
-  year    = {2024},
-  doi     = {10.1002/hyp.15266}
+  volume  = {21},
+  number  = {4},
+  pages   = {435--446},
+  year    = {2007},
+  doi     = {10.1002/hyp.6253}
 }
 
-@article{bosshard2013uncertainty,
-  author  = {Bosshard, Thomas and Carambia, Maria and Goergen, Klaus and Kotlarski, Sven and Krähenmann, Stefan and Zappa, Massimiliano},
-  title   = {Quantifying uncertainty sources in an ensemble of hydrological climate-impact projections},
-  journal = {Water Resources Research},
-  volume  = {49},
-  pages   = {1523--1536},
-  year    = {2013},
-  doi     = {10.1029/2011WR011533}
+@book{bergstrom1976hbv,
+  author    = {Bergstr{\"o}m, Sten},
+  title     = {Development and application of a conceptual runoff model for {S}candinavian catchments},
+  publisher = {Swedish Meteorological and Hydrological Institute},
+  series    = {SMHI Reports Hydrology and Oceanography RHO},
+  number    = {7},
+  year      = {1976}
 }
 
-@article{chen2011uncertainty,
-  author  = {Chen, Jie and Brissette, François P. and Poulin, Annie and Leconte, Robert},
-  title   = {Overall uncertainty study of the hydrological impacts of climate change for a {Canadian} watershed},
-  journal = {Water Resources Research},
-  volume  = {47},
-  pages   = {W12542},
-  year    = {2011},
-  doi     = {10.1029/2011WR010602}
+@manual{tuwmodel,
+  author = {Viglione, Alberto and Parajka, Juraj},
+  title  = {{TUWmodel}: Lumped Hydrological Model for Education Purposes},
+  note   = {R package version 1.1.1},
+  year   = {2024},
+  url    = {https://CRAN.R-project.org/package=TUWmodel}
 }
 
-@article{clark2016uncertainty,
-  author  = {Clark, Martyn P. and Wilby, Robert L. and Gutmann, Ethan D. and Vano, Julie A. and Gangopadhyay, Subhrendu and Wood, Andrew W. and others},
-  title   = {Characterizing uncertainty of the hydrologic impacts of climate change},
-  journal = {Current Climate Change Reports},
-  volume  = {2},
-  pages   = {119--128},
-  year    = {2016},
-  doi     = {10.1007/s40641-016-0034-x}
-}
-
-% ---------------- N1 inoculation lineage (verified via Crossref, 3 Dec 2026) ----------------
-
-@article{ehret2012hess,
-  author  = {Ehret, U. and Zehe, E. and Wulfmeyer, V. and Warrach-Sagi, K. and Liebert, J.},
-  title   = {{HESS} Opinions ``Should we apply bias correction to global and regional climate model data?''},
-  journal = {Hydrology and Earth System Sciences},
-  volume  = {16},
-  pages   = {3391--3404},
-  year    = {2012},
-  doi     = {10.5194/hess-16-3391-2012}
-}
-
-@article{mizukami2016jhm,
-  author  = {Mizukami, Naoki and Clark, Martyn P. and Gutmann, Ethan D. and Mendoza, Pablo A. and Newman, Andrew J. and Nijssen, Bart and Livneh, Ben and Hay, Lauren E. and Arnold, Jeffrey R. and Brekke, Levi D.},
-  title   = {Implications of the Methodological Choices for Hydrologic Portrayals of Climate Change over the Contiguous United States: Statistically Downscaled Forcing Data and Hydrologic Models},
-  journal = {Journal of Hydrometeorology},
-  volume  = {17},
-  number  = {1},
-  pages   = {73--98},
-  year    = {2016},
-  doi     = {10.1175/JHM-D-14-0187.1}
-}
-
-@article{addor2015jgr,
-  author  = {Addor, Nans and Fischer, Erich M.},
-  title   = {The influence of natural variability and interpolation errors on bias characterization in {RCM} simulations},
-  journal = {Journal of Geophysical Research: Atmospheres},
-  volume  = {120},
-  number  = {19},
-  year    = {2015},
-  doi     = {10.1002/2014JD022824}
-}
-
-@article{vidal2008ijc,
-  author  = {Vidal, Jean-Philippe and Wade, Steven},
-  title   = {A framework for developing high-resolution multi-model climate projections: 21st century scenarios for the {UK}},
-  journal = {International Journal of Climatology},
-  volume  = {28},
-  pages   = {843--858},
-  year    = {2008},
-  doi     = {10.1002/joc.1593}
-}
-
-@article{prudhomme2010jhyd,
-  author  = {Prudhomme, C. and Wilby, R. L. and Crooks, S. and Kay, A. L. and Reynard, N. S.},
-  title   = {Scenario-neutral approach to climate change impact studies: Application to flood risk},
+@article{smakhtin2001lowflow,
+  author  = {Smakhtin, Vladimir U.},
+  title   = {Low flow hydrology: a review},
   journal = {Journal of Hydrology},
-  volume  = {390},
-  pages   = {198--209},
-  year    = {2010},
-  doi     = {10.1016/j.jhydrol.2010.06.043}
+  volume  = {240},
+  number  = {3--4},
+  pages   = {147--186},
+  year    = {2001},
+  doi     = {10.1016/S0022-1694(00)00340-1}
 }

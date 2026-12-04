@@ -1,0 +1,330 @@
+# make_figures_method.R \u2013 method schematics for the single-objective paper.
+#
+#   Rscript manuscript/figures/make_figures_method.R [fig_id ...]
+#
+# These are conceptual figures: a study workflow, the four structures as a
+# component matrix, the saturated partition design, and the analysis windows.
+# Nothing here is a map and nothing is a result; the result figures stay in
+# make_figures_struct.R. Same house style (theme_academic.R), same 160 mm width,
+# drawn at final size and never scaled.
+#
+#   figM1  study design and workflow
+#   figM2  what the four structures are made of
+#   figM3  the saturated partition: cells, degrees of freedom, what is reported
+#   figM4  calibration, validation and projection windows
+#
+# Text is placed line by line: the PDF device runs showtext, which ignores
+# ggplot2's lineheight, so a single multi-line label would space unevenly.
+
+root <- normalizePath(".")
+fig  <- file.path(root, "manuscript", "figures")
+setwd(root)
+source(file.path(fig, "theme_academic.R"))
+suppressPackageStartupMessages(library(ggplot2))
+
+want <- commandArgs(trailingOnly = TRUE)
+want_fig <- function(id) length(want) == 0L || id %in% want
+
+## \u2014- drawing primitives \u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014-
+# A canvas in millimetres: one data unit is one millimetre at final size.
+canvas <- function(w, h) {
+   ggplot() +
+      scale_x_continuous(limits = c(0, w), expand = c(0, 0)) +
+      scale_y_continuous(limits = c(0, h), expand = c(0, 0)) +
+      theme_void(base_size = 9, base_family = fig_font) +
+      theme(plot.margin = margin(0, 0, 0, 0),
+            panel.background = element_rect(fill = "white", colour = NA))
+}
+
+# Box outline.
+box <- function(x, y, w, h, fill = "white", bcol = pal_grey[["g4"]], lwd = 0.4) {
+   annotate("rect", xmin = x - w / 2, xmax = x + w / 2,
+            ymin = y - h / 2, ymax = y + h / 2,
+            fill = fill, colour = bcol, linewidth = lwd)
+}
+
+# Text at a point.
+txt <- function(x, y, label, size = 8.4, face = "plain", colour = ink,
+                hjust = 0.5, vjust = 0.5) {
+   annotate("text", x = x, y = y, label = label, size = size / .pt,
+            family = fig_font, fontface = face, colour = colour,
+            hjust = hjust, vjust = vjust)
+}
+
+# Evenly spaced lines centred on y; step is in millimetres.
+blk <- function(x, y, lines, size = 8.4, step = 1.16 * 8.4 * 0.3528,
+                face = "plain", colour = ink, hjust = 0.5) {
+   n <- length(lines)
+   ys <- y + ((n + 1) / 2 - seq_len(n)) * step
+   lapply(seq_len(n), function(i) {
+      if (!nzchar(lines[i])) return(NULL)
+      txt(x, ys[i], lines[i], size = size, face = face, colour = colour,
+          hjust = hjust)
+   })
+}
+
+# Straight connector with a closed arrow head.
+arr <- function(x, y, xend, yend, bcol = pal_grey[["g5"]], lwd = 0.35) {
+   annotate("segment", x = x, y = y, xend = xend, yend = yend, colour = bcol,
+            linewidth = lwd,
+            arrow = grid::arrow(type = "closed", length = grid::unit(1.5, "mm")))
+}
+
+# Straight line without an arrow head.
+seg <- function(x, y, xend, yend, bcol = pal_grey[["g4"]], lwd = 0.35,
+                lty = "solid") {
+   annotate("segment", x = x, y = y, xend = xend, yend = yend, colour = bcol,
+            linewidth = lwd, linetype = lty)
+}
+
+# ===========================================================================
+# figM1 \u2013 study design and workflow
+# ===========================================================================
+if (want_fig("figM1")) {
+   W <- 160; H <- 160; bw <- 140; cx <- 80
+   sc <- 8.5; st <- 1.16 * sc * 0.3528           # text size, line step (mm)
+
+   s1 <- c("Observations \u2014 CAMELS-IND, 472 catchments, 1981\u20132014",
+           "daily precipitation, maximum and minimum temperature and streamflow,",
+           "plus 211 static attributes (terrain, soil, geology)")
+   s2 <- c("Roster \u2014 242 catchments with valid streamflow on at least 30 % of days;",
+           "192 calibrate under all four structures in 64 / 64 / 64 aridity terciles")
+   s3 <- c("CMIP6 \u2014 22 all-variable historical models for the forcing evaluation;",
+           "14-model shortlist under ssp126, ssp245, ssp370, ssp585 (2061\u20132080 gap counted)")
+   s4 <- c("Forcing correction \u2014 empirical quantile mapping per catchment, variable and",
+           "season; fitted 1981\u20132000 and scored 2001\u20132014; every value carries a range flag")
+   s5b <- c("identical inputs and windows: warm-up 1981, calibration 1982\u20132000, validation 2001\u20132014",
+            "identical objective: KGE on log-transformed daily discharge")
+   s6 <- c("Projection ensemble \u2014 192 catchments \u00d7 4 structures \u00d7 14/13 GCMs \u00d7 4 SSPs",
+           "\u00d7 3 windows \u00d7 5 indicators = 11,520 decomposable cells")
+   s7 <- c("Exact two-factor partition \u2014 GCM \u00d7 structure, balanced within every cell;",
+           "56 or 52 observations equal the number of parameters, so residual df is zero;",
+           "shares are variance fractions (no F, no p), with structure df split 2 + 1")
+   s8 <- c("Gradient and robustness \u2014 per-catchment share against continuous PET/P;",
+           "catchment bootstrap (1,000 resamples, seed 20261118), five-fold cross-validation,",
+           "attribute regressions and leave-one-structure-out")
+   s9 <- c("Dry-tercile Q95: structure 0.693 against GCM 0.156;",
+           "the two are equal at PET/P = 1.49")
+
+   p <- canvas(W, H) +
+      box(cx, 148.5, bw, 11) + blk(cx, 148.5, s1, sc, st) +
+      arr(cx, 143, cx, 137) +
+      box(cx, 132.75, bw, 8.5) + blk(cx, 132.75, s2, sc, st) +
+      arr(cx, 128.5, cx, 122.5) +
+      box(cx, 118.25, bw, 8.5) + blk(cx, 118.25, s3, sc, st) +
+      arr(cx, 114, cx, 108) +
+      box(cx, 103.75, bw, 8.5) + blk(cx, 103.75, s4, sc, st) +
+      # fan out to the four structures
+      arr(cx, 99.5, cx, 96.5) +
+      seg(25.25, 96.5, 134.75, 96.5) +
+      arr(25.25, 96.5, 25.25, 93.3, lwd = 0.3) +
+      arr(61.75, 96.5, 61.75, 93.3, lwd = 0.3) +
+      arr(98.25, 96.5, 98.25, 93.3, lwd = 0.3) +
+      arr(134.75, 96.5, 134.75, 93.3, lwd = 0.3) +
+      box(25.25, 87.5, 33, 11) +
+      box(61.75, 87.5, 33, 11) +
+      box(98.25, 87.5, 33, 11) +
+      box(134.75, 87.5, 33, 11) +
+      txt(25.25, 90.2, "GR4J", face = "bold") + txt(25.25, 85.4, "4 parameters") +
+      txt(61.75, 90.2, "GR5J", face = "bold") + txt(61.75, 85.4, "5 parameters") +
+      txt(98.25, 90.2, "GR6J", face = "bold") + txt(98.25, 85.4, "6 parameters") +
+      txt(134.75, 90.2, "HBV-type", face = "bold") + txt(134.75, 85.4, "10 free of 15") +
+      box(cx, 75.75, 142, 8.5, fill = pal_grey[["g1"]], bcol = pal_grey[["g4"]]) +
+      blk(cx, 75.75, s5b, 7.6, 1.16 * 7.6 * 0.3528) +
+      arr(cx, 71.5, cx, 65.5) +
+      box(cx, 61.25, bw, 8.5) + blk(cx, 61.25, s6, sc, st) +
+      arr(cx, 57, cx, 51) +
+      box(cx, 45.5, bw, 11) + blk(cx, 45.5, s7, sc, st) +
+      arr(cx, 40, cx, 34) +
+      box(cx, 28.5, bw, 11) + blk(cx, 28.5, s8, sc, st) +
+      arr(cx, 23, cx, 17) +
+      box(cx, 12.75, bw, 8.5, fill = pal_grey[["g7"]], bcol = pal_grey[["g7"]]) +
+      blk(cx, 12.75, s9, sc, st, colour = "white")
+   save_fig(p, fig, "figM1_workflow", height_mm = H)
+}
+
+# ===========================================================================
+# figM2 \u2013 what the four structures are made of
+# ===========================================================================
+if (want_fig("figM2")) {
+   W <- 160; H <- 112
+   cols <- c(GR4J = 80, GR5J = 100, GR6J = 120, HBV = 146)
+
+   comp <- data.frame(
+      label = c("Production (soil-moisture) store",
+                "Percolation and store split",
+                "Unit hydrograph (time base X4)",
+                "Routing store (capacity X3)",
+                "Groundwater exchange, one term (X2)",
+                "Groundwater exchange, two terms (X2, X5)",
+                "Exponential exchange, threshold (X6)",
+                "Second routing store",
+                "Snow routine, degree day (5 par.)",
+                "Soil routine with BETA and FC",
+                "Three linear reservoirs (k0, k1, k2)"),
+      gr4j = c(1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0),
+      gr5j = c(1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0),
+      gr6j = c(1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0),
+      hbv  = c(0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1),
+      stringsAsFactors = FALSE)
+
+   y_row <- 92 - (seq_len(nrow(comp)) - 1) * 5.9
+
+   cells <- do.call(rbind, lapply(seq_len(nrow(comp)), function(i) {
+      data.frame(
+         y = y_row[i],
+         x = unname(cols),
+         present = unlist(comp[i, c("gr4j", "gr5j", "gr6j", "hbv")]),
+         stringsAsFactors = FALSE)
+   }))
+
+   p <- canvas(W, H) +
+      # nesting bracket over the three GR columns, separate label for HBV
+      seg(70, 104, 130, 104) +
+      seg(70, 104, 70, 102.5) + seg(130, 104, 130, 102.5) +
+      txt(100, 106.5, "nested family: each member adds a component") +
+      seg(138, 104, 154, 104) +
+      seg(138, 104, 138, 102.5) + seg(154, 104, 154, 102.5) +
+      txt(146, 106.5, "independent") +
+      txt(cols[["GR4J"]], 98.5, "GR4J", face = "bold") +
+      txt(cols[["GR5J"]], 98.5, "GR5J", face = "bold") +
+      txt(cols[["GR6J"]], 98.5, "GR6J", face = "bold") +
+      txt(cols[["HBV"]], 98.5, "HBV-type", face = "bold") +
+      txt(72, y_row, comp$label, hjust = 1, size = 8) +
+      annotate("point", x = cells$x[cells$present == 1],
+               y = cells$y[cells$present == 1],
+               shape = 21, size = 2.0, fill = pal_grey[["g6"]],
+               colour = "white", stroke = 0.3) +
+      annotate("text", x = cells$x[cells$present == 0],
+               y = cells$y[cells$present == 0], label = "\u2013",
+               size = 8 / .pt, family = fig_font, colour = pal_grey[["g3"]]) +
+      # vertical rule between the nested family and the independent structure
+      seg(133, 30, 133, 96, lty = "22", bcol = pal_grey[["g3"]]) +
+      # footer: parameter bookkeeping
+      seg(6, 30.5, 156, 30.5) +
+      txt(72, 25, "free parameters calibrated", hjust = 1, size = 8, face = "bold") +
+      txt(cols[["GR4J"]], 25, "4", face = "bold") +
+      txt(cols[["GR5J"]], 25, "5", face = "bold") +
+      txt(cols[["GR6J"]], 25, "6", face = "bold") +
+      txt(cols[["HBV"]], 25, "10", face = "bold") +
+      txt(72, 19, "parameters in total", hjust = 1, size = 8) +
+      txt(cols[["GR4J"]], 19, "4") + txt(cols[["GR5J"]], 19, "5") +
+      txt(cols[["GR6J"]], 19, "6") + txt(cols[["HBV"]], 19, "15") +
+      txt(72, 13, "position in the family", hjust = 1, size = 8) +
+      txt(cols[["GR4J"]], 13, "base") + txt(cols[["GR5J"]], 13, "+1") +
+      txt(cols[["GR6J"]], 13, "+2") + txt(cols[["HBV"]], 13, "none") +
+      blk(80, 6, c("The five HBV snow parameters are fixed because the snow routine is inert over Peninsular India",
+                   "(minimum daily mean temperature 9.6 \u00b0C); the ten runoff, soil and routing parameters are calibrated."),
+          7.4, 1.35 * 7.4 * 0.3528, colour = pal_grey[["g6"]])
+   save_fig(p, fig, "figM2_structures", height_mm = H)
+}
+
+# ===========================================================================
+# figM3 \u2013 the saturated partition
+# ===========================================================================
+if (want_fig("figM3")) {
+   W <- 160; H <- 96
+
+   gx <- 20 + (seq_len(14) - 1) * 5.9
+   gy <- 76 - (seq_len(4) - 1) * 8.4
+   grid <- expand.grid(x = gx, y = gy)
+
+   p <- canvas(W, H) +
+      txt(4, 91, "(a) the cell", hjust = 0, size = 8, face = "bold") +
+      annotate("tile", x = grid$x, y = grid$y, width = 5.4, height = 7.4,
+               fill = pal_grey[["g2"]], colour = "white", linewidth = 0.4) +
+      annotate("point", x = grid$x, y = grid$y, shape = 19, size = 0.55,
+               colour = pal_grey[["g6"]]) +
+      txt(16, gy, c("GR4J", "GR5J", "GR6J", "HBV"), hjust = 1, size = 8) +
+      blk(4, 34, c("14 GCM columns, 4 structure rows: 56 cells = 56 parameters",
+                   "13 GCMs where HadGEM3-GC31-MM has no ssp245 or ssp370: 52 cells",
+                   "",
+                   "one partition per catchment \u00d7 indicator \u00d7 SSP \u00d7 window:",
+                   "192 \u00d7 5 \u00d7 4 \u00d7 3 = 11,520 cells"),
+          7.8, 1.55 * 7.8 * 0.3528, hjust = 0) +
+      # right: the degrees-of-freedom table
+      txt(102, 91, "(b) the partition", hjust = 0, size = 8, face = "bold") +
+      txt(102, 85, "term", hjust = 0, size = 7.4, colour = pal_grey[["g5"]]) +
+      txt(156, 85, "df", hjust = 1, size = 7.4, colour = pal_grey[["g5"]]) +
+      seg(102, 83, 156, 83, bcol = pal_grey[["g7"]], lwd = 0.5) +
+      txt(102, c(78, 72, 54, 36), size = 8, hjust = 0,
+          c("GCM", "Structure", "GCM \u00d7 structure", "Residual (saturated)")) +
+      txt(106, c(66.5, 61, 48.5, 43), size = 8, hjust = 0,
+          c("within family", "cross family", "within family", "cross family")) +
+      txt(156, c(78, 72, 66.5, 61, 54, 48.5, 43, 36), size = 8, hjust = 1,
+          c("13", "3", "2", "1", "39", "26", "13", "0")) +
+      seg(102, 31.5, 156, 31.5, bcol = pal_grey[["g7"]], lwd = 0.5) +
+      blk(4, 12, c("Shares are SS(term) / SS(total), classical eta-squared in this balanced design. Saturation leaves",
+                   "no residual df, so no F, no p and no per-cell interval is computed or reported; partial eta-squared",
+                   "is identically one and omega-squared is undefined. The three structure df are split into two",
+                   "orthogonal blocks (within family 2 df, cross family 1 df) before any share is interpreted."),
+          7.2, 1.45 * 7.2 * 0.3528, colour = pal_grey[["g6"]], hjust = 0)
+   save_fig(p, fig, "figM3_partition", height_mm = H)
+}
+
+# ===========================================================================
+# figM4 -- calibration, validation and projection windows
+# ===========================================================================
+if (want_fig("figM4")) {
+   W <- 160; H <- 62
+
+   # two x scales on one canvas: the historical record and the scenario period
+   # have different spans, and a single linear year axis would hide the first
+   xa <- function(y) 6  + (y - 1981) * (70 / 34)      # 1981-2015 -> 6-76 mm
+   xb <- function(y) 82 + (y - 2015) * (72 / 85)      # 2015-2100 -> 82-154 mm
+
+   bar <- function(xmin, xmax, y, fill = "white", bcol = pal_grey[["g4"]],
+                   h = 4.4, lwd = 0.35) {
+      annotate("rect", xmin = xmin, xmax = xmax, ymin = y - h / 2,
+               ymax = y + h / 2, fill = fill, colour = bcol, linewidth = lwd)
+   }
+
+   axis_one <- function(f, years, x0, x1) {
+      c(list(seg(x0, 12, x1, 12, bcol = pal_grey[["g7"]], lwd = 0.5)),
+        lapply(years, function(y) {
+           list(seg(f(y), 12, f(y), 10.6, bcol = pal_grey[["g7"]], lwd = 0.5),
+                txt(f(y), 8.8, as.character(y), size = 7.2))
+        }))
+   }
+
+   p <- canvas(W, H) +
+      txt(6, 58, "(a) historical evaluation", hjust = 0, size = 8, face = "bold") +
+      txt(82, 58, "(b) projection windows", hjust = 0, size = 8, face = "bold") +
+      # (a) lane 3: calibration and validation
+      bar(xa(1981), xa(1982), 46, pal_grey[["g2"]], pal_grey[["g5"]], 6.6) +
+      bar(xa(1982), xa(2001), 46, pal_grey[["g6"]], h = 6.6) +
+      bar(xa(2001), xa(2015), 46, pal_grey[["g2"]], h = 6.6) +
+      blk(xa(1991.5), 46, c("calibration", "1982\u20132000"), 6.9,
+          1.35 * 6.9 * 0.3528, colour = "white") +
+      blk(xa(2008), 46, c("validation", "2001\u20132014"), 6.9,
+          1.35 * 6.9 * 0.3528) +
+      txt(xa(1981.5) + 2.5, 52, "warm-up", 6.6, colour = pal_grey[["g5"]], hjust = 0) +
+      # (a) lane 2: forcing correction for scoring
+      bar(xa(1981), xa(2001), 35.5, pal_grey[["g2"]], h = 6.6) +
+      bar(xa(2001), xa(2015), 35.5, pal_grey[["g6"]], h = 6.6) +
+      blk(xa(1991), 35.5, c("EQM fit", "1981\u20132000"), 6.6,
+          1.35 * 6.6 * 0.3528) +
+      blk(xa(2008), 35.5, c("scored", "out of sample"), 6.4,
+          1.35 * 6.4 * 0.3528, colour = "white") +
+      # (a) lane 1: forcing correction for the projections
+      bar(xa(1981), xa(2015), 24.5, "white", pal_grey[["g5"]], 7, 0.5) +
+      blk(xa(1998), 24.5, c("EQM fit on 1981\u20132014,",
+                            "applied to the projections"), 6.6,
+          1.35 * 6.6 * 0.3528) +
+      # (b) the scenario windows
+      bar(xb(2015), xb(2021), 24.5, "white", h = 6.4) +
+      bar(xb(2021), xb(2041), 24.5, pal_grey[["g6"]], h = 6.4) +
+      bar(xb(2041), xb(2061), 24.5, pal_grey[["g6"]], h = 6.4) +
+      bar(xb(2061), xb(2081), 24.5, pal_grey[["g1"]], h = 6.4) +
+      bar(xb(2081), xb(2100), 24.5, pal_grey[["g6"]], h = 6.4) +
+      txt(xb(2031), 24.5, "2021\u20132040", 6.7, colour = "white") +
+      txt(xb(2051), 24.5, "2041\u20132060", 6.7, colour = "white") +
+      txt(xb(2071), 24.5, "2061\u20132080", 6.7) +
+      txt(xb(2090.5), 24.5, "2082\u20132100", 6.7, colour = "white") +
+      txt(xb(2071), 30, "archive gap", 6.4, colour = pal_grey[["g5"]]) +
+      txt(xb(2015), 30, "2015\u20132020 not analysed", 6.4,
+          colour = pal_grey[["g5"]], hjust = 0) +
+      axis_one(xa, c(1981, 1990, 2000, 2010, 2015), 6, 76) +
+      axis_one(xb, c(2020, 2040, 2060, 2080, 2100), 82, 154)
+   save_fig(p, fig, "figM4_windows", height_mm = H)
+}

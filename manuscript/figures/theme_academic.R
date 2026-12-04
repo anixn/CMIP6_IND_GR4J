@@ -96,14 +96,23 @@ theme_paper <- function(base_size = 9, base_family = fig_font) {
 # --- output -----------------------------------------------------------------
 # Vector PDF (cairo, showtext-outlined so it cannot substitute a font) plus a
 # 300-dpi PNG of identical geometry (FIGURES.md F6).
+#
+# showtext converts points to device units with the dpi it was last told about,
+# not with the dpi of the device that is about to open: at the default 72 the
+# 300-dpi PNG drew every label a quarter of its print size. Set it per device
+# so the PNG is a faithful preview of the PDF.
 save_fig <- function(plot, dir, stem, height_mm) {
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   w <- FIG_WIDTH_MM * MM; h <- height_mm * MM
+  has_showtext <- requireNamespace("showtext", quietly = TRUE)
+  if (has_showtext) showtext::showtext_opts(dpi = 72)
   ggsave(file.path(dir, paste0(stem, ".pdf")), plot,
          width = w, height = h, units = "in", device = cairo_pdf, bg = "white")
+  if (has_showtext) showtext::showtext_opts(dpi = 300)
   ggsave(file.path(dir, paste0(stem, ".png")), plot,
          width = w, height = h, units = "in", dpi = 300,
          device = ragg::agg_png, bg = "white")
+  if (has_showtext) showtext::showtext_opts(dpi = 96)
   cat(sprintf("wrote %s.pdf / .png  (%.0f x %.0f mm)\n", stem, FIG_WIDTH_MM, height_mm))
   invisible(plot)
 }
