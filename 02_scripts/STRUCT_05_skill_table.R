@@ -1,14 +1,12 @@
-# STRUCT_05_skill_table.R -- historical skill of the four structures on the
+# STRUCT_05_skill_table.R -- historical skill of the six structures on the
 # 192-catchment roster (validation window 2001-2014), the table the paper uses
 # to show that the ensemble members are comparably competent before their
 # projection divergence is interpreted.
 #
 #   Rscript STRUCT_05_skill_table.R
 #
-# Reads whatever the current STRUCT_OBJECTIVE wrote: for the log objective the
-# GR4J/GR6J rows come from STRUCT_10_airgr_log.R and the GR5J/HBV rows from
-# STRUCT_10_one.R; for the whole-flow objective GR4J/GR6J come from the
-# historical DECOMP/GR6J outputs.
+# Every row comes from STRUCT_10_one.R, which calibrates all six structures
+# under whichever objective STRUCT_OBJECTIVE selects (log is the primary arm).
 #
 # Output: 01_data/processed/struct/skill_by_structure<suffix>.csv
 #         01_data/processed/struct/skill_by_structure_tercile<suffix>.csv
@@ -31,25 +29,6 @@ collect <- function(...) {
 
 one_files <- list.files(struct_one_dir, pattern = "\\.csv$", full.names = TRUE)
 sk <- rbindlist(lapply(one_files, fread), fill = TRUE)
-
-if (struct_objective == "log") {
-   air <- list.files(struct_out_dir,
-                     pattern = "^struct_calib_summary_airgrlog_shard.*\\.csv$",
-                     full.names = TRUE)
-   air <- rbindlist(lapply(air, fread), fill = TRUE)
-   sk <- rbind(sk, air, fill = TRUE)
-} else {
-   g4 <- fread(file.path(struct_hyd_dir, "hyd_calib_summary.csv"),
-               colClasses = list(character = "id"))
-   g4[, structure := "GR4J"]
-   g6 <- fread(file.path(struct_gr6j_dir, "gr6j_calib_summary.csv"),
-               colClasses = list(character = "id"))
-   g6[, structure := "GR6J"]
-   sk <- rbind(sk, g4, g6, fill = TRUE)
-   ln <- sm[window == "valid" & metric == "logNSE",
-            .(id = catchment, structure, lognse = as.numeric(value), status = "calibrated")]
-   sk <- rbind(sk, ln, fill = TRUE)
-}
 
 sk <- collect(sk)
 sk <- unique(sk, by = c("catchment", "structure"))

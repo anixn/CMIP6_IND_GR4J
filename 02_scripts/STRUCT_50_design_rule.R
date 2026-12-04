@@ -62,6 +62,38 @@ res[, `:=`(structure_factor = ifelse(grepl("^log10_", metric), 10^structure_rang
 setorder(res, metric)
 fwrite(res, file.path(struct_res_dir, paste0("design_rule", sfx, ".csv")))
 
+## the same ranges per future window, so the consequence can be shown window by
+## window rather than only as a pooled median
+st_w <- r_st[, .(structure_range = median(rng)), by = .(metric, window)]
+gc_w <- r_gc[, .(gcm_range = median(rng)), by = .(metric, window)]
+win <- merge(st_w, gc_w, by = c("metric", "window"))
+win[, ratio := structure_range / gcm_range]
+setorder(win, metric, window)
+fwrite(win, file.path(struct_res_dir, paste0("design_rule_window", sfx, ".csv")))
+
+## and per aridity tercile, for the dry/wet contrast the figure needs
+d_all <- rbindlist(lapply(fp, fread,
+                          colClasses = list(character = c("catchment", "gcm", "ssp",
+                                                          "window", "metric",
+                                                          "structure"))),
+                   use.names = TRUE, fill = TRUE)
+d_all <- d_all[is.finite(value)]
+d_all[, catchment := struct_id(catchment)]
+d_all[, n_obs := .N, by = .(catchment, metric, ssp, window)]
+d_all[, n_gcm := uniqueN(gcm), by = .(catchment, metric, ssp, window)]
+d_all[, n_str := uniqueN(structure), by = .(catchment, metric, ssp, window)]
+d_all <- d_all[n_obs == n_gcm * n_str & n_str == length(struct_structures)]
+rst <- d_all[, .(rng = diff(range(value))),
+             by = .(catchment, arid_tercile, metric, ssp, window, gcm)]
+rgc <- d_all[, .(rng = diff(range(value))),
+             by = .(catchment, arid_tercile, metric, ssp, window, structure)]
+tw <- merge(rst[, .(structure_range = median(rng)), by = .(arid_tercile, metric, window)],
+            rgc[, .(gcm_range = median(rng)), by = .(arid_tercile, metric, window)],
+            by = c("arid_tercile", "metric", "window"))
+tw[, ratio := structure_range / gcm_range]
+setorder(tw, metric, arid_tercile, window)
+fwrite(tw, file.path(struct_res_dir, paste0("design_rule_tercile", sfx, ".csv")))
+
 ## ---- table -----------------------------------------------------------------
 lab <- c(log10_q95 = "$\\log_{10}$ Q95", log10_mam7 = "$\\log_{10}$ 7-day minimum",
          lf_ratio_q95 = "Low-flow ratio", dry_spell_days = "Dry-spell length",
