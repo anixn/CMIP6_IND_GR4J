@@ -8,9 +8,9 @@ plan. The long-form evidence lives in the documents linked below and is not repe
 
 | Document | Role |
 |---|---|
-| [`docs/specs/LITERATURE_SURVEY.md`](docs/specs/LITERATURE_SURVEY.md) | Search log and annotated evidence |
-| [`docs/specs/NOVELTY_AND_ANOVA_SPEC.md`](docs/specs/NOVELTY_AND_ANOVA_SPEC.md) | **Binding** novelty framing and ANOVA specification, v2 (23 Nov 2026) |
-| [`docs/specs/VERIFICATION_MEMO.md`](docs/specs/VERIFICATION_MEMO.md) | Novelty gate record (passed 17 Nov 2026 against live sources) |
+| [`05_documents/docs/specs/LITERATURE_SURVEY.md`](05_documents/docs/specs/LITERATURE_SURVEY.md) | Search log and annotated evidence |
+| [`05_documents/docs/specs/NOVELTY_AND_ANOVA_SPEC.md`](05_documents/docs/specs/NOVELTY_AND_ANOVA_SPEC.md) | **Binding** novelty framing and ANOVA specification, v2 (23 Nov 2026) |
+| [`05_documents/docs/specs/VERIFICATION_MEMO.md`](05_documents/docs/specs/VERIFICATION_MEMO.md) | Novelty gate record (passed 17 Nov 2026 against live sources) |
 | [`AGENTS.md`](AGENTS.md) | Roster discipline and the five hypothesis decision rules |
 
 ## Gap
@@ -62,15 +62,15 @@ Cite and differentiate; never ignore. Full text and citation status are in the b
 ## Validation plan
 
 The pre-registered tests are the hypothesis rules in `AGENTS.md` and the validation spine in
-`data_processed/valid/`:
+`01_data/processed/valid/`:
 
 | Test | What it validates | Record |
 |---|---|---|
-| V1 | Is the low-flow instrument certified where the ranking lives? | `data_processed/valid/v1_verdict.md` |
-| V2 | Can the selection pipeline recover a known truth? | `data_processed/valid/v2_pre_registration*.md` |
-| V3 | Is the structural divergence stable across calibration windows and drought epochs? | `data_processed/valid/v3_verdict.md` |
-| V4 | Can the propagation estimator resolve the lag H3 reports? | `data_processed/valid/v4_verdict.md` |
-| H1-H5 | The five hypothesis decision rules | `data_processed/*/h*_verdict.md` |
+| V1 | Is the low-flow instrument certified where the ranking lives? | `01_data/processed/valid/v1_verdict.md` |
+| V2 | Can the selection pipeline recover a known truth? | `01_data/processed/valid/v2_pre_registration*.md` |
+| V3 | Is the structural divergence stable across calibration windows and drought epochs? | `01_data/processed/valid/v3_verdict.md` |
+| V4 | Can the propagation estimator resolve the lag H3 reports? | `01_data/processed/valid/v4_verdict.md` |
+| H1-H5 | The five hypothesis decision rules | `01_data/processed/*/h*_verdict.md` |
 
 The remaining work-package tasks (B1, N2, N1/N3/N4) are tracked in
 [`PROJECT_STATUS.md`](PROJECT_STATUS.md). The binding work package file is currently missing from

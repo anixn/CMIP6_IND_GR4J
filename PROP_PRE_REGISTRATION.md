@@ -37,7 +37,7 @@ record. Later edits must be additive, dated, and flagged — never silent.
   ≥ 144 valid months of SPI input; else excluded, reason
   `insufficient_months`.
 * **Model leg:** the LOWFLOW_00 daily series cache
-  (`data_processed/lowflow/series/<id>.rds`): model-corrected SPI-12 from the
+  (`01_data/processed/lowflow/series/<id>.rds`): model-corrected SPI-12 from the
   corrected `pr` (model column), SRI-12 from the GR4J `Qsim` driven by that
   corrected forcing. **No GR6J here** — the GR6J axis (O2) is a separate
   comparison, not part of the H3 pre-registration.
@@ -51,7 +51,7 @@ observed data ONLY (no model in the loop). The band is:
 > `|L_model − L_obs| ≤ 1 month`** (one monthly aggregation unit, absolute).
 
 * `L_obs` and the roster after exclusions are frozen in
-  `data_processed/prop/observed_lags.csv` **before** any model SRI is
+  `01_data/processed/prop/observed_lags.csv` **before** any model SRI is
   computed; the freeze date is recorded in that file's companion log.
 * Band = ±1 month is fixed now; it is NOT tuned after seeing model results.
 * Sensitivity with band ±2 months is allowed as a *reported* secondary
@@ -82,12 +82,12 @@ Per model: `prop_share` = share of roster catchments reproduced (band above).
 
 | file | content |
 |---|---|
-| `data_processed/prop/observed_lags.csv` | frozen `L_obs` + exclusion reasons + freeze timestamp |
-| `data_processed/prop/prop_model_lags.csv` | `model, catchment, L_model, delta_lag, reproduced, mean_abs_SRI_SPI (diagnostic)` |
-| `data_processed/prop/prop_model_scores.csv` | per-model `prop_share`, KS p-value, diagnostic artefact check |
-| `data_processed/prop/h3_verdict.md` | verdict against the rule in §4, with date |
+| `01_data/processed/prop/observed_lags.csv` | frozen `L_obs` + exclusion reasons + freeze timestamp |
+| `01_data/processed/prop/prop_model_lags.csv` | `model, catchment, L_model, delta_lag, reproduced, mean_abs_SRI_SPI (diagnostic)` |
+| `01_data/processed/prop/prop_model_scores.csv` | per-model `prop_share`, KS p-value, diagnostic artefact check |
+| `01_data/processed/prop/h3_verdict.md` | verdict against the rule in §4, with date |
 
 ## 6. Signatures
 
 Pre-registered by the OpenCode agent on behalf of Ankit Deshmukh,
-18 Nov 2026, commit to be recorded in `manuscript/AGENT_LOG.md`.
+18 Nov 2026, commit to be recorded in `05_documents/manuscript/AGENT_LOG.md`.

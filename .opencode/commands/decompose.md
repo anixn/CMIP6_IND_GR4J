@@ -23,7 +23,7 @@ Response variables (separately, never averaged together): projected **Q95 change
 relative change vs the historical baseline, per model × structure × tail × catchment
 × SSP.
 
-If the two EQM tail-policy runs do not exist yet, check `data_processed/` for
+If the two EQM tail-policy runs do not exist yet, check `01_data/processed/` for
 tail-policy variants; if missing, run the EQM refit for the alternative tail policy
 first as a prerequisite step and log it — do not skip the factor silently.
 
@@ -38,13 +38,13 @@ first as a prerequisite step and log it — do not skip the factor silently.
    interactions are expected; don't collapse them into main effects.
 4. Do this separately for each SSP and for Q95 / min7 / lowvol; never blend responses.
 
-Output `data_processed/decomp/variance_shares.csv` (columns: `response, ssp, factor,
+Output `01_data/processed/decomp/variance_shares.csv` (columns: `response, ssp, factor,
 share, ci_low, ci_high, n_catchments, seed`) and a figure per response:
-`data_processed/decomp/fig_shares_<response>.png` (stacked or grouped bars with CIs).
+`01_data/processed/decomp/fig_shares_<response>.png` (stacked or grouped bars with CIs).
 
 ## Step 3 — H4 decision gate
 
-Write `data_processed/decomp/H4_verdict.md` applying the decision rule from `AGENTS.md`:
+Write `01_data/processed/decomp/H4_verdict.md` applying the decision rule from `AGENTS.md`:
 
 - GCM share largest AND structure share ≥ 5% → H4 supported. State both numbers with
   CIs, per response and SSP.

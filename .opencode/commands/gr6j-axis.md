@@ -19,7 +19,7 @@ Mirror `HYD_00_setup.Rmd`: same Oudin PET, same catchment screening (Tier 1 + Ti
 as in the GR4J runs), same calibration window (fit 1981–2000, score 2001–2014), same
 warm-up handling, same optimizer and objective function. One difference: six GR6J
 parameters instead of four. Skipped catchments are logged identically
-(`data_processed/logs/gr6j_exclusions.csv`) with reason codes.
+(`01_data/processed/logs/gr6j_exclusions.csv`) with reason codes.
 
 ## Step 2 — Write `GR6J_20_calibrate.R`
 
@@ -43,12 +43,12 @@ For each CMIP6 model × catchment × SSP (14 shortlisted models):
 5. Statistical test of "structured, not random": regression or ANOVA of `div` on
    aridity + baseflow index; report effect sizes, not just p-values.
 
-Output `data_processed/lowflow/gr4j_gr6j_lowflow_divergence.csv` and a stratified
-summary `data_processed/lowflow/gr6j_divergence_summary.csv`.
+Output `01_data/processed/lowflow/gr4j_gr6j_lowflow_divergence.csv` and a stratified
+summary `01_data/processed/lowflow/gr6j_divergence_summary.csv`.
 
 ## Step 4 — H2 decision gate
 
-Write `data_processed/lowflow/H2_verdict.md`:
+Write `01_data/processed/lowflow/H2_verdict.md`:
 
 - Divergence exceeds inter-GCM spread for ≥1 catchment type, or is statistically
   structured by aridity/storage → H2 supported. Quantify which types.
@@ -67,7 +67,7 @@ prolonged dry periods.
   warm-up periods.
 - `set.seed()` fixed and recorded; session-info file written next to outputs.
 - Runtime safety: calibrate catchment-by-catchment, checkpoint after every ~25
-  catchments to `data_processed/lowflow/gr6j_checkpoints/`, and make the script
+  catchments to `01_data/processed/lowflow/gr6j_checkpoints/`, and make the script
   resumable so a crash does not restart the whole run.
 
 Report back: number of catchments calibrated, median KGE calib/valid, the divergence

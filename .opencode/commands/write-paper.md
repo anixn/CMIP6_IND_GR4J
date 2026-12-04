@@ -11,10 +11,10 @@ after the phase commands have produced their verdict files.
 - `paper.md` (draft v0.1) in the manuscript directory
 - The five verdict files: `H1_verdict.md` (lowflow), `H2_verdict.md` (lowflow),
   `H3_verdict.md` (prop), `H4_verdict.md` (decomp), `H5_verdict.md` (bench)
-- `LOWFLOW_00_inventory.md`, `data_processed/lowflow/*.csv`,
-  `data_processed/prop/*.csv`, `data_processed/decomp/*.csv`,
-  `data_processed/bench/*.csv`
-- `docs/AGENT_LOG.md` for the history of convention changes
+- `LOWFLOW_00_inventory.md`, `01_data/processed/lowflow/*.csv`,
+  `01_data/processed/prop/*.csv`, `01_data/processed/decomp/*.csv`,
+  `01_data/processed/bench/*.csv`
+- `05_documents/docs/AGENT_LOG.md` for the history of convention changes
 
 If any verdict file is missing, STOP and report which phase has not completed. Do not
 write results for analyses that were not run.
@@ -84,7 +84,7 @@ benchmark result — each traceable to a CSV.
 - Falsified hypotheses stay in the paper as negative results, with their decision
   rule quoted.
 - Preserve the out-of-sample framing throughout: fit 1981–2000, score 2001–2014.
-- Append a row to `docs/AGENT_LOG.md` for every manuscript section you touch.
+- Append a row to `05_documents/docs/AGENT_LOG.md` for every manuscript section you touch.
 
 Report back: which sections were written/rewritten, which verdicts were integrated,
 any missing inputs that blocked a section, and a list of every number in the new text

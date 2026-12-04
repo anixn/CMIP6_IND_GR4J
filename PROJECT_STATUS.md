@@ -1,10 +1,10 @@
 # Project Status
 
-**Last updated:** 2026-12-03 12:30
+**Last updated:** 2026-12-04 10:30
 **Subtitle:** Low-flow-aware CMIP6 model selection for Peninsular India
 **Overall status:** In progress
-**Current stage:** Validate
-**Last working session:** 20261203
+**Current stage:** Communicate
+**Last working session:** 20261204
 
 ## 1. What is this study about?
 
@@ -29,11 +29,11 @@
 
 | Stage                            | Status      | Evidence                                                                                                                              |
 | -------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Research design                  | Complete    | `AGENTS.md`, `manuscript/paper.md` v0.2, `docs/specs/NOVELTY_AND_ANOVA_SPEC.md` v2, novelty gate in `docs/specs/VERIFICATION_MEMO.md` |
-| Data acquisition and preparation | Complete    | QED chain; 22 all-variable CMIP6 models; 14-model hybrid shortlist in `data_processed/hyd/model_shortlist_final.csv`                  |
-| Analysis and modelling           | Complete    | `h1_verdict.md` through `h5_verdict.md`                                                                                               |
-| Validation and uncertainty       | In progress | V1, V3 and V4 verdicts complete; V2 metrics pass running                                                                              |
-| Figures, tables, and manuscript  | In progress | `manuscript/figures/` (7 figures), `paper.md` draft v0.2                                                                              |
+| Research design                  | Complete    | `AGENTS.md`, `05_documents/manuscript/paper.tex`, `05_documents/docs/specs/NOVELTY_AND_ANOVA_SPEC.md` v2, novelty gate in `05_documents/docs/specs/VERIFICATION_MEMO.md` |
+| Data acquisition and preparation | Complete    | QED chain; 22 all-variable CMIP6 models; 14-model hybrid shortlist in `01_data/processed/hyd/model_shortlist_final.csv`                  |
+| Analysis and modelling           | Complete    | `h1_verdict.md` through `h5_verdict.md`, plus the four-structure partition in `03_results/struct/`                                     |
+| Validation and uncertainty       | Complete    | V1-V4 verdicts complete; structure shares bootstrapped on catchments                                                                    |
+| Figures, tables, and manuscript  | Complete    | `04_figures/` (9 figures), `05_documents/manuscript/paper.pdf` (22 pages)                                                             |
 
 | Evidence area                    | State                                |
 | -------------------------------- | ------------------------------------ |
@@ -45,10 +45,13 @@
 
 | Metric | Value | Source |
 |---|---|---|
-| Catchments calibrated under both GR4J and GR6J | 192 (64/64/64 aridity terciles) | `data_processed/valid/v1_verdict.md` |
-| H1 pooled rank divergence, rho [95 % CI] | -0.027 [-0.095, 0.038] | `data_processed/lowflow/h1_verdict.md` |
-| H4 summary cells with structure share >= 5 % | 149 of 180 | `data_processed/decomp/h4_verdict.md` |
-| V4 synthetic resolution of a true 1-month lag | 0.490-0.499 (threshold 0.80) | `data_processed/valid/v4_verdict.md` |
+| Catchments calibrated under all four structures | 192 (64/64/64 aridity terciles) | `01_data/processed/valid/v1_verdict.md` |
+| H1 pooled rank divergence, rho [95 % CI] | -0.027 [-0.095, 0.038] | `01_data/processed/lowflow/h1_verdict.md` |
+| Dry-tercile structure share, Q95 (GCM share) | 0.693 (0.156) | `03_results/struct/shares_tercile_log.csv` |
+| Aridity gradient of the structure share | +0.239 [0.195, 0.290] per unit PET/P | `03_results/struct/gradient_boot_log.csv` |
+| Leave-one-structure-out dry share, Q95 | 0.478-0.781 | `03_results/struct/loo_log.csv` |
+| H4 summary cells with structure share >= 5 % | 149 of 180 | `01_data/processed/decomp/h4_verdict.md` |
+| V4 synthetic resolution of a true 1-month lag | 0.490-0.499 (threshold 0.80) | `01_data/processed/valid/v4_verdict.md` |
 
 ## 5. Key findings so far
 
@@ -72,43 +75,53 @@
 - **Validated** - V2 certifies the selection logic: a perfect candidate is recovered at rank 1 for
   all three truths x two structures, the sham bootstrap covers chance (1-18 against 11.5), and
   per-catchment AR(1) noise leaves recovery at rank 1 in every replicate. Evidence:
-  `data_processed/valid/v2/v2_verdict.md`.
+  `01_data/processed/valid/v2/v2_verdict.md`.
+- **Validated** - the single-objective result: with four structures calibrated on log-KGE, the
+  dry-tercile structure share is 0.693 for Q95 against 0.156 for GCM choice, the share falls with
+  aridity (+0.239 [0.195, 0.290] per unit PET/P), and mean flow reverses the ordering (structure
+  0.101, GCM 0.876). Evidence: `03_results/struct/shares_tercile_log.csv`,
+  `03_results/struct/gradient_boot_log.csv`, `03_results/struct/loo_log.csv`.
 
 ## 6. Current session
 
-**Objective:** Codify the flowchart configuration in the project-info standards and separate the
-paper from its governing documents.
+**Objective:** Rebuild the manuscript around the single structural-uncertainty claim, then move the
+repository onto the toolkit 3.1 numbered layout.
 **Outcome:** Completed
-**Work completed:** Added a dated project addendum to `00_project-info/standards/FIGURES.md` recording
-the Pele/Mermaid flowchart rules (rounded nodes, `curve: step`, `--pele-radius: 8px`, Chrome print at
-160 mm); added a document-placement addendum to `00_project-info/standards/WORKFLOW.md`; moved the
-four governing documents (`NOVELTY_AND_ANOVA_SPEC.md`, `H4_PIPELINE.md`, `LITERATURE_SURVEY.md`,
-`VERIFICATION_MEMO.md`) to `docs/specs/` and the agent log to `docs/AGENT_LOG.md`; updated every live
-reference in `AGENTS.md`, `README.md`, `PRIOR_ART.md`, `paper.md`, `docs/INSTALL.md` and the command
-files, leaving append-only history untouched; rebuilt `paper.pdf` after the path edits.
-**Checks performed:** `manuscript/` now contains only the paper, its build inputs and `figures/`; no
-live file points at the old `manuscript/` paths (historical `AGENT_LOG.md` and `RUN_SUMMARY.md` rows
-are append-only); the standards addenda are labelled as project-specific; PDF still builds with no
-undefined citations.
+**Work completed:** (1) `STRUCT_00`-`STRUCT_45` calibrated four structures (GR4J, GR5J, GR6J,
+HBV-type) on log-KGE over 192 catchments and decomposed 11,520 saturated cells; the aggregate
+tables are now in `03_results/struct/`. (2) `05_documents/manuscript/paper.tex` rewritten as one
+objective and one claim, with four method schematics (`figM1`-`figM4`) drawn in R and five result
+figures (`figS1`-`figS5`) in `04_figures/`. (3) The withdrawn four-objective figures and their
+producer moved to `07_archive/2026-12-04_withdrawn-four-objective-manuscript/`. (4) The repository
+was reorganised into `01_data/{raw,processed,external}`, `02_scripts`, `03_results`, `04_figures`,
+`05_documents/{manuscript,docs}`, `07_archive`; `run_all.R` stays at the root as the entry point.
+(5) Absolute roots removed from the five setup files: `project_root()` resolves the git marker.
+**Checks performed:** `Rscript 05_documents/manuscript/compile_paper.R` builds 22 pages with no
+undefined citations, the same nine figure placements and no overfull boxes; `STRUCT_40` and
+`STRUCT_45` rerun from the new paths and reproduce the same macros and table fragments; one
+notebook (`GR6J_00_setup.Rmd`) rendered from the root to confirm knitr's document-directory working
+directory still resolves the project root; `run_all.R --list` and `--dry-run` print the new stage
+paths; setup sourcing was tested from both the project root and `02_scripts/`.
 **Files changed:** See the latest entry in `RUN_SUMMARY.md`.
-**Problems and warnings:** B1 still needs the CAMELS-IND-Proj training window, which the local
-description PDF/txt do not state. N2 remains blocked for a like-for-like comparison because
-GISS-E2-1-G and INM-CM5-0 have no SSP archive or projections on disk. The 66 `agg_*.csv` (~4.5 GB)
-stay at the `data_processed/` root because `QED_00_setup.Rmd` pins that path and is protected.
+**Problems and warnings:** Nothing was recalibrated or recomputed: the moves are path changes only,
+verified by rebuilding the paper and rerunning the two read-only STRUCT stages. The five setup files
+no longer carry an absolute path, but `02_scripts/acquisition/` and the BENCH ingest still point at
+external archives outside the repository (`D:/Datasets/Download_CMIP`, `D:/Datasets/CAMELS_IND_Proj`),
+which is correct: they are inputs, not project paths.
 
 ## 7. Pending tasks
 
 | Priority | Task | Dependency / reason | Status |
 |---|---|---|---|
-| High | B1 LSTM training-window disclosure | Local Proj docs do not state the training window; needs the dataset paper or metadata | Pending |
-| High | N2 shortlist divergence | `ssp/` holds 14 models; GISS-E2-1-G and INM-CM5-0 have no SSP raw data or projections | Blocked |
+| High | Confirm the paper's Method section against the new paths | Figure and table includes now use `../../04_figures/` and `../../03_results/tables/` | Done |
+| Medium | Re-render the QED/HYD notebooks end to end from `02_scripts/` | Only one setup notebook was rendered during the move; a full chain run would confirm every chunk path | Pending |
 | Medium | §11 reporting hygiene: permutation null for "149 of 180", pooled-Spearman definition | Not part of the N1/N3/N4 request | Pending |
-| Low | Reconcile Figure 8's map with any future roster change | The map asserts 192 joined polygons; re-run `make_figures.R fig08` if the roster moves | Pending |
+| Low | Archive or delete the older module tables still under `01_data/processed/` | They belong to the withdrawn four-objective manuscript; `03_results/` now holds the paper's numbers | Pending |
 
 ## 8. Next action
 
-Source the CAMELS-IND-Proj training window for B1, and choose the N2 route: acquire SSP data for the
-two missing models, or report a labelled 12-common-model comparison plus the composition change.
+Re-render one real analysis notebook (for example `QED_10_inventory_tiers.Rmd`) from `02_scripts/`
+to confirm that no chunk-level path is still relative to the old root.
 
 ## 9. Decisions and limitations
 
@@ -134,3 +147,6 @@ two missing models, or report a labelled 12-common-model comparison plus the com
 | 2026-12-03 | Conceptual flowcharts moved from ggplot to Pele/Mermaid with rounded nodes and `curve: step` | User directive; Pele renders Mermaid with CSS-variable theming and gives consistent rounded corners and step connectors | New `flowcharts/` producer; `make_figures.R` checks the artefacts; `FIGURES.md` records the two-producer split and new sizes |
 | 2026-12-03 | Flowchart configuration codified in `00_project-info/standards/FIGURES.md` | The project standard must own the rounded-node/step-connector rule, not only the project register | Dated project addendum; the frozen Toolkit text is unchanged |
 | 2026-12-03 | `manuscript/` reserved for the paper and build inputs; governing documents moved to `docs/specs/`, agent log to `docs/AGENT_LOG.md` | Toolkit R2/R7 separate document roles; a paper folder should not hold specs, surveys and memos | All live references updated; append-only history left untouched; `paper.pdf` rebuilt |
+| 2026-12-04 | Single-objective revision: four structures (GR4J, GR5J, GR6J, HBV-type) calibrated on log-KGE, one claim, one objective | A shared whole-flow objective lets a member fail at the decomposed quantity and inflates the structural share as model failure (dry Q95 0.95 under KGE) | Shares recomputed as method-ledger numbers; the five-hypothesis framing withdrawn from the paper, results retained in the repository |
+| 2026-12-04 | Repository moved onto the toolkit 3.1 numbered layout (`01_data`, `02_scripts`, `03_results`, `04_figures`, `05_documents`, `07_archive`) | User directive; the mapping-only arrangement recorded on 3 Dec no longer matched what the project needed | Every path reference rewritten; absolute roots replaced by `project_root()`; paper rebuilt and the two read-only STRUCT stages rerun |
+| 2026-12-04 | `03_results/` now holds the paper's aggregate tables and LaTeX fragments; bulk per-cell tables stay in `01_data/processed/struct/` | R1 separates numbers/tables from processed data, and the per-cell table is a git-ignored 92 MB intermediate | `STRUCT_30`/`STRUCT_40` write to `struct_res_dir`; `STRUCT_45` writes `03_results/tables/`; readers resolve results first, then the processed tree |

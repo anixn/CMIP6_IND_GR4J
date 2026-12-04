@@ -28,11 +28,11 @@ catchment (scoring window 2001–2014 only):
 | `kge`, `nse`, `pbias` | carried over from the existing evaluation for context |
 
 Definitions are fixed once written: any later change bumps `metric_version` and gets an
-`docs/AGENT_LOG.md` row.
+`05_documents/docs/AGENT_LOG.md` row.
 
-Output `data_processed/lowflow/lowflow_metrics.csv` with columns `model, catchment,
+Output `01_data/processed/lowflow/lowflow_metrics.csv` with columns `model, catchment,
 period, window, metric, value, n_gap_filled, extrapolation_share`. Every catchment
-exclusion gets a row in `data_processed/logs/lowflow_exclusions.csv` with a reason code
+exclusion gets a row in `01_data/processed/logs/lowflow_exclusions.csv` with a reason code
 — no silent drops.
 
 ## Step 3 — Write `LOWFLOW_10_ranks.R`
@@ -46,15 +46,15 @@ exclusion gets a row in `data_processed/logs/lowflow_exclusions.csv` with a reas
    the **distribution** (quartiles), not just the pooled ρ.
 4. Compare against the pilot ρ = 0.14.
 
-Outputs: `data_processed/lowflow/lowflow_vs_forcing_rank.csv` and a diagnostic figure
-`data_processed/lowflow/fig_rank_divergence.png` (scatter of forcing rank vs low-flow
+Outputs: `01_data/processed/lowflow/lowflow_vs_forcing_rank.csv` and a diagnostic figure
+`01_data/processed/lowflow/fig_rank_divergence.png` (scatter of forcing rank vs low-flow
 rank, 22 models, labelled, with the pooled ρ annotated).
 
 ## Step 3.5 — H1 decision gate
 
 Apply the decision rule from `AGENTS.md`:
 
-- ρ ≤ 0.6 → H1 supported. Write `data_processed/lowflow/H1_verdict.md` with the
+- ρ ≤ 0.6 → H1 supported. Write `01_data/processed/lowflow/H1_verdict.md` with the
   number, the per-catchment distribution, and the interpretation.
 - ρ > 0.6 → H1 falsified. Write the same file saying so, plainly: "the two-stage
   framework collapses to a one-stage forcing ranking." Do NOT tune the analysis to

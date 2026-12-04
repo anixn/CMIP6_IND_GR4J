@@ -20,7 +20,7 @@ Report, in a structured list:
    flags are created and where they propagate downstream.
 5. **Calibration setup**: the exact calibration/validation window split, warm-up
    handling, objective function, and optimizer used by the GR4J setup.
-6. **Data schema**: the column names and units of `data_processed/hyd/model_shortlist_final.csv`
+6. **Data schema**: the column names and units of `01_data/processed/hyd/model_shortlist_final.csv`
    and the discharge-evaluation outputs that the new low-flow module will consume.
 
 Store the inventory as `LOWFLOW_00_inventory.md` in the repository root (a tracked

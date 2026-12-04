@@ -382,18 +382,32 @@ Run YYYY-MM-DD HH:MM: <command/stage> → <result>; <key output>; changed <files
 
 ---
 
-## Project addendum ??? document placement (2026-12-03)
+## Project addendum — folder layout and document placement (2026-12-04)
 
-This project applies R2/R7 by role:
+This project uses the toolkit 3.1 numbered layout (R1) and applies R2/R7 by role:
 
-- `manuscript/` holds only the paper and its build inputs: `paper.tex`,
-  `paper.pdf`, `references.bib`, `compile_paper.R`, the Copernicus class
-  (`copernicus.cls`, `copernicus.bst`, `copernicus.cfg` and screen styles),
-  and `figures/`.
-- `docs/specs/` holds governing analysis documents that are not the paper:
-  binding specs, pipeline notes, literature surveys, verification memos.
-- `docs/AGENT_LOG.md` is the touched-by-agents registry.
+- `01_data/raw/` is read-only source data; `01_data/processed/` holds every
+  script-generated series, cache and module table, including the git-ignored
+  bulk; `01_data/external/` holds third-party layers (the India shapefiles,
+  mapping only).
+- `02_scripts/` holds every notebook and producer, numbered by phase. The entry
+  point `run_all.R` stays at the project root and renders from there.
+  `02_scripts/project_root.R` resolves the repository root from the git marker;
+  no script may carry a machine-specific absolute path (R3).
+- `03_results/` holds numbers and tables: `03_results/struct/` for the aggregate
+  result tables and `paper_numbers.tex` that the manuscript cites,
+  `03_results/tables/` for the LaTeX fragments `paper.tex` includes.
+- `04_figures/` holds the publication figures, their producers, the house style
+  and the fonts. A figure is written only by its producer.
+- `05_documents/manuscript/` holds only the paper and its build inputs:
+  `paper.tex`, `paper.pdf`, `references.bib`, `compile_paper.R` and the
+  Copernicus class (`copernicus.cls`, `.bst`, `.cfg` and screen styles).
+- `05_documents/docs/` holds governing analysis documents that are not the
+  paper: `specs/`, `roadmap/`, install notes, the environment export, the agent
+  log and its `archive/`.
+- `07_archive/` holds superseded material kept for audit; its `README.md` states
+  what is there and what superseded it.
 - The R7 records (`README.md`, `PROJECT_STATUS.md`, `RUN_SUMMARY.md`,
   `PRIOR_ART.md`) and `FIGURES.md` stay at the project root.
-- A document MUST NOT sit in `manuscript/` merely because the paper cites it;
-  cite it by its `docs/specs/` path.
+- A document MUST NOT sit in `05_documents/manuscript/` merely because the paper
+  cites it; cite it by its `05_documents/docs/specs/` path.

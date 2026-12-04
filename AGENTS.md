@@ -17,10 +17,10 @@ CMIP6 series (14 hybrid-shortlisted GCMs × 4 SSPs incl. ssp370) → GR4J/GR6J �
 projections. Track B (benchmark, theirs): CAMELS-IND-Proj (Zenodo 21775597) is used
 ONLY as the audited object of H5 — never as substrate, never as input to our models.
 
-Status: the manuscript (`manuscript/paper.tex`, Copernicus/HESS) frames the objective and the prior-art differentiation.
+Status: the manuscript (`05_documents/manuscript/paper.tex`, Copernicus/HESS) frames the objective and the prior-art differentiation.
 The missing results are (a) the low-flow metric layer, (b) the GR6J structural axis,
 (c) the drought-propagation selection test. The SSP projections are the demonstration,
-not the product. Portfolio plan: `docs/PAPER_PORTFOLIO.md` (3-4 papers).
+not the product. Portfolio plan: `05_documents/docs/PAPER_PORTFOLIO.md` (3-4 papers).
 
 ## Non-negotiable scientific guardrails
 
@@ -60,11 +60,11 @@ not the product. Portfolio plan: `docs/PAPER_PORTFOLIO.md` (3-4 papers).
 |---|---|
 | `QED_00–30` `.Rmd` | Forcing selection notebooks (setup → aggregate CMIP6 → inventory tiers → QM fit/apply → rank and report) |
 | `HYD_00–30` `.Rmd` | GR4J calibration/discharge evaluation notebooks (setup → inputs → calibrate → simulate) |
-| `data_processed/` | Outputs incl. `hyd/model_shortlist_final.csv` (14-model hybrid shortlist) |
-| `India_Shp/` | India shapefiles for mapping |
-| `manuscript/` | `paper.tex`, `paper.pdf`, `references.bib`, `compile_paper.R`, Copernicus class files (`copernicus.cls`, `.bst`, `.cfg`), `figures/` |
-| `docs/specs/` | `NOVELTY_AND_ANOVA_SPEC.md` (binding novelty + ANOVA spec, v2 23 Nov 2026), `H4_PIPELINE.md` (H4 data flow), `LITERATURE_SURVEY.md`, `VERIFICATION_MEMO.md` |
-| `docs/AGENT_LOG.md` | Touched-by-agents registry |
+| `01_data/processed/` | Outputs incl. `hyd/model_shortlist_final.csv` (14-model hybrid shortlist) |
+| `01_data/external/india_shp/` | India shapefiles for mapping |
+| `05_documents/manuscript/` | `paper.tex`, `paper.pdf`, `references.bib`, `compile_paper.R`, Copernicus class files (`copernicus.cls`, `.bst`, `.cfg`), `figures/` |
+| `05_documents/docs/specs/` | `NOVELTY_AND_ANOVA_SPEC.md` (binding novelty + ANOVA spec, v2 23 Nov 2026), `H4_PIPELINE.md` (H4 data flow), `LITERATURE_SURVEY.md`, `VERIFICATION_MEMO.md` |
+| `05_documents/docs/AGENT_LOG.md` | Touched-by-agents registry |
 | `LOWFLOW_*`, `PROP_*`, `DECOMP_*`, `BENCH_*` | New modules to be added (see phase map below) — parallel to existing notebooks, never edits them |
 
 ## Data in play
@@ -79,7 +79,7 @@ not the product. Portfolio plan: `docs/PAPER_PORTFOLIO.md` (3-4 papers).
   for a subset of catchments (239 per the project brief; details in the dataset's
   data-description PDF — verify against the actual downloaded files).
 - **CMIP6**: 22 all-variable models for forcing selection; 14 shortlisted for SSP runs
-  (hybrid forcing + discharge rank, `data_processed/hyd/model_shortlist_final.csv`).
+  (hybrid forcing + discharge rank, `01_data/processed/hyd/model_shortlist_final.csv`).
   SSP plan: **ssp126, ssp245, ssp370, ssp585** (AR6 core matrix; ssp370 added 18 Nov
   2026 for drought-envelope completeness and CAMELS-IND-Proj comparability).
 - GR4J status: calibration median KGE 0.80, validation median 0.54 across 192
@@ -100,7 +100,7 @@ not the product. Portfolio plan: `docs/PAPER_PORTFOLIO.md` (3-4 papers).
 | **Themeßl, Gobiet & Heinrich 2012** (Climatic Change 112(2):449–468) | Error-correction method choice materially alters the climate-change signal | Same anchoring role as Cannon 2015; cite alongside it |
 | Liu et al. 2025 (Atmosphere 16(6):691, doi:10.3390/atmos16060691 — **journal corrected 23 Nov 2026, was mis-cited "Climate"**) | CMIP6 selection + streamflow + hydrological drought (SWAT+MODFOOD) | Single-basin scale; no 192-catchment out-of-sample rank; no rank-divergence test. Complete author list at camera-ready |
 
-## Roadmap mapping (5-year Low-Flow & Drought programme, `docs/roadmap/`)
+## Roadmap mapping (5-year Low-Flow & Drought programme, `05_documents/docs/roadmap/`)
 
 This repository is the **Year-1/2 core of Phase 2** (national low-flow climatology &
 projections) and the method foundation for Phase 3 (ML low-flow forecasting). Year-4
@@ -120,12 +120,12 @@ attributes — flagged as a limitation in the current paper, not promised in it.
 - **Naming:** catchment ID columns keep CAMELS-IND gauge IDs; every metric table has
   `model`, `catchment`, `period`, `window` (calib/valid), `metric`, `value`,
   `n_gap_filled`, `extrapolation_share`.
-- **Logs:** `data_processed/logs/<module>_exclusions.csv` with columns
+- **Logs:** `01_data/processed/logs/<module>_exclusions.csv` with columns
   `module, catchment, reason_code, detail`.
 
 ## Novelty framing & roster discipline (spec v2, 23 Nov 2026 — binding)
 
-Full spec: `docs/specs/NOVELTY_AND_ANOVA_SPEC.md`. Summary rules every agent
+Full spec: `05_documents/docs/specs/NOVELTY_AND_ANOVA_SPEC.md`. Summary rules every agent
 must follow when touching `paper.tex`:
 
 1. **Headline (use verbatim or near-verbatim):** the first low-flow-aware
@@ -173,7 +173,7 @@ must follow when touching `paper.tex`:
 - **H4** — GCM dominates low-flow projection variance; structure share non-negligible
   (≥5% matters for adaptation). Fails if structure share < 5% everywhere → still a
   useful negative result.
-  - **ANOVA spec (binding: `docs/specs/NOVELTY_AND_ANOVA_SPEC.md` v2, 23 Nov 2026).**
+  - **ANOVA spec (binding: `05_documents/docs/specs/NOVELTY_AND_ANOVA_SPEC.md` v2, 23 Nov 2026).**
     The per-cell factorial is **saturated** (56 or 52 observations = the full
     parameter count → 0 residual df), so the per-cell analysis is an **exact
     variance partition — no F, no p, no per-cell η²p or ω²** (η²p ≡ 1 under
@@ -207,7 +207,7 @@ must follow when touching `paper.tex`:
 ## Touched-by-agents registry
 
 When an agent-driven change alters results or conventions, append a row to
-`docs/AGENT_LOG.md`: `date | agent | module | what changed | why`.
+`05_documents/docs/AGENT_LOG.md`: `date | agent | module | what changed | why`.
 
 ## Contributor checklist before any commit
 

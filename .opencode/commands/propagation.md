@@ -11,7 +11,7 @@ New modules only; existing notebooks untouched.
 Before computing anything on CMIP6 models, compute the **observed** propagation-time
 distribution from observed forcings + GR4J/GR6J historical runs, and fix a tolerance
 band (e.g. ±20% of the observed inter-catchment median, or the interquartile range —
-choose and justify one). Write `data_processed/prop/PROP_preregistration.md` recording
+choose and justify one). Write `01_data/processed/prop/PROP_preregistration.md` recording
 the band, its derivation, and today's date. **This file must exist before any model
 propagation comparison is run.** If it does not exist, stop and create it first.
 
@@ -52,12 +52,12 @@ For each model × catchment × period × structure:
 3. Project propagation-time change under SSP1-2.6 / 2-4.5 / 3-7.0 / 5-8.5 for the 14
    shortlisted models: sign, magnitude, and model agreement.
 
-Outputs: `data_processed/prop/propagation_time_by_model.csv`,
-`data_processed/prop/propagation_change_ssp.csv`.
+Outputs: `01_data/processed/prop/propagation_time_by_model.csv`,
+`01_data/processed/prop/propagation_change_ssp.csv`.
 
 ## Step 4 — H3 decision gate
 
-Write `data_processed/prop/H3_verdict.md`:
+Write `01_data/processed/prop/H3_verdict.md`:
 
 - Models differ materially in propagation reproduction AND selection on other metrics
   misses it → H3 supported; list the discriminating models.

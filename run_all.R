@@ -21,8 +21,12 @@
 # VALID_* producers make an interrupted validation stage resumable.
 # ---------------------------------------------------------------------------
 
-rmd <- function(path) list(kind = "rmd", path = path)
-rs  <- function(path, args = character()) list(kind = "r", path = path, args = args)
+# Stages live in 02_scripts/; the entry point stays at the project root so a
+# single command runs the whole chain from there (toolkit R1/R3).
+script_dir <- "02_scripts"
+rmd <- function(path) list(kind = "rmd", path = file.path(script_dir, path))
+rs  <- function(path, args = character())
+   list(kind = "r", path = file.path(script_dir, path), args = args)
 
 stages <- list(
   qed_aggregate = list(

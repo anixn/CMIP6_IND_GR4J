@@ -18,7 +18,7 @@ Phase 2 GR6J outputs (both structures).
 3. Read the confidence flags from the dataset's own documentation/files. The project
    brief says 239 catchments carry confidence flags with explicit `low_reason` values
    — **verify the actual number and flag semantics against the downloaded files** and
-   record what you find in `data_processed/bench/flag_semantics.md`. If the real flag
+   record what you find in `01_data/processed/bench/flag_semantics.md`. If the real flag
    set differs from the brief, use the dataset's own semantics and say so.
 4. Subset: 13 GCMs × 4 SSPs (126/245/370/585), historical 2015 is not in LSTM
    projections — the overlapping evaluation window with observed discharge does not
@@ -45,13 +45,13 @@ Then:
    catchments? Report mean-flow metrics alongside low-flow metrics so the contrast is
    explicit.
 
-Output `data_processed/bench/lstm_vs_gr4j_lowflow_benchmark.csv` (columns: `metric,
+Output `01_data/processed/bench/lstm_vs_gr4j_lowflow_benchmark.csv` (columns: `metric,
 catchment, ssp, structure (GR4J/GR6J/LSTM), value, win_flag, confidence_flag,
 aridity_class`).
 
 ## Step 3 — H5 decision gate
 
-Write `data_processed/bench/H5_verdict.md`:
+Write `01_data/processed/bench/H5_verdict.md`:
 
 - LSTM mean-flow advantage shrinks or disappears on low-flow metrics, or is absent in
   semi-arid/hard-rock/flagged catchments → H5 supported. Quantify per stratum.

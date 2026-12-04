@@ -1,11 +1,47 @@
 # Run Summary
 
 **Project:** Low-flow-aware CMIP6 model selection for Peninsular India (CMIP6_IND_GR4J)
-**Last updated:** 2026-12-03 12:35
+**Last updated:** 2026-12-04 10:30
 
 ## Entries
 
 <!-- Newest run first. Keep failed and partial runs. -->
+
+## 2026-12-04 10:30 — Numbered layout: data, scripts, results, figures and documents moved
+
+**Command:** `Rscript 02_scripts/STRUCT_45_latex_tables.R`; `Rscript 02_scripts/STRUCT_40_report.R`;
+`Rscript 04_figures/make_figures_struct.R figS5`; `Rscript 05_documents/manuscript/compile_paper.R`;
+`Rscript run_all.R --list`; `Rscript run_all.R --all --dry-run`;
+`rmarkdown::render("02_scripts/GR6J_00_setup.Rmd")`.
+**Result:** Completed. No analysis was recalibrated or recomputed; this is a path migration.
+**Inputs / configuration:** Repository moved onto the toolkit 3.1 numbered layout:
+`data_raw/` → `01_data/raw/`, `data_processed/` → `01_data/processed/`, `India_Shp/` →
+`01_data/external/india_shp/`, 43 scripts → `02_scripts/`, `manuscript/figures/` → `04_figures/`,
+`manuscript/tables/` → `03_results/tables/`, the STRUCT aggregate tables → `03_results/struct/`,
+`manuscript/` → `05_documents/manuscript/`, `docs/` → `05_documents/docs/`. `run_all.R` stays at the
+root as the single entry point. Absolute roots in the five setup files replaced by
+`project_root()` (git-marker walk, `02_scripts/project_root.R`).
+**Outputs changed:** Every script and document that named an old root (66 files under
+`02_scripts`/`04_figures`/`05_documents`/`00_project-info`, 34 lines in `.opencode/commands/`);
+`README.md` structure/outputs/run sections; `PROJECT_STATUS.md`; `00_project-info/standards/WORKFLOW.md`
+addendum; `.gitignore`; `paper.tex` include paths.
+**Checks:** Paper rebuilt from the new paths — 22 pages, 2,450,728 bytes, no undefined citations, the
+same nine figure placements (pages 6, 7, 9, 11, 15, 16, 17, 18) and no overfull boxes. `STRUCT_45`
+rewrote the three table fragments into `03_results/tables/`; `STRUCT_40` reprinted the same macros
+(`\looMin` 0.291, `\looMax` 0.781) and wrote `03_results/struct/paper_numbers.tex`; `figS5`
+regenerated into `04_figures/`. Setup sourcing tested from the project root and from `02_scripts/`
+(both resolve the same root). One notebook rendered from the root, confirming knitr's
+document-directory working directory still resolves the project root. `run_all.R --list`/`--dry-run`
+print the new `02_scripts/` stage paths. Migration was verified idempotent (files already carrying
+the new roots were skipped).
+**Key results:** Unchanged. Dry-tercile structure share 0.693 (Q95) against GCM 0.156; mean flow
+0.101 against 0.876; gradient +0.239 [0.195, 0.290].
+**Warnings / incomplete work:** Only the setup notebook was rendered; no full analysis notebook was
+re-run, so a chunk that hard-codes a root-relative path would not yet have failed loudly. The 66
+`agg_*.csv` stay at the `01_data/processed/` root because `QED_00_setup.Rmd` pins that location.
+**Next action:** Render one real analysis notebook (for example `QED_10_inventory_tiers.Rmd`) from
+`02_scripts/` and confirm no chunk-level path still assumes the old root.
+
 
 ## 2026-12-03 17:33 — Figure config codified; manuscript/docs separation
 

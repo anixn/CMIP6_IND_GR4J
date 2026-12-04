@@ -12,7 +12,7 @@ The three conceptual flowcharts are Mermaid sources rendered by
 ## Render
 
 ```powershell
-Rscript manuscript/figures/flowcharts/render_pele.R
+Rscript 04_figures/flowcharts/render_pele.R
 ```
 
 The script drives Edge/Chrome through `chromote`, renders each source with

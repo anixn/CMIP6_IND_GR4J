@@ -271,10 +271,10 @@ Record publisher exceptions in the relevant row or detail block.
 
 This project has two figure classes:
 
-1. **Data figures** are drawn by `manuscript/figures/make_figures.R` with
+1. **Data figures** are drawn by `04_figures/make_figures.R` with
    `theme_academic.R`.
 2. **Conceptual flowcharts** (`fig00`, `fig01`, `fig02`) are Mermaid sources in
-   `manuscript/figures/flowcharts/`, rendered by Pele (pele.run) through
+   `04_figures/flowcharts/`, rendered by Pele (pele.run) through
    `flowcharts/render_pele.R`.
 
 Flowchart rules (binding for this manuscript):
@@ -288,4 +288,4 @@ Flowchart rules (binding for this manuscript):
 - Palette and type follow this standard; node fills use the Academic Slate
   classes.
 - Mermaid sources and the vendored Pele bundle are committed; regenerate with
-  `Rscript manuscript/figures/flowcharts/render_pele.R`.
+  `Rscript 04_figures/flowcharts/render_pele.R`.

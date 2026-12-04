@@ -1,7 +1,7 @@
 # CMIP6_IND_GR4J
 
 **Toolkit version:** 3.1 (frozen copy in `00_project-info/standards/`)
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-04
 
 ## Question
 
@@ -20,21 +20,22 @@ inventory.
 
 | Dataset                | Provider / DOI / URL                                  | Period                                                 | Units / CRS                                             | Licence / access   | Checksum / known gaps                                                                                                                                                             |
 | ---------------------- | ----------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CAMELS-IND             | Mangukiya et al. 2025, *ESSD* 17:461; Zenodo 14999580 | 1980-2020, daily                                       | mm/day (P, PET), degC, m3/s                             | CC BY 4.0          | 472 catchments; 228 have observed streamflow on >= 30 % of days. Tier 1 n=180, Tier 2 n=62, Tier 3 n=230 excluded. Local: `data_raw/camels_ind_forcings/`, `data_raw/catchments/` |
-| CMIP6 historical + SSP | ESGF (CMIP6 archive)                                  | 1981-2014 historical; 2015-2100 for ssp126/245/370/585 | daily pr, tasmax, tasmin (converted to mm/day and degC) | CMIP6 terms of use | 22 all-variable models in the archive; 14 shortlisted. Projection coverage is 14/13/13/14 GCMs for ssp126/245/370/585 and is stated, never padded. Local: `data_raw/cmip6/`       |
+| CAMELS-IND             | Mangukiya et al. 2025, *ESSD* 17:461; Zenodo 14999580 | 1980-2020, daily                                       | mm/day (P, PET), degC, m3/s                             | CC BY 4.0          | 472 catchments; 228 have observed streamflow on >= 30 % of days. Tier 1 n=180, Tier 2 n=62, Tier 3 n=230 excluded. Local: `01_data/raw/camels_ind_forcings/`, `01_data/raw/catchments/` |
+| CMIP6 historical + SSP | ESGF (CMIP6 archive)                                  | 1981-2014 historical; 2015-2100 for ssp126/245/370/585 | daily pr, tasmax, tasmin (converted to mm/day and degC) | CMIP6 terms of use | 22 all-variable models in the archive; 14 shortlisted. Projection coverage is 14/13/13/14 GCMs for ssp126/245/370/585 and is stated, never padded. Local: `01_data/raw/cmip6/`       |
 | CAMELS-IND-Proj        | Singh et al. 2026, Zenodo 21775597                    | 2015-2100 plus historical per GCM, daily               | mm/day                                                  | CC BY 4.0          | 13 GCMs x 4 SSPs x 472 catchments, LSTM. **Track B only** (the audited object of H5); never substrate and never an input to our models                                            |
-| India shapefiles       | `India_Shp/`                                          | -                                                      | WGS84 / project CRS                                     | as distributed     | Mapping only; no analysis reads them                                                                                                                                              |
+| India shapefiles       | `01_data/external/india_shp/`                         | -                                                      | WGS84 / project CRS                                     | as distributed     | Mapping only; no analysis reads them                                                                                                                                              |
 
 Source SHA-256 checksums are **not** recorded: the raw archives are re-downloadable from ESGF and
 Zenodo, and R4 permits stating why. Executed result files are protected by an md5 snapshot
-(`data_processed/valid/.protected_digest.csv`, guardrail G1); any change to them is a hard error.
+(`01_data/processed/valid/.protected_digest.csv`, guardrail G1); any change to them is a hard error.
 
 ## Setup
 
 R 4.5.1 with `airGR` 1.7.9, `data.table`, `MASS`, `knitr`/`rmarkdown`, and `lme4` for the labelled
-H4 sensitivity. The exact environment export is [`docs/environment.txt`](docs/environment.txt)
-(R version, direct dependency versions, full `sessionInfo()`). Installation notes are in
-[`docs/INSTALL.md`](docs/INSTALL.md).
+H4 sensitivity. The exact environment export is
+[`05_documents/docs/environment.txt`](05_documents/docs/environment.txt) (R version, direct
+dependency versions, full `sessionInfo()`). Installation notes are in
+[`05_documents/docs/INSTALL.md`](05_documents/docs/INSTALL.md).
 
 ## Run
 
@@ -46,57 +47,68 @@ Rscript run_all.R --all         # run the analysis chain in order
 Rscript run_all.R --from lowflow_metrics
 Rscript run_all.R --stage valid_v2
 Rscript run_all.R --all --dry-run
+
+Rscript 05_documents/manuscript/compile_paper.R   # build the PDF
 ```
 
 `run_all.R` renders the notebooks and runs the `VALID_*` producers in the order fixed by the phase
-map. Configuration has one home per chain and is **not** duplicated in `run_all.R`:
+map; every stage lives under `02_scripts/`. Configuration has one home per chain and is **not**
+duplicated in `run_all.R`:
 
 | Scope | Authoritative configuration |
 |---|---|
-| Forcing selection (QED) | `QED_00_setup.Rmd` |
-| GR4J calibration (HYD) | `HYD_00_setup.Rmd` |
-| Validation spine | `VALID_00_setup.R` (guardrails, roster constants, seed `20261118`) |
+| Forcing selection (QED) | `02_scripts/QED_00_setup.Rmd` |
+| GR4J calibration (HYD) | `02_scripts/HYD_00_setup.Rmd` |
+| Four-structure analysis (STRUCT) | `02_scripts/STRUCT_00_setup.R` |
+| Validation spine | `02_scripts/VALID_00_setup.R` (guardrails, roster constants, seed `20261118`) |
+| Project root | `02_scripts/project_root.R` (resolved from the git marker, never typed — toolkit R3) |
 
 Manual steps that cannot be automated:
 
 1. Set `qed_test_mode <- FALSE` in `QED_00_setup.Rmd` before a production run.
-2. Download CAMELS-IND-Proj from Zenodo into `data_raw/` for the H5 benchmark; it is not committed.
+2. Download CAMELS-IND-Proj from Zenodo into `01_data/raw/` for the H5 benchmark; it is not committed.
 3. Re-run `qed_aggregate` (`QED_05`) whenever the raw CMIP6 archive changes.
 
 ## Outputs
 
 | Output | Location | Check |
 |---|---|---|
-| Processed forcing and discharge series | `data_processed/{qed,hyd,ssp}/` | Regenerated, never committed; `.gitignore` |
-| Result tables (H1-H5) | `data_processed/{lowflow,gr6j,prop,decomp,bench}/` | Every table carries `n_gap_filled` and `extrapolation_share` |
-| Validation spine | `data_processed/valid/` | Pre-registration, outputs, verdict per task; index in [`data_processed/valid/README.md`](data_processed/valid/README.md) |
-| Figures | `manuscript/figures/` | One producer, one style; register in [`FIGURES.md`](FIGURES.md) |
-| Manuscript | `manuscript/paper.tex`, `paper.pdf` | Build with `manuscript/compile_paper.R` |
-| Exclusions | `data_processed/logs/<module>_exclusions.csv` | Every drop carries a reason code |
-| Directory indexes | [`data_processed/README.md`](data_processed/README.md), [`docs/README.md`](docs/README.md) | Each folder states its role, producer, and why it is laid out this way |
+| Raw and external inputs | `01_data/raw/`, `01_data/external/` | Read-only; never written by a script |
+| Processed forcing and discharge series | `01_data/processed/{qed,hyd,ssp}/` | Regenerated, never committed; `.gitignore` |
+| Module result tables (H1-H5) | `01_data/processed/{lowflow,gr6j,prop,decomp,bench}/` | Every table carries `n_gap_filled` and `extrapolation_share` |
+| Current paper's result tables | `03_results/struct/` | Written by `STRUCT_30`/`STRUCT_40`; the numbers the manuscript quotes |
+| LaTeX table fragments | `03_results/tables/` | Written by `STRUCT_45`; included by `paper.tex` |
+| Validation spine | `01_data/processed/valid/` | Pre-registration, outputs, verdict per task; index in [`01_data/processed/valid/README.md`](01_data/processed/valid/README.md) |
+| Figures | `04_figures/` | One producer, one style; register in [`FIGURES.md`](FIGURES.md) |
+| Manuscript | `05_documents/manuscript/paper.tex`, `paper.pdf` | Build with `Rscript 05_documents/manuscript/compile_paper.R` |
+| Exclusions | `01_data/processed/logs/<module>_exclusions.csv` | Every drop carries a reason code |
+| Directory indexes | [`01_data/processed/README.md`](01_data/processed/README.md), [`05_documents/docs/README.md`](05_documents/docs/README.md) | Each folder states its role, producer, and why it is laid out this way |
 
 ## Structure
 
-The existing working layout is preserved (toolkit R1); this table is the required mapping.
+The project uses the toolkit 3.1 numbered layout (R1). It was reorganised into it on 4 Dec 2026;
+before that the same folders sat at the root under their old names.
 
-| Existing path | Toolkit equivalent | Purpose |
-|---|---|---|
-| `00_project-info/standards/` | `00_project-info/` | Frozen Toolkit 3.1 copy |
-| `data_raw/` | `01_data/raw/`, `01_data/external/` | Untouched CMIP6, CAMELS-IND, shapefiles |
-| `data_processed/` | `01_data/processed/`, `03_results/` | Regenerable series and the result tables |
-| root `*.Rmd`, `*.R` | `02_scripts/` | Numbered phase notebooks and their producers |
-| `scripts/acquisition/` | `02_scripts/` | Historical SSP acquisition helpers (not in the pipeline) |
-| `manuscript/figures/` | `04_figures/` | Publication figures: `figM1`-`figM4`, `figS1`-`figS5`, their three producers, `theme_academic.R` and the Roboto fonts |
-| `manuscript/` | `05_documents/` | Paper and its build inputs (references, Copernicus class, compile script) |
-| `docs/` | `05_documents/` | Install notes, environment export, paper portfolio, 5-year roadmap, specs, agent log, archive |
-| `docs/specs/` | `05_documents/` | Binding novelty/ANOVA spec, H4 pipeline, literature survey, verification memo |
-| `07_archive/` | `07_archive/` | Superseded material kept for audit. Physically present since 4 Dec 2026: `2026-12-04_withdrawn-four-objective-manuscript/` holds `fig00`-`fig10`, `make_figures.R` and the Mermaid flowcharts |
-| `docs/archive/` | `07_archive/` | Superseded governing documents (kept in place for its internal links) |
+| Path | Purpose |
+|---|---|
+| `00_project-info/standards/` | Frozen Toolkit 3.1 copy |
+| `01_data/raw/` | Untouched originals: CAMELS-IND, CMIP6 historical and SSP archives (17 GB, not committed) |
+| `01_data/processed/` | Script-generated series, caches and module tables (140 GB; bulk is git-ignored) |
+| `01_data/external/india_shp/` | India shapefiles; mapping only, no analysis reads them |
+| `02_scripts/` | Every notebook and producer, numbered by phase; `project_root.R`, `style_academic.css`, `acquisition/` |
+| `03_results/struct/` | The aggregate result tables and `paper_numbers.tex` that the manuscript cites |
+| `03_results/tables/` | The LaTeX table fragments the paper includes |
+| `04_figures/` | The nine publication figures, their producers, house style and fonts |
+| `05_documents/manuscript/` | `paper.tex`, `paper.pdf`, `references.bib`, Copernicus class, `compile_paper.R` |
+| `05_documents/docs/` | Specs, roadmap, install notes, environment export, agent log, archive |
+| `07_archive/` | Superseded material kept for audit; `README.md` states what and why |
+| root | The R7 records, `AGENTS.md`, the figure register, `run_all.R`, `LICENSE` |
 
 Notebook ranges: `QED_00`-`QED_50` (forcing selection), `HYD_00`-`HYD_30` (GR4J), `LOWFLOW_00`-
 `LOWFLOW_10` (low-flow metrics and H1), `GR6J_00`-`GR6J_40` (structure axis and H2), `PROP_00`-
 `PROP_10` (propagation and H3), `DECOMP_00`-`DECOMP_10` (variance decomposition and H4),
-`BENCH_00`-`BENCH_10` (benchmark and H5), `VALID_00`-`VALID_40` (validation spine).
+`BENCH_00`-`BENCH_10` (benchmark and H5), `VALID_00`-`VALID_40` (validation spine),
+`STRUCT_00`-`STRUCT_45` (the single-objective four-structure decomposition).
 
 ## Records
 
@@ -107,7 +119,7 @@ Notebook ranges: `QED_00`-`QED_50` (forcing selection), `HYD_00`-`HYD_30` (GR4J)
 | [`RUN_SUMMARY.md`](RUN_SUMMARY.md) | Newest-first evidence of every run, including failures |
 | [`PRIOR_ART.md`](PRIOR_ART.md) | Prior-art register, gap, novelty gate, validation plan |
 | [`FIGURES.md`](FIGURES.md) | Figure source, inputs, design, status, checks |
-| [`docs/AGENT_LOG.md`](docs/AGENT_LOG.md) | `date \| agent \| module \| what changed \| why` |
+| [`05_documents/docs/AGENT_LOG.md`](05_documents/docs/AGENT_LOG.md) | `date \| agent \| module \| what changed \| why` |
 
 ## Conventions
 
