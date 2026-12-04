@@ -173,10 +173,16 @@ if (want_fig("figC")) {
                 colour = ifelse(rd$rho > 0.9, "white", ink)) +
       scale_fill_gradient(low = pal_grey[["g2"]], high = pal_terms[["Structure"]],
                           limits = c(0.8, 1), name = "Spearman",
-                          breaks = c(0.85, 0.90, 0.95, 1.00)) +
+                          breaks = c(0.85, 0.95, 1.00)) +
+      guides(fill = guide_colourbar(barwidth = unit(26, "mm"),
+                                    barheight = unit(3, "mm"))) +
       labs(x = NULL, y = NULL) +
-      theme_paper() + theme(axis.text.x = element_text(angle = 20, hjust = 1),
-                            panel.grid = element_blank())
+      theme_paper() +
+      theme(axis.text.x = element_text(angle = 45, hjust = 1, size = 7.5),
+            axis.text.y = element_text(size = 7.5),
+            panel.grid = element_blank(),
+            legend.text = element_text(size = 7),
+            legend.position = "bottom")
 
    p <- cowplot::plot_grid(pa, pb, nrow = 1, rel_widths = c(1.55, 1),
                            labels = c("(a)", "(b)"), label_size = 9)

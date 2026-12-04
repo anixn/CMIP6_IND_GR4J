@@ -415,8 +415,10 @@ annual 7-day minimum, $\log_{10}$ of mean flow, the low-flow ratio
 (Q95/mean flow), and the mean annual length of spells below the window's own
 Q90. The first four are threshold-free; the fifth uses the window's own
 threshold so it stays defined where projected flows sit above the historical
-Q90. Mean flow is retained deliberately: it is the placebo, the quantity on
-which structure should not matter if the method is behaving.
+Q90. Mean flow is retained as a control: the quantity on which GCM choice
+should dominate if the method is behaving. The nested-family-only
+decomposition is reported separately (Sect.~\ref{sec:meanflow}), because the
+independent structures diverge in mean flow under logNSE calibration.
 
 Figure~\ref{fig:windows} places these windows against the historical record, and
 it is worth being explicit about why they are disjoint. Calibration uses
@@ -467,7 +469,7 @@ Q95 & $\log_{10}$ of the 5th percentile of daily flow in the window & free & low
 7-day minimum & $\log_{10}$ of the mean annual minimum of the 7-day running mean & free & seasonal low-flow extreme \\
 Low-flow ratio & Q95 divided by mean flow & free & recession shape, independent of wetness \\
 Dry-spell length & mean annual length of spells below the window's Q90 & window Q90 & duration of low-flow stress \\
-Mean flow & $\log_{10}$ of mean daily flow in the window & free & placebo: climate-controlled \\
+Mean flow & $\log_{10}$ of mean daily flow in the window & free & control: climate-driven \\
 \bottomhline
 \end{tabular}
 \end{table}
@@ -591,21 +593,6 @@ every low-flow indicator we pre-specified, structure leads and the intervals
 separate. The share falls from \sQdry{} in the dry tercile to \sQint{} in the
 intermediate and \sQwet{} in the wet tercile.
 
-The mean-flow control was fixed in advance as a placebo, and it behaves like
-one, with a qualification that matters. GCM choice accounts for \gmeanq{} of
-mean-flow variance in the dry tercile against \smeanq{} for structure, so the
-ordering that fails for low flows holds for mean flow. The residual structural
-third is not noise, however: it is carried by the independent structures.
-Restricting the ensemble to the three nested GR4J-family members raises the GCM
-share to \mfFamGcm{} and drops the structural share to \mfFam{} (Fig.~\ref{fig:blocks},
-Table~\ref{tab:loo}), and the mean-flow bias says why. Over validation the GR
-family overestimates mean flow by 13--23\,\% (median \pbGR{}\,\% for GR4J),
-while IHACRES and SIMHYD underestimate it (\pbIHA{}\,\% and \pbSIM{}\,\%).
-A six-structure ensemble therefore spans mean flow across model concepts even
-though GCM choice dominates it. The placebo succeeds where it was designed to
-succeed---GCM leads---and it also identifies what the structural share is: a
-spread across concepts, driven as much by water balance as by low-flow
-behaviour.
 
 \begin{table}[t]
 \caption{Dry-tercile partition for every pre-specified indicator: structure and
@@ -622,12 +609,31 @@ GCM shares with catchment-bootstrap 95\,\% intervals (1{,}000 resamples, seed
 projected variance for the five indicators, with catchment-bootstrap 95\,\%
 intervals; the dashed vertical line marks the 5\,\% non-negligible threshold and
 the horizontal rule separates the low-flow indicators from the mean-flow
-placebo. All four low-flow indicators put structure to the right of GCM choice
+control. All four low-flow indicators put structure to the right of GCM choice
 with non-overlapping intervals; for mean flow the ordering reverses, with GCM
 choice leading. The crossing
 point of the aridity regression, where the two shares are equal, is annotated.}
 \label{fig:shares}
 \end{figure}
+
+\subsection{The mean-flow control}
+\label{sec:meanflow}
+
+The mean-flow control was fixed in advance as a check on the method, and it
+behaves as a control should, with a qualification that matters. GCM choice
+accounts for \gmeanq{} of mean-flow variance in the dry tercile against
+\smeanq{} for structure, so the ordering that fails for low flows holds for mean
+flow. The residual structural third is not noise, however: it is carried by the
+independent structures. Restricting the ensemble to the three nested GR4J-family
+members raises the GCM share to \mfFamGcm{} and drops the structural share to
+\mfFam{} (Fig.~\ref{fig:blocks}, Table~\ref{tab:loo}), and the mean-flow bias
+says why. Over validation the GR family overestimates mean flow by 13--23\,\%
+(median \pbGR{}\,\% for GR4J), while IHACRES and SIMHYD underestimate it
+(\pbIHA{}\,\% and \pbSIM{}\,\%). A six-structure ensemble therefore spans
+mean flow across model concepts even though GCM choice dominates it. The control
+passes where it was designed to pass---GCM leads---and it also identifies what
+the structural share is: a spread across concepts, driven as much by water
+balance as by low-flow behaviour.
 
 \subsection{The six structures are comparable instruments}
 \label{sec:skill}
@@ -807,7 +813,7 @@ test of the claim's conditionality. Under that objective the dry-tercile Q95
 structure share rises from \sQdry{} to \kgeQdry{} (\kgeQdryLo--\kgeQdryHi) and
 the GCM share collapses to \kgeGQdry{}, while the structures lose most of their
 low-flow skill (median validation logNSE falls from 0.47--0.57 to
-$-0.21$--$0.33$). The placebo breaks in the same direction: mean flow, which is
+$-0.21$--$0.33$). The control breaks in the same direction: mean flow, which is
 GCM-dominated in the primary ensemble, becomes structure-dominated as well
 (\kgeMeanq{} against \kgeGMeanq{}). A whole-flow objective does not reveal more
 structure; it makes the structures diverge by failing at the quantity being
@@ -822,8 +828,8 @@ design is not what the structural shares measure.
 
 \begin{table}[t]
 \caption{Leave-one-structure-out robustness: dry-tercile median structure share
-when each structure is removed in turn. Mean flow is not shown because it is the
-placebo; a dash marks a partition that is undefined when the removed structure
+when each structure is removed in turn, including mean flow, which is the
+control; a dash marks a partition that is undefined when the removed structure
 is required for the indicator.}
 \label{tab:loo}
 \small
