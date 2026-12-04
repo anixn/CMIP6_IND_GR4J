@@ -191,13 +191,31 @@ of Sect.~\ref{sec:mechanism}.
 Roster construction follows data availability rather than convenience.
 Catchments are retained when observed streamflow is available on at least
 30\,\% of days over 1981--2014, which yields 242 catchments; all exclusions are
-logged with a reason code. All four structures are calibrated on the 192 of
+logged with a reason code. All six structures are calibrated on the 192 of
 these catchments that meet the calibration data requirement
 (Sect.~\ref{sec:structures}), split into aridity terciles of 64 catchments each
 using the ratio of mean annual potential evapotranspiration to mean annual
 precipitation. One catchment required a fourth random restart of the HBV
 calibration after a numerical fault in the model's compiled kernel; the recovery
-is logged and the roster is complete at 192.
+is logged and the roster is complete at 192. Table~\ref{tab:roster} states the
+funnel and Table~\ref{tab:gcm} the GCM shortlist with its scenario coverage.
+
+\begin{table}[t]
+\caption{Roster funnel. Every count is read from the file that owns it
+(Sect.~\ref{sec:structures}); no number is typed into the table.}
+\label{tab:roster}
+\small
+\input{../../03_results/tables/tab_roster.tex}
+\end{table}
+
+\begin{table}[t]
+\caption{The selected 14-GCM shortlist, its forcing and discharge ranks, and
+the scenarios each model actually covers on disk. A dash means the model has no
+archive for that SSP; coverage is stated, never padded.}
+\label{tab:gcm}
+\small
+\input{../../03_results/tables/tab_gcm.tex}
+\end{table}
 
 \subsection{CMIP6 historical and scenario experiments}
 
@@ -239,10 +257,10 @@ CAMELS-IND attributes & static & porosity, carbonate-rock fraction, soil moistur
 \subsection{Design of the analysis}
 \label{sec:design}
 
-Figure~\ref{fig:workflow} states the whole analysis in one place, and the rest of
-this section follows it stage by stage. Two data streams enter and they are never
+Appendix~\ref{app:workflow} states the whole analysis in one place, and the rest
+of this section follows it stage by stage. Two data streams enter and they are never
 mixed. Observed catchment forcing and streamflow from CAMELS-IND calibrate and
-score the four hydrological structures; CMIP6 output is corrected against those
+score the six hydrological structures; CMIP6 output is corrected against those
 same observations and is then used only as projection input. The streams meet at
 the calibrated parameter sets, not at the data: each structure is calibrated once,
 on observations, and that single parameter set is driven by every corrected GCM
@@ -250,31 +268,16 @@ series. The structural share therefore cannot arise from fitting a model to mode
 output, and the GCM factor cannot absorb a calibration choice.
 
 The chain has four links, and each exists to close a specific objection. The
-four-structure ensemble (Fig.~\ref{fig:structures}) closes the objection that a
+six-structure ensemble (Fig.~\ref{fig:structures}) closes the objection that a
 two-model result is one parameterisation pair disagreeing. The identical-treatment
 rule---same inputs, same windows, same warm-up, same objective---closes the
 objection that the structures were tuned to different targets. The exact partition
-(Fig.~\ref{fig:partition}) closes the objection that the shares are significance
-tests read as effect sizes. The aridity gradient and its controls close the
+(Appendix~\ref{app:partition}) closes the objection that the shares are
+significance tests read as effect sizes. The aridity gradient and its controls close the
 objection that a tercile contrast is a grouping artefact. The decision rule in
 Table~\ref{tab:analyses} was fixed before the partition was run, so the indicator
 that carries the claim was not chosen after seeing the numbers.
 
-\begin{figure}[t]
-%% This schematic is square, so \textwidth would make it 177 mm tall and push it
-%% over the text height together with its caption; 0.82\textwidth leaves room for
-%% text on the same page.
-\includegraphics[width=0.82\textwidth]{../../04_figures/figM1_workflow.pdf}
-\caption{Design of the analysis. Observations define the roster and the
-calibration; CMIP6 output supplies only projection forcing; the four structures
-are calibrated once, under one rule, and driven by every corrected GCM series.
-The ensemble is decomposed with an exact saturated factorial, and the shares are
-interpreted through the aridity gradient, catchment controls and four robustness
-arms. The final box states the dry-tercile answer. Rosters are those each stage
-uses: 472 catchments, 242 with sufficient streamflow, 192 calibrated under all
-four structures, 14/13/13/14 GCMs, and 11{,}520 cells.}
-\label{fig:workflow}
-\end{figure}
 
 \subsection{Forcing correction and the GCM ensemble}
 \label{sec:forcing}
@@ -508,31 +511,18 @@ answers the objection that a two-structure result may be one model pair
 disagreeing rather than structure mattering: the two blocks are reported
 separately, and the claim requires both to be non-negligible in the dry tercile.
 
-Figure~\ref{fig:partition} shows the cell and the bookkeeping that goes with it.
-The cell is a $14\times4$ table of GCM against structure---56 values, and 56
-parameters once the grand mean, 13 GCM deviations, 3 structure deviations and 39
-interactions are counted. Nothing is left over to estimate an error term, so the
-partition is arithmetic rather than inference. The figure states the three
-consequences in one place: the shares are sums of squares over the total and are
-therefore classical $\eta^{2}$; partial $\eta^{2}$ is identically one and
-$\omega^{2}$ is undefined under saturation, so neither is computed; and the three
-structure degrees of freedom are split into the two blocks before any share is
-attached to a name. The 13-GCM scenarios carry 52 cells for the same reason,
-with 26 and 13 interaction degrees of freedom in the two blocks.
+The partition is arithmetic rather than inference. Each cell is a $14\times6$
+table of GCM against structure---84 values and 84 parameters once the grand
+mean, 13 GCM deviations, 5 structure deviations and 65 interactions are
+counted---so nothing is left over to estimate an error term; the 13-GCM
+scenarios carry 78 cells and 78 parameters for the same reason. The shares are
+therefore sums of squares over the total, classical $\eta^{2}$, and partial
+$\eta^{2}$ is identically one while $\omega^{2}$ is undefined: neither is
+computed, and no $F$ statistic or per-cell interval is reported. The five
+structure degrees of freedom are split into a within-family block (2 df) and a
+cross-family block (3 df) before any share is attached to a name. Appendix~
+\ref{app:partition} states the bookkeeping in full.
 
-\begin{figure}[t]
-\includegraphics[width=\textwidth]{../../04_figures/figM3_partition.pdf}
-\caption{The saturated partition. (a) Each cell of the design is a
-$14\times4$ table of GCM against structure, or $13\times4$ where HadGEM3-GC31-MM
-has no scenario; the number of observations equals the number of parameters, so
-residual degrees of freedom are zero. One such table exists for each of the
-11{,}520 catchment--indicator--scenario--window combinations. (b) The
-degrees-of-freedom bookkeeping, with the three structure degrees of freedom split
-into a within-family block (2 df) and a cross-family block (1 df). Because the
-design is saturated, shares are classical $\eta^{2}$ and no $F$ statistic, $p$
-value or per-cell interval is computed.}
-\label{fig:partition}
-\end{figure}
 
 The analysis runs on 192 catchments $\times$ 5 indicators $\times$ 4 scenarios
 $\times$ 3 windows = 11{,}520 cells, all of which are decomposable. Inference
@@ -938,6 +928,40 @@ The CAMELS-IND team is acknowledged for making the dataset openly available, and
 the ESGF data providers for the CMIP6 archive. The analyses used the airGR and
 TUWmodel modelling packages and the R scientific stack.
 \end{acknowledgements}
+
+\appendix
+
+\section{Study design and the saturated partition}
+\label{app:workflow}
+
+\begin{figure}[t]
+\includegraphics[width=0.78\textwidth]{../../04_figures/figM1_workflow.pdf}
+\caption{Design of the analysis. Observations define the roster and the
+calibration; CMIP6 output supplies only projection forcing; the six structures
+are calibrated once, under one rule, and driven by every corrected GCM series.
+The ensemble is decomposed with an exact saturated factorial, and the shares are
+interpreted through the aridity gradient, catchment controls and the robustness
+arms. The final box states the dry-tercile answer. Rosters are those each stage
+uses: 472 catchments, 242 with sufficient streamflow, 192 calibrated under all
+six structures, 14/13/13/14 GCMs, and 11{,}520 cells.}
+\label{fig:workflow}
+\end{figure}
+
+\label{app:partition}
+\begin{figure}[t]
+\includegraphics[width=\textwidth]{../../04_figures/figM3_partition.pdf}
+\caption{The saturated partition. (a) Each cell of the design is a
+$14\times6$ table of GCM against structure, or $13\times6$ where HadGEM3-GC31-MM
+has no scenario; the number of observations equals the number of parameters, so
+residual degrees of freedom are zero. One such table exists for each of the
+11{,}520 catchment--indicator--scenario--window combinations. (b) The
+degrees-of-freedom bookkeeping, with the five structure degrees of freedom split
+into a within-family block (2 df) and a cross-family block (3 df). Because the
+design is saturated, shares are classical $\eta^{2}$ and no $F$ statistic, $p$
+value or per-cell interval is computed.}
+\label{fig:partition}
+\end{figure}
+
 
 \bibliographystyle{copernicus}
 \bibliography{references}

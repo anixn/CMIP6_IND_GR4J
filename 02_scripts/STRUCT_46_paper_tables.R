@@ -32,7 +32,7 @@ params <- fread(file.path(struct_out_dir, paste0("struct_calib_summary",
                                                  struct_log_suffix, ".csv")),
                 colClasses = list(character = "id"))
 cal_ids <- params[status == "calibrated", .(n = uniqueN(structure)), by = id]
-cal_ids <- cal_ids[n == length(struct_structures)]$id
+cal_ids <- struct_id(cal_ids[n == length(struct_structures)]$id)
 n_calib <- length(cal_ids)                          # 192
 
 base <- fread(file.path(struct_gr6j_dir, "struct_metrics.csv"),
@@ -43,7 +43,9 @@ n_terc <- terc[, .N, by = arid_tercile]
 stopifnot(all(n_terc$N == 64L))
 
 n_metric  <- length(struct_metrics_vec)             # 5
-n_ssp     <- params[, uniqueN(ssp)]                 # 4
+qdir      <- file.path(struct_ssp_dir, "qm_corrected_linear")
+gcm1      <- list.dirs(qdir, recursive = FALSE, full.names = TRUE)[1]
+n_ssp     <- length(list.dirs(gcm1, recursive = FALSE))   # 4
 n_window  <- nrow(struct_windows)                   # 3
 n_cells   <- n_calib * n_metric * n_ssp * n_window  # 11,520
 
@@ -83,8 +85,8 @@ setorder(cov, hybrid_rank_mean)
 ssp_cols <- grep("^ssp", names(cov), value = TRUE)
 
 gl <- c("\\tophline",
-        paste(c("GCM", "Forcing rank", "Discharge rank", "Hybrid rank", ssp_cols),
-              collapse = " & "), "\\\\",
+        paste0(paste(c("GCM", "Forcing rank", "Discharge rank", "Hybrid rank",
+                       ssp_cols), collapse = " & "), " \\\\"),
         "\\middlehline")
 for (i in seq_len(nrow(cov))) {
    gl <- c(gl, paste(c(cov$model[i], cov$qed_forcing_rank[i],
