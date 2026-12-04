@@ -173,15 +173,30 @@ must follow when touching `paper.tex`:
 - **H4** — GCM dominates low-flow projection variance; structure share non-negligible
   (≥5% matters for adaptation). Fails if structure share < 5% everywhere → still a
   useful negative result.
-  - **ANOVA spec (binding: `05_documents/docs/specs/NOVELTY_AND_ANOVA_SPEC.md` v2, 23 Nov 2026).**
-    The per-cell factorial is **saturated** (56 or 52 observations = the full
-    parameter count → 0 residual df), so the per-cell analysis is an **exact
-    variance partition — no F, no p, no per-cell η²p or ω²** (η²p ≡ 1 under
-    saturation; ω² undefined). The SS share over the **seven** terms (3 main
-    effects + three 2-way + the 3-way interaction) **is** classical η² in this
-    balanced design; the 3-way interaction is always reported, never buried in a
-    residual.
-  - Inference = the pre-registered 5% disjunction rule + the **catchment**
+  - **Amendment 2026-12-04 (six-structure revision).** The structure factor now has
+    six members: the nested GR4J family (GR4J, GR5J, GR6J) plus three independent
+    models (HBV-type via TUWmodel, IHACRES and SIMHYD implemented from the
+    published equations in `02_scripts/STRUCT_05_models.R`). One independent
+    model was not enough to rule out "one outsider disagreeing with a nested
+    family". All six are calibrated on KGE of log-transformed discharge over
+    1982-2000 with the same Oudin PET; the GR family uses airGR's Michel search,
+    the other three a bounded multi-start Nelder-Mead inside the published
+    ranges. The five structure df are split into within-family (2 df) and
+    cross-family (3 df) blocks, and both must be reported. Saturated-cell
+    arithmetic becomes 84 = 84 parameters for 14-GCM SSPs and 78 = 78 for
+    13-GCM SSPs, so the partition stays exact. Every share is conditional on
+    log-transformed calibration; the whole-flow arm is a labelled sensitivity,
+    not an alternative primary result.
+  - **ANOVA spec (binding: `05_documents/docs/specs/NOVELTY_AND_ANOVA_SPEC.md` v2, 23 Nov 2026; amended 4 Dec 2026 for six structures).**
+    The per-cell factorial is **saturated** (84 or 78 observations = the full
+    parameter count with six structures → 0 residual df), so the per-cell
+    analysis is an **exact variance partition — no F, no p, no per-cell η²p or
+    ω²** (η²p ≡ 1 under saturation; ω² undefined). The partition has three terms
+    **GCM, structure, GCM × structure**, and the SS share of each is classical
+    η² in this balanced design; the interaction is always reported, never buried
+    in a residual. The five structure df are reported as two orthogonal blocks
+    (within family 2 df, cross family 3 df).
+  - Inference = the pre-specified 5% disjunction rule + the **catchment**
     bootstrap (1,000 resamples, seed 20261118) — resample catchments, never rows.
   - GCM is a **fixed** factor (stated shortlist, not sampled): shares do not
     generalise beyond it; coverage is 14/13/13/14 GCMs for ssp126/245/370/585,

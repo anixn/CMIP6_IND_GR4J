@@ -83,6 +83,11 @@ grid <- rbindlist(lapply(models, function(m) {
    if (!length(ssps)) return(NULL)
    data.table(gcm = m, ssp = ssps)
 }))
+keep_ssp <- Sys.getenv("STRUCT_SSPS", "")
+if (nzchar(keep_ssp)) {
+   keep_ssp <- strsplit(keep_ssp, ",", fixed = TRUE)[[1]]
+   grid <- grid[ssp %in% keep_ssp]
+}
 setorder(grid, gcm, ssp)
 struct_log(sprintf("forcing grid: %d gcm x ssp combinations, linear policy",
                    nrow(grid)), file = log_fp)
