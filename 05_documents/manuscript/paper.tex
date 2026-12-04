@@ -192,7 +192,13 @@ using the ratio of mean annual potential evapotranspiration to mean annual
 precipitation. One catchment required a fourth random restart of the HBV
 calibration after a numerical fault in the model's compiled kernel; the recovery
 is logged and the roster is complete at 192. Table~\ref{tab:roster} states the
-funnel and Table~\ref{tab:gcm} the GCM shortlist with its scenario coverage.
+funnel and Table~\ref{tab:gcm} the GCM shortlist with its scenario coverage. The
+roster is not a random sample of the 472: retained catchments are larger (median
+\selAreaKept\,km$^{2}$ against \selAreaExc) and slightly more arid (PET/P
+\selAridKept{} against \selAridExc), while the retention rate is flat across
+aridity quartiles (39--43\,\%), so the exclusion does not truncate the dry end of
+the gradient. Large catchments are over-represented, which limits transferability
+to small headwaters.
 
 \begin{table}[t]
 \caption{Roster funnel. Every count is read from the file that owns it
@@ -391,6 +397,14 @@ Nash--Sutcliffe efficiency,
 \end{equation}
 with $\epsilon=0.01$\,mm\,d$^{-1}$, which weights low flows far more heavily
 than standard NSE.
+
+The five indicators are not five independent tests. Across the 192 catchments
+their projected values are almost collinear within the magnitude family
+(Spearman $\rho=1.00$ between Q95 and the 7-day minimum, 0.94 between Q95 and
+the low-flow ratio) and clearly separated from dry-spell length
+($\rho=-0.54$ to $-0.61$). The evidence they carry is therefore two families,
+magnitude and duration, not five separate confirmations, and the Results are
+read that way.
 
 \subsection{Projection ensemble and indicators}
 \label{sec:indicators}
@@ -691,6 +705,14 @@ nested block alone is a minority of it. And it is not attributable to a single
 nested pair, because three independently formulated structures, not one, carry
 the larger block.
 
+The GCM $\times$ structure interaction is not negligible either: median
+\intDry{} in the dry tercile against \intWet{} in the wet, and larger for
+dry-spell length and the low-flow ratio than for Q95. Adding it to the structure
+main effect gives a structure-associated share of \assocQ{} for Q95, so the
+main-effect shares reported above are the conservative reading. The interaction
+means that how much structure matters depends on which GCM drives it, which is a
+form of structural uncertainty rather than a residual to be discarded.
+
 The cross-family block is 3 df over three models, so it cannot say which concept
 matters, or whether the three agree for the same reason. It bounds the objection
 it was built to answer---that one outsider disagreed with one family---and no
@@ -720,7 +742,12 @@ way (slope 0.166, 95\,\% CI 0.132--0.204). The fitted lines cross where the two
 shares are equal at PET/P $=\crossArid$ (\crossAridLo--\crossAridHi) for Q95 and
 at PET/P $=\crossLF$ (\crossLFLo--\crossLFHi) for the low-flow ratio; for the
 7-day minimum and dry-spell length the crossing is not identified because the
-slope is not distinguishable from zero.
+slope is not distinguishable from zero. The association survives spatial
+blocking: aridity is strongly autocorrelated (Moran's $I=0.59$), but the
+regression residuals are not (0.08), and leaving out one of ten geographic
+blocks at a time gives $R^{2}=\cvSpatial$ against \cvRandom{} for random
+five-fold cross-validation. Nearby catchments share climate and geology, so the
+random partition flatters the model; the blocked value is the defensible one.
 
 Not every indicator follows the gradient, and the figure shows it. For the
 7-day minimum the slope is positive but small ($R^{2}=0.04$), and for dry-spell
@@ -821,10 +848,20 @@ decomposed. The primary ensemble is therefore the log-calibrated one, and the
 whole-flow arm is reported as the reason why: a decomposition is about structure
 only when every member is fitted to the quantity being decomposed.
 
-\emph{Tail policy.} On the identical GR4J/GR6J pair, replacing the linear tail
+\emph{GCM dependence.} Dropping each GCM in turn leaves the dry-tercile GCM
+share between \gcmLooMin{} and \gcmLooMax{} and the structure share between
+0.712 and 0.784, so no single model carries the GCM contribution. The shortlist
+is still a fixed set of models and one member per model is used, so internal
+variability is not separated from structural difference between models
+(Sect.~\ref{sec:limits}).
+
+\emph{Tail policy.} Extrapolation beyond the fitted quantiles is rare in the
+near windows and rises with forcing: \tailDry{} of dry-tercile days on average,
+but 14\,\% under ssp585 in 2082--2100. More extrapolation goes with a lower, not
+higher, structural share ($\rho=-0.30$), so the tail treatment does not inflate
+the result. On the identical GR4J/GR6J pair, replacing the linear tail
 extension of the quantile mapping with clamping changes the dry-tercile
-structure share by at most \tailPP{} percentage points. The correction's tail
-design is not what the structural shares measure.
+structure share by at most \tailPP{} percentage points.
 
 \begin{table}[t]
 \caption{Leave-one-structure-out robustness: dry-tercile median structure share
@@ -835,6 +872,27 @@ is required for the indicator.}
 \small
 \input{../../03_results/tables/tab_loo.tex}
 \end{table}
+
+\subsection{Parameter uncertainty inside each structure}
+\label{sec:param}
+
+The decomposition treats each structure at one calibrated parameter set. To ask
+how much that choice matters, twelve catchments (four per tercile) were given a
+behavioural parameter ensemble for every structure: 200 perturbations around the
+calibrated point, retaining only sets within 0.10 KGE of the selected one, and
+scoring the retained sets on validation Q95 and 7-day minima. The
+within-structure spread is then compared with the between-structure spread of
+the six selected sets in the same catchments.
+
+In the dry tercile the two are of the same order (ratio \parDry), and in wet
+catchments parameter spread is far smaller (\parWet). The structural share in
+dry catchments is therefore not a small effect that parameter noise could
+explain, but neither is it sharply separable from parameter uncertainty: the
+defensible statement is that structure and parameterisation together set the
+low-flow spread, with structure the larger of the two in dry catchments and the
+smaller in wet ones. Selected parameter sets sit at a bound in 0--12\,\% of
+values, highest for IHACRES (12\,\%) and GR5J (8\,\%), which bounds how well
+those two structures are identified.
 
 \subsection{The practical consequence is a design rule}
 \label{sec:design}
@@ -847,7 +905,10 @@ dry tercile the median structure-induced range is 0.198 in $\log_{10}$ units
 (roughly a factor of 1.6) against 0.101 for GCM choice (factor 1.3): the
 structural ensemble spans about twice the range of the GCM ensemble, and the
 full ensemble spans 0.30--0.46. In the wet tercile the comparison reverses, with
-the GCM range wider than the structural range in every window.
+the GCM range wider than the structural range in every window. The dry-tercile
+ratio is above one in all twelve scenario-window combinations (1.14--3.11),
+narrowing as forcing increases because the GCM spread grows faster than the
+structural spread.
 
 The design rule follows directly. In dry catchments, enlarging the GCM pool does
 not substitute for carrying several structures: the projection a manager would
@@ -936,23 +997,30 @@ divergence in historical low-flow skill---from model failure, as the whole-flow
 sensitivity in Sect.~\ref{sec:robustness} shows.
 
 \subsection{Limitations}
+\label{sec:limits}
 
-Six design limits bound the results, stated once. The GCM factor is the stated
+Eight design limits bound the results, stated once. The GCM factor is the stated
 14-model shortlist, not a sample of CMIP6: GCM shares describe these models and
-do not generalise to the model population. One member per model is used, so
-internal variability is not separated from model structure. The six structures
-are calibrated on observed forcing and transferred to model climates, which
-assumes structural stationarity. Three independent structures are more than one,
-but they are still not a sample of hydrological models: a larger structural
-ensemble would change the magnitude of the share, and the leave-one-out range
-states that dependence explicitly. Every share is conditional on calibration on
-log-transformed discharge; the whole-flow arm in Sect.~\ref{sec:robustness}
-states what the other objective does. The aridity gradient is an association
-with a modest explanatory power, not a predictor of an individual catchment, and
-the attribute regressions are descriptive, not causal. The projection archive
-lacks 2061--2080, which is carried as a counted gap and never interpolated, and
-anthropogenic water use is not modelled, so the projections describe naturalised
-conditions.
+do not generalise to the model population, and one member per model means
+internal variability is not separated from structural difference. Each structure
+is carried at one calibrated parameter set; the behavioural experiment in
+Sect.~\ref{sec:param} shows that parameter spread is of the same order as the
+structural spread in dry catchments, so the shares are conditional on the
+selected parameterisations rather than a full parameter-uncertainty budget. The
+six structures are calibrated on observed forcing and transferred to model
+climates, which assumes structural stationarity. Three independent structures are
+more than one, but they are still not a sample of hydrological models: a larger
+structural ensemble would change the magnitude of the share, and the
+leave-one-out range states that dependence explicitly. Every share is conditional
+on calibration on log-transformed discharge; the whole-flow arm in
+Sect.~\ref{sec:robustness} states what the other objective does. The aridity
+gradient is an association with modest explanatory power, not a predictor of an
+individual catchment, and the attribute regressions are descriptive, not causal.
+The four low-flow indicators carry two families of information rather than four
+independent tests (Sect.~\ref{sec:indicators}). The retained roster
+over-represents large catchments. The projection archive lacks 2061--2080, which
+is carried as a counted gap and never interpolated, and anthropogenic water use
+is not modelled, so the projections describe naturalised conditions.
 
 \conclusions
 

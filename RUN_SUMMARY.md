@@ -287,3 +287,13 @@ re-run, so a chunk that hard-codes a root-relative path would not yet have faile
 **Checks:** 11,520 cells, all saturated, 0 excluded. Dry Q95 structure 0.723 [0.660, 0.772] against GCM 0.143 [0.117, 0.168]; 7-day minimum 0.646 against 0.160; low-flow ratio 0.614 against 0.162; dry-spell 0.453 against 0.162; mean flow 0.323 against 0.651. Within 0.136, cross 0.401. Gradient 0.192 [0.155, 0.239], CV R2 0.225, crossing 1.05 [0.90, 1.18]. LOO 0.381-0.758; jackknife 0.717-0.728, drop-five 0.700. Tail 2.20 pp. Whole-flow arm: Q95 0.944, mean flow structure-dominated. Paper: 26 pages, no undefined citations or references, no overfull boxes.
 **Warnings / incomplete work:** the whole-flow arm writes with the empty suffix (`shares_tercile.csv`), so the two arms are separated by suffix rather than by directory; IHACRES and SIMHYD are the weakest structures at low flows (median validation logNSE 0.47 and 0.49) and are reported as such; no full re-render of the QED/HYD notebooks has been done since the folder move.
 **Next action:** resolve the two checklist items that need new evidence (a permutation null for the share-above-GCM statement, and a repository DOI) before submission.
+
+## 2026-12-04 23:30 - Pre-submission audit (11 concerns) and six deliverable documents
+
+**Command:** `STRUCT_55_param_audit.R`, `STRUCT_60_audit.R`, `STRUCT_40_report.R`, `compile_paper.R`.
+**Result:** Completed.
+**Inputs / configuration:** 192-catchment roster; 12-catchment behavioural sample (4 per tercile, 200 draws, KGE band 0.10); seed 20261118; k = 6 nearest neighbours for Moran's I; 10 spatial blocks for blocked CV.
+**Outputs changed:** `03_results/struct/audit_*.csv` (11 tables), `05_documents/manuscript/paper.tex` (new subsection, interaction and spatial paragraphs, selection-bias text, eight-item Limitations), `05_documents/docs/audit/` (six deliverables), `paper.pdf` (27 pages).
+**Checks:** partition closure 5.6e-13; interaction 0.192 dry vs 0.148 wet (p = 5e-41); parameter within/between 0.82 dry, 0.15 wet; blocked R2 0.268 vs random 0.337; residual Moran 0.08; LOO-GCM 0.104-0.149; tail 2.6 % mean and 14 % worst; design-rule ratio 1.14-3.11; indicator rho 1.00/0.94/-0.6; retention 39-43 % flat by aridity.
+**Warnings / incomplete work:** parameter uncertainty is a diagnostic on 12 catchments, not a variance component; the GCM genealogy table was not attempted because model-centre metadata is not in the repository; internal climate variability remains unquantified.
+**Next action:** mint the repository DOI and replace the GitHub-only availability statement before submission.

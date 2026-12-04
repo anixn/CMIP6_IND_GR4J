@@ -173,6 +173,54 @@ mac <- c(
            fmt(max(loo[arid_tercile == "dry" & metric %in% lowflow]$share_structure, na.rm = TRUE))),
    sprintf("\\newcommand{\\tailPP}{%s}", tail_pp))
 
+## pre-submission audit numbers (STRUCT_55, STRUCT_60)
+au <- function(f) {
+   fp <- file.path(res, paste0(f, sfx, ".csv"))
+   if (file.exists(fp)) fread(fp) else NULL
+}
+ai  <- au("audit_interaction"); acv <- au("audit_spatial_cv")
+asl <- au("audit_selection");   ag  <- au("audit_loo_gcm")
+aex <- au("audit_extrapolation"); ap <- au("audit_param_sets")
+if (!is.null(ai)) {
+   g <- function(m, tl) ai[metric == m & arid_tercile == tl]$interaction
+   mac <- c(mac,
+      sprintf("\\newcommand{\\intDry}{%s}", fmt(median(ai[arid_tercile == "dry"]$interaction))),
+      sprintf("\\newcommand{\\intWet}{%s}", fmt(median(ai[arid_tercile == "wet"]$interaction))),
+      sprintf("\\newcommand{\\assocQ}{%s}", fmt(median(ai[metric == "log10_q95" & arid_tercile == "dry"]$structure) +
+                                               median(ai[metric == "log10_q95" & arid_tercile == "dry"]$interaction))))
+}
+if (!is.null(acv)) {
+   mac <- c(mac,
+      sprintf("\\newcommand{\\cvRandom}{%s}", fmt(acv[scheme == "random 5-fold"]$r2)),
+      sprintf("\\newcommand{\\cvSpatial}{%s}", fmt(acv[scheme == "spatial 10-block"]$r2)))
+}
+if (!is.null(asl)) {
+   mac <- c(mac,
+      sprintf("\\newcommand{\\selAreaKept}{%s}", formatC(asl[group == "retained: 192"]$area, big.mark = "{,}", format = "d")),
+      sprintf("\\newcommand{\\selAreaExc}{%s}", formatC(asl[group == "excluded: flow"]$area, big.mark = "{,}", format = "d")),
+      sprintf("\\newcommand{\\selAridKept}{%s}", fmt(asl[group == "retained: 192"]$aridity)),
+      sprintf("\\newcommand{\\selAridExc}{%s}", fmt(asl[group == "excluded: flow"]$aridity)))
+}
+if (!is.null(ag)) {
+   mac <- c(mac,
+      sprintf("\\newcommand{\\gcmLooMin}{%s}", fmt(min(ag$share_gcm))),
+      sprintf("\\newcommand{\\gcmLooMax}{%s}", fmt(max(ag$share_gcm))))
+}
+if (!is.null(aex)) {
+   mac <- c(mac,
+      sprintf("\\newcommand{\\tailDry}{%s}", fmt(aex[arid_tercile == "dry"]$extrapolation, 3)))
+}
+if (!is.null(ap)) {
+   bt <- ap[, .(between = diff(range(q95_sel, na.rm = TRUE))), by = catchment]
+   ap2 <- merge(ap, bt, by = "catchment")
+   ap2[, within := q95_hi - q95_lo]
+   pr <- ap2[, .(ratio = median(within, na.rm = TRUE) / median(between, na.rm = TRUE)),
+             by = arid_tercile]
+   mac <- c(mac,
+      sprintf("\\newcommand{\\parDry}{%s}", fmt(pr[arid_tercile == "dry"]$ratio)),
+      sprintf("\\newcommand{\\parWet}{%s}", fmt(pr[arid_tercile == "wet"]$ratio)))
+}
+
 ## mean-flow placebo audit (STRUCT_52): six structures vs the nested family
 mfp <- file.path(res, paste0("placebo_shares", sfx, ".csv"))
 pbp <- file.path(res, paste0("placebo_bias", sfx, ".csv"))
