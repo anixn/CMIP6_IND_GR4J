@@ -20,12 +20,13 @@ rd  <- function(f) {
    fread(file.path(if (file.exists(file.path(res, stem))) res else out, stem))
 }
 
-sh   <- rd("variance_shares_4struct.csv")
+sh   <- rd(paste0("variance_shares_", length(struct_structures), "struct.csv"))
 terc <- rd("shares_tercile.csv")
 grad <- rd("gradient_boot.csv")
 ctl  <- rd("controls.csv")
 loo  <- rd("loo.csv")
 opt  <- rd("optimiser_check.csv")
+jk   <- rd("jackknife_dry.csv")
 
 metric_lab <- c(log10_q95 = "Q95", log10_mam7 = "7-day minimum",
                 lf_ratio_q95 = "Low-flow ratio", dry_spell_days = "Dry-spell length",
@@ -84,27 +85,21 @@ print(opt[, .(n = .N,
               rho = round(cor(kge_michel, kge_generic, method = "spearman",
                               use = "complete.obs"), 2)), by = arid_tercile])
 
-## ---- tail-policy sensitivity on the two-structure ensemble -----------------
+## ---- tail-policy sensitivity on the identical two-structure ensemble --------
+# Written by STRUCT_51_tail.R from the linear and constant runs of the same
+# GR4J/GR6J pair, so the only factor that changes is the tail design.
 cat("\n================ tail-policy sensitivity (GR4J/GR6J) ================\n")
-old <- fread(file.path(struct_decomp_dir, "input_metrics.csv"),
-             colClasses = list(character = c("catchment", "gcm", "ssp",
-                                             "window", "metric", "structure",
-                                             "tail_policy")))
-old <- old[structure %in% c("GR4J", "GR6J") & !is.na(value)]
-tail_one <- old[, {
-   g <- factor(gcm); s <- factor(structure)
-   a <- stats::anova(stats::lm(value ~ g * s))
-   ss <- a$`Sum Sq`[1:3]
-   data.table(share_structure = ss[2] / sum(ss))
-}, by = .(catchment, arid_tercile, metric, ssp, window, tail_policy)]
-tp <- tail_one[metric %in% lowflow & arid_tercile == "dry",
-               .(share = median(share_structure)),
-               by = .(tail_policy, metric)]
-tp <- dcast(tp, metric ~ tail_policy, value.var = "share")
-tp[, diff_pp := (linear - constant) * 100]
-print(tp, digits = 3)
-cat("max |change| in dry structure share:", fmt(max(abs(tp$diff_pp), na.rm = TRUE), 2),
-    "percentage points\n")
+tp_fp <- file.path(struct_res_dir, paste0("tail_policy", sfx, ".csv"))
+if (file.exists(tp_fp)) {
+   tp <- fread(tp_fp)
+   print(tp, digits = 3)
+   cat("max |change| in dry structure share:", fmt(max(abs(tp$diff_pp), na.rm = TRUE), 2),
+       "percentage points\n")
+   tail_pp <- fmt(max(abs(tp$diff_pp), na.rm = TRUE), 2)
+} else {
+   cat("tail_policy", sfx, ".csv not found: run STRUCT_51_tail.R first\n")
+   tail_pp <- "NA"
+}
 
 ## ---- calibration-window sensitivity (existing V3 experiment) ---------------
 cat("\n================ calibration-window sensitivity (V3) ================\n")
@@ -116,36 +111,65 @@ if (file.exists(v3)) {
 }
 
 ## ---- LaTeX macro block -----------------------------------------------------
-mq_dry <- mq[arid_tercile == "dry"]
+# One source for every number the manuscript quotes: paper.tex inputs this
+# file, so text and tables cannot drift from the result tables.
+sel <- function(m, terc, col) {
+   v <- q95[metric == m & arid_tercile == terc][[col]]
+   if (!length(v)) NA_real_ else v
+}
+dryc <- function(metric, col) sel(metric, "dry", col)
+jkq <- jk[metric == "log10_q95"]
 mac <- c(
-   sprintf("\\newcommand{\\sQdry}{%s}", fmt(q95[arid_tercile == "dry"]$share_structure)),
-   sprintf("\\newcommand{\\sQint}{%s}", fmt(q95[arid_tercile == "intermediate"]$share_structure)),
-   sprintf("\\newcommand{\\sQwet}{%s}", fmt(q95[arid_tercile == "wet"]$share_structure)),
-   sprintf("\\newcommand{\\gQdry}{%s}", fmt(q95[arid_tercile == "dry"]$share_gcm)),
-   sprintf("\\newcommand{\\sMdry}{%s}", fmt(mam7[arid_tercile == "dry"]$share_structure)),
-   sprintf("\\newcommand{\\gMdry}{%s}", fmt(mam7[arid_tercile == "dry"]$share_gcm)),
-   sprintf("\\newcommand{\\sRdry}{%s}", fmt(lf[arid_tercile == "dry"]$share_structure)),
-   sprintf("\\newcommand{\\sDdry}{%s}", fmt(ds[arid_tercile == "dry"]$share_structure)),
+   sprintf("\\newcommand{\\sQdry}{%s}", fmt(dryc("log10_q95", "share_structure"))),
+   sprintf("\\newcommand{\\sQdryLo}{%s}", fmt(dryc("log10_q95", "structure_lo"))),
+   sprintf("\\newcommand{\\sQdryHi}{%s}", fmt(dryc("log10_q95", "structure_hi"))),
+   sprintf("\\newcommand{\\gQdry}{%s}", fmt(dryc("log10_q95", "share_gcm"))),
+   sprintf("\\newcommand{\\gQdryLo}{%s}", fmt(dryc("log10_q95", "gcm_lo"))),
+   sprintf("\\newcommand{\\gQdryHi}{%s}", fmt(dryc("log10_q95", "gcm_hi"))),
+   sprintf("\\newcommand{\\sQint}{%s}", fmt(sel("log10_q95", "intermediate", "share_structure"))),
+   sprintf("\\newcommand{\\sQwet}{%s}", fmt(sel("log10_q95", "wet", "share_structure"))),
+   sprintf("\\newcommand{\\sMdry}{%s}", fmt(dryc("log10_mam7", "share_structure"))),
+   sprintf("\\newcommand{\\sMdryLo}{%s}", fmt(dryc("log10_mam7", "structure_lo"))),
+   sprintf("\\newcommand{\\sMdryHi}{%s}", fmt(dryc("log10_mam7", "structure_hi"))),
+   sprintf("\\newcommand{\\gMdry}{%s}", fmt(dryc("log10_mam7", "share_gcm"))),
+   sprintf("\\newcommand{\\sRdry}{%s}", fmt(dryc("lf_ratio_q95", "share_structure"))),
+   sprintf("\\newcommand{\\sRdryLo}{%s}", fmt(dryc("lf_ratio_q95", "structure_lo"))),
+   sprintf("\\newcommand{\\sRdryHi}{%s}", fmt(dryc("lf_ratio_q95", "structure_hi"))),
+   sprintf("\\newcommand{\\gRdry}{%s}", fmt(dryc("lf_ratio_q95", "share_gcm"))),
+   sprintf("\\newcommand{\\sDdry}{%s}", fmt(dryc("dry_spell_days", "share_structure"))),
+   sprintf("\\newcommand{\\sDdryLo}{%s}", fmt(dryc("dry_spell_days", "structure_lo"))),
+   sprintf("\\newcommand{\\sDdryHi}{%s}", fmt(dryc("dry_spell_days", "structure_hi"))),
+   sprintf("\\newcommand{\\gDdry}{%s}", fmt(dryc("dry_spell_days", "share_gcm"))),
    sprintf("\\newcommand{\\srange}{%s--%s}",
-           fmt(min(terc[metric %in% lowflow]$share_structure)),
-           fmt(max(terc[metric %in% lowflow]$share_structure))),
-   sprintf("\\newcommand{\\smeanq}{%s}", fmt(mq_dry$share_structure)),
-   sprintf("\\newcommand{\\gmeanq}{%s}", fmt(mq_dry$share_gcm)),
-   sprintf("\\newcommand{\\wDry}{%s}", fmt(q95[arid_tercile == "dry"]$share_within)),
-   sprintf("\\newcommand{\\cDry}{%s}", fmt(q95[arid_tercile == "dry"]$share_cross)),
+           fmt(min(terc[metric %in% lowflow & arid_tercile == "dry"]$share_structure)),
+           fmt(max(terc[metric %in% lowflow & arid_tercile == "dry"]$share_structure))),
+   sprintf("\\newcommand{\\smeanq}{%s}", fmt(dryc("log10_meanq", "share_structure"))),
+   sprintf("\\newcommand{\\gmeanq}{%s}", fmt(dryc("log10_meanq", "share_gcm"))),
+   sprintf("\\newcommand{\\wDry}{%s}", fmt(dryc("log10_q95", "share_within"))),
+   sprintf("\\newcommand{\\wDryLo}{%s}", fmt(dryc("log10_q95", "within_lo"))),
+   sprintf("\\newcommand{\\wDryHi}{%s}", fmt(dryc("log10_q95", "within_hi"))),
+   sprintf("\\newcommand{\\cDry}{%s}", fmt(dryc("log10_q95", "share_cross"))),
+   sprintf("\\newcommand{\\cDryLo}{%s}", fmt(dryc("log10_q95", "cross_lo"))),
+   sprintf("\\newcommand{\\cDryHi}{%s}", fmt(dryc("log10_q95", "cross_hi"))),
+   sprintf("\\newcommand{\\nDry}{%d}", as.integer(jkq$n_catchment)),
+   sprintf("\\newcommand{\\jkLo}{%s}", fmt(jkq$loo_min)),
+   sprintf("\\newcommand{\\jkHi}{%s}", fmt(jkq$loo_max)),
+   sprintf("\\newcommand{\\jkDrop}{%s}", fmt(jkq$drop5_share)),
    sprintf("\\newcommand{\\gradSlope}{%s}", fmt(grad[metric == "log10_q95"]$slope)),
    sprintf("\\newcommand{\\gradLo}{%s}", fmt(grad[metric == "log10_q95"]$slope_lo)),
    sprintf("\\newcommand{\\gradHi}{%s}", fmt(grad[metric == "log10_q95"]$slope_hi)),
    sprintf("\\newcommand{\\gradRtwo}{%s}", fmt(grad[metric == "log10_q95"]$r2)),
    sprintf("\\newcommand{\\gradCV}{%s}", fmt(grad[metric == "log10_q95"]$r2_cv)),
    sprintf("\\newcommand{\\crossArid}{%s}", fmt(grad[metric == "log10_q95"]$aridity_cross, 2)),
+   sprintf("\\newcommand{\\crossAridLo}{%s}", fmt(grad[metric == "log10_q95"]$aridity_cross_lo, 2)),
+   sprintf("\\newcommand{\\crossAridHi}{%s}", fmt(grad[metric == "log10_q95"]$aridity_cross_hi, 2)),
    sprintf("\\newcommand{\\looMin}{%s}",
            fmt(min(loo[arid_tercile == "dry" & metric %in% lowflow]$share_structure, na.rm = TRUE))),
    sprintf("\\newcommand{\\looMax}{%s}",
            fmt(max(loo[arid_tercile == "dry" & metric %in% lowflow]$share_structure, na.rm = TRUE))),
-   sprintf("\\newcommand{\\tailPP}{%s}", fmt(max(abs(tp$diff_pp), na.rm = TRUE), 2)))
+   sprintf("\\newcommand{\\tailPP}{%s}", tail_pp))
 
 cat("\n================ LaTeX macros ================\n")
 cat(mac, sep = "\n")
-writeLines(mac, file.path(res, "paper_numbers.tex"))
-cat("\nwritten:", file.path(res, "paper_numbers.tex"), "\n")
+writeLines(mac, file.path(res, paste0("paper_numbers", sfx, ".tex")))
+cat("\nwritten:", file.path(res, paste0("paper_numbers", sfx, ".tex")), "\n")

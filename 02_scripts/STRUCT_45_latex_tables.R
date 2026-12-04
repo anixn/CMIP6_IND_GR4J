@@ -74,7 +74,7 @@ ll <- c("\\tophline",
         "Dropped structure & Q95 & 7-day minimum & Low-flow ratio & Dry-spell \\\\",
         "\\middlehline")
 low <- c("log10_q95", "log10_mam7", "lf_ratio_q95", "dry_spell_days")
-for (dr in c("GR4J", "GR5J", "GR6J", "HBV")) {
+for (dr in unique(loo$dropped)) {
    d <- loo[arid_tercile == "dry" & dropped == dr]
    vals <- sapply(low, function(m) {
       v <- d[metric == m]$share_structure
@@ -86,5 +86,26 @@ for (dr in c("GR4J", "GR5J", "GR6J", "HBV")) {
 ll <- c(ll, "\\bottomhline")
 ll <- c("\\begin{tabular}{lcccc}", ll, "\\end{tabular}")
 writeLines(ll, file.path(tbl_dir, "tab_loo.tex"))
+
+## ---- dry tercile: the claim, indicator by indicator, with bootstrap CI -----
+# Every pre-specified low-flow indicator is listed, whether or not structure
+# leads on it, so the claim cannot be read as a selected subset.
+dk <- terc[arid_tercile == "dry"]
+dk[, m_order := match(metric, order_m)]
+setorder(dk, m_order)
+dl <- c("\\tophline",
+        "Indicator & Structure share [95\\,\\% CI] & GCM share [95\\,\\% CI] & Structure $>$ GCM \\\\",
+        "\\middlehline")
+for (i in seq_len(nrow(dk))) {
+   dl <- c(dl, sprintf(
+      "%s & %s [%s, %s] & %s [%s, %s] & %s \\\\",
+      lab[[dk$metric[i]]],
+      f3(dk$share_structure[i]), f3(dk$structure_lo[i]), f3(dk$structure_hi[i]),
+      f3(dk$share_gcm[i]), f3(dk$gcm_lo[i]), f3(dk$gcm_hi[i]),
+      ifelse(dk$share_structure[i] > dk$share_gcm[i], "yes", "no")))
+}
+dl <- c(dl, "\\bottomhline")
+dl <- c("\\begin{tabular}{lcccc}", dl, "\\end{tabular}")
+writeLines(dl, file.path(tbl_dir, "tab_dry.tex"))
 
 cat("wrote", length(list.files(tbl_dir)), "table fragments to", tbl_dir, "\n")

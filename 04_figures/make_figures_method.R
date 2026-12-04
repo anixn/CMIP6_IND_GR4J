@@ -78,33 +78,46 @@ seg <- function(x, y, xend, yend, bcol = pal_grey[["g4"]], lwd = 0.35,
 }
 
 # ===========================================================================
-# figM1 \u2013 study design and workflow
+# figM1 – study design and workflow
+# The two result numbers in the last box are read from the result tables, not
+# typed: the figure is rebuilt whenever STRUCT_30/STRUCT_40 rerun.
 # ===========================================================================
 if (want_fig("figM1")) {
    W <- 160; H <- 160; bw <- 140; cx <- 80
    sc <- 8.5; st <- 1.16 * sc * 0.3528           # text size, line step (mm)
 
-   s1 <- c("Observations \u2014 CAMELS-IND, 472 catchments, 1981\u20132014",
+   sh <- data.table::fread(file.path("03_results/struct", "shares_tercile_log.csv"))
+   gr <- data.table::fread(file.path("03_results/struct", "gradient_boot_log.csv"))
+   dq <- sh[metric == "log10_q95" & arid_tercile == "dry"]
+   f3 <- function(x) formatC(x, format = "f", digits = 3)
+   f2 <- function(x) formatC(x, format = "f", digits = 2)
+
+   s1 <- c("Observations — CAMELS-IND, 472 catchments, 1981–2014",
            "daily precipitation, maximum and minimum temperature and streamflow,",
            "plus 211 static attributes (terrain, soil, geology)")
-   s2 <- c("Roster \u2014 242 catchments with valid streamflow on at least 30 % of days;",
-           "192 calibrate under all four structures in 64 / 64 / 64 aridity terciles")
-   s3 <- c("CMIP6 \u2014 22 all-variable historical models for the forcing evaluation;",
-           "14-model shortlist under ssp126, ssp245, ssp370, ssp585 (2061\u20132080 gap counted)")
-   s4 <- c("Forcing correction \u2014 empirical quantile mapping per catchment, variable and",
-           "season; fitted 1981\u20132000 and scored 2001\u20132014; every value carries a range flag")
-   s5b <- c("identical inputs and windows: warm-up 1981, calibration 1982\u20132000, validation 2001\u20132014",
+   s2 <- c("Roster — 242 catchments with valid streamflow on at least 30 % of days;",
+           "192 calibrate under all six structures in 64 / 64 / 64 aridity terciles")
+   s3 <- c("CMIP6 — 22 all-variable historical models for the forcing evaluation;",
+           "14-model shortlist under ssp126, ssp245, ssp370, ssp585 (2061–2080 gap counted)")
+   s4 <- c("Forcing correction — empirical quantile mapping per catchment, variable and",
+           "season; fitted 1981–2000 and scored 2001–2014; every value carries a range flag")
+   s5b <- c("identical inputs and windows: warm-up 1981, calibration 1982–2000, validation 2001–2014",
             "identical objective: KGE on log-transformed daily discharge")
-   s6 <- c("Projection ensemble \u2014 192 catchments \u00d7 4 structures \u00d7 14/13 GCMs \u00d7 4 SSPs",
-           "\u00d7 3 windows \u00d7 5 indicators = 11,520 decomposable cells")
-   s7 <- c("Exact two-factor partition \u2014 GCM \u00d7 structure, balanced within every cell;",
-           "56 or 52 observations equal the number of parameters, so residual df is zero;",
-           "shares are variance fractions (no F, no p), with structure df split 2 + 1")
-   s8 <- c("Gradient and robustness \u2014 per-catchment share against continuous PET/P;",
+   s6 <- c("Projection ensemble — 192 catchments × 6 structures × 14/13 GCMs × 4 SSPs",
+           "× 3 windows × 5 indicators = 11,520 decomposable cells")
+   s7 <- c("Exact two-factor partition — GCM × structure, balanced within every cell;",
+           "84 or 78 observations equal the number of parameters, so residual df is zero;",
+           "shares are variance fractions (no F, no p), with structure df split 2 + 3")
+   s8 <- c("Gradient and robustness — per-catchment share against continuous PET/P;",
            "catchment bootstrap (1,000 resamples, seed 20261118), five-fold cross-validation,",
            "attribute regressions and leave-one-structure-out")
-   s9 <- c("Dry-tercile Q95: structure 0.693 against GCM 0.156;",
-           "the two are equal at PET/P = 1.49")
+   s9 <- c(sprintf("Dry-tercile Q95: structure %s against GCM %s;",
+                   f3(dq$share_structure), f3(dq$share_gcm)),
+           sprintf("the two are equal at PET/P = %s",
+                   f2(gr[metric == "log10_q95"]$aridity_cross)))
+
+   # six structures across the 140 mm band
+   xs <- 10 + (140 / 6) * (seq_len(6) - 0.5)
 
    p <- canvas(W, H) +
       box(cx, 148.5, bw, 11) + blk(cx, 148.5, s1, sc, st) +
@@ -114,21 +127,17 @@ if (want_fig("figM1")) {
       box(cx, 118.25, bw, 8.5) + blk(cx, 118.25, s3, sc, st) +
       arr(cx, 114, cx, 108) +
       box(cx, 103.75, bw, 8.5) + blk(cx, 103.75, s4, sc, st) +
-      # fan out to the four structures
+      # fan out to the six structures
       arr(cx, 99.5, cx, 96.5) +
-      seg(25.25, 96.5, 134.75, 96.5) +
-      arr(25.25, 96.5, 25.25, 93.3, lwd = 0.3) +
-      arr(61.75, 96.5, 61.75, 93.3, lwd = 0.3) +
-      arr(98.25, 96.5, 98.25, 93.3, lwd = 0.3) +
-      arr(134.75, 96.5, 134.75, 93.3, lwd = 0.3) +
-      box(25.25, 87.5, 33, 11) +
-      box(61.75, 87.5, 33, 11) +
-      box(98.25, 87.5, 33, 11) +
-      box(134.75, 87.5, 33, 11) +
-      txt(25.25, 90.2, "GR4J", face = "bold") + txt(25.25, 85.4, "4 parameters") +
-      txt(61.75, 90.2, "GR5J", face = "bold") + txt(61.75, 85.4, "5 parameters") +
-      txt(98.25, 90.2, "GR6J", face = "bold") + txt(98.25, 85.4, "6 parameters") +
-      txt(134.75, 90.2, "HBV-type", face = "bold") + txt(134.75, 85.4, "10 free of 15") +
+      seg(xs[1], 96.5, xs[6], 96.5) +
+      lapply(xs, function(x) arr(x, 96.5, x, 93.3, lwd = 0.3)) +
+      lapply(xs, function(x) box(x, 87.5, 21, 11)) +
+      txt(xs[1], 90.2, "GR4J", face = "bold", size = 7.2) + txt(xs[1], 85.4, "4 parameters", size = 7.2) +
+      txt(xs[2], 90.2, "GR5J", face = "bold", size = 7.2) + txt(xs[2], 85.4, "5 parameters", size = 7.2) +
+      txt(xs[3], 90.2, "GR6J", face = "bold", size = 7.2) + txt(xs[3], 85.4, "6 parameters", size = 7.2) +
+      txt(xs[4], 90.2, "HBV", face = "bold", size = 7.2) + txt(xs[4], 85.4, "10 free of 15", size = 7.2) +
+      txt(xs[5], 90.2, "IHACRES", face = "bold", size = 7.2) + txt(xs[5], 85.4, "5 parameters", size = 7.2) +
+      txt(xs[6], 90.2, "SIMHYD", face = "bold", size = 7.2) + txt(xs[6], 85.4, "7 parameters", size = 7.2) +
       box(cx, 75.75, 142, 8.5, fill = pal_grey[["g1"]], bcol = pal_grey[["g4"]]) +
       blk(cx, 75.75, s5b, 7.6, 1.16 * 7.6 * 0.3528) +
       arr(cx, 71.5, cx, 65.5) +
@@ -144,78 +153,98 @@ if (want_fig("figM1")) {
 }
 
 # ===========================================================================
-# figM2 \u2013 what the four structures are made of
+# figM2 – what the six structures are made of
+# Two stacked panels share one label column: the nested family on top, the
+# three independent structures below. Six columns in one row would force the
+# labels and the structure names off a 160 mm canvas.
 # ===========================================================================
 if (want_fig("figM2")) {
-   W <- 160; H <- 112
-   cols <- c(GR4J = 80, GR5J = 100, GR6J = 120, HBV = 146)
+   W <- 160; H <- 140
+   cx <- c(95, 118, 141)
 
-   comp <- data.frame(
-      label = c("Production (soil-moisture) store",
+   fam <- data.frame(
+      label = c("Production store (soil moisture)",
                 "Percolation and store split",
                 "Unit hydrograph (time base X4)",
                 "Routing store (capacity X3)",
-                "Groundwater exchange, one term (X2)",
-                "Groundwater exchange, two terms (X2, X5)",
-                "Exponential exchange, threshold (X6)",
-                "Second routing store",
-                "Snow routine, degree day (5 par.)",
-                "Soil routine with BETA and FC",
-                "Three linear reservoirs (k0, k1, k2)"),
-      gr4j = c(1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0),
-      gr5j = c(1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0),
-      gr6j = c(1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0),
-      hbv  = c(0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1),
+                "Exchange, one term (X2)",
+                "Exchange, two terms (X2, X5)",
+                "Exponential exchange (X6)",
+                "Second routing store"),
+      gr4j = c(1,1,1,1,1,0,0,0),
+      gr5j = c(1,1,1,1,0,1,0,0),
+      gr6j = c(1,1,1,1,0,1,1,1),
       stringsAsFactors = FALSE)
 
-   y_row <- 92 - (seq_len(nrow(comp)) - 1) * 5.9
+   ind <- data.frame(
+      label = c("Snow routine (degree day)",
+                "Soil routine (BETA, FC)",
+                "Three reservoirs (k0, k1, k2)",
+                "CMD store (d, f)",
+                "Two-store parallel routing",
+                "Interception (INSC)",
+                "Infiltration loss (COEFF, SQ)",
+                "Soil store (SMSC)",
+                "Saturation excess (SUB)",
+                "Recharge and baseflow (CRAK, K)"),
+      hbv = c(1,1,1, 0,0, 0,0,0,0,0),
+      iha = c(0,0,0, 1,1, 0,0,0,0,0),
+      sim = c(0,0,0, 0,0, 1,1,1,1,1),
+      stringsAsFactors = FALSE)
 
-   cells <- do.call(rbind, lapply(seq_len(nrow(comp)), function(i) {
-      data.frame(
-         y = y_row[i],
-         x = unname(cols),
-         present = unlist(comp[i, c("gr4j", "gr5j", "gr6j", "hbv")]),
-         stringsAsFactors = FALSE)
-   }))
+   cell_at <- function(d, y0, step, p = c("gr4j", "gr5j", "gr6j")) {
+      y <- y0 - (seq_len(nrow(d)) - 1) * step
+      do.call(rbind, lapply(seq_len(nrow(d)), function(i)
+         data.frame(y = y[i], x = cx[seq_along(p)], present = unlist(d[i, p]))))
+   }
+   ca <- cell_at(fam, 124, 4.4, c("gr4j", "gr5j", "gr6j"))
+   cb <- cell_at(ind, 70, 4.4, c("hbv", "iha", "sim"))
+   y_fam <- 124 - (seq_len(nrow(fam)) - 1) * 4.4
+   y_ind <- 70 - (seq_len(nrow(ind)) - 1) * 4.4
 
    p <- canvas(W, H) +
-      # nesting bracket over the three GR columns, separate label for HBV
-      seg(70, 104, 130, 104) +
-      seg(70, 104, 70, 102.5) + seg(130, 104, 130, 102.5) +
-      txt(100, 106.5, "nested family: each member adds a component") +
-      seg(138, 104, 154, 104) +
-      seg(138, 104, 138, 102.5) + seg(154, 104, 154, 102.5) +
-      txt(146, 106.5, "independent") +
-      txt(cols[["GR4J"]], 98.5, "GR4J", face = "bold") +
-      txt(cols[["GR5J"]], 98.5, "GR5J", face = "bold") +
-      txt(cols[["GR6J"]], 98.5, "GR6J", face = "bold") +
-      txt(cols[["HBV"]], 98.5, "HBV-type", face = "bold") +
-      txt(72, y_row, comp$label, hjust = 1, size = 8) +
-      annotate("point", x = cells$x[cells$present == 1],
-               y = cells$y[cells$present == 1],
-               shape = 21, size = 2.0, fill = pal_grey[["g6"]],
+      # --- nested family panel ---
+      seg(90, 133, 146, 133) +
+      seg(90, 133, 90, 131.5) + seg(146, 133, 146, 131.5) +
+      txt(118, 135.5, "nested family", size = 7.6) +
+      txt(cx[1], 128.5, "GR4J", face = "bold", size = 7.6) +
+      txt(cx[2], 128.5, "GR5J", face = "bold", size = 7.6) +
+      txt(cx[3], 128.5, "GR6J", face = "bold", size = 7.6) +
+      txt(89, y_fam, fam$label, hjust = 1, size = 6.9) +
+      annotate("point", x = ca$x[ca$present == 1], y = ca$y[ca$present == 1],
+               shape = 21, size = 1.9, fill = pal_grey[["g6"]],
                colour = "white", stroke = 0.3) +
-      annotate("text", x = cells$x[cells$present == 0],
-               y = cells$y[cells$present == 0], label = "\u2013",
-               size = 8 / .pt, family = fig_font, colour = pal_grey[["g3"]]) +
-      # vertical rule between the nested family and the independent structure
-      seg(133, 30, 133, 96, lty = "22", bcol = pal_grey[["g3"]]) +
-      # footer: parameter bookkeeping
-      seg(6, 30.5, 156, 30.5) +
-      txt(72, 25, "free parameters calibrated", hjust = 1, size = 8, face = "bold") +
-      txt(cols[["GR4J"]], 25, "4", face = "bold") +
-      txt(cols[["GR5J"]], 25, "5", face = "bold") +
-      txt(cols[["GR6J"]], 25, "6", face = "bold") +
-      txt(cols[["HBV"]], 25, "10", face = "bold") +
-      txt(72, 19, "parameters in total", hjust = 1, size = 8) +
-      txt(cols[["GR4J"]], 19, "4") + txt(cols[["GR5J"]], 19, "5") +
-      txt(cols[["GR6J"]], 19, "6") + txt(cols[["HBV"]], 19, "15") +
-      txt(72, 13, "position in the family", hjust = 1, size = 8) +
-      txt(cols[["GR4J"]], 13, "base") + txt(cols[["GR5J"]], 13, "+1") +
-      txt(cols[["GR6J"]], 13, "+2") + txt(cols[["HBV"]], 13, "none") +
-      blk(80, 6, c("The five HBV snow parameters are fixed because the snow routine is inert over Peninsular India",
-                   "(minimum daily mean temperature 9.6 \u00b0C); the ten runoff, soil and routing parameters are calibrated."),
-          7.4, 1.35 * 7.4 * 0.3528, colour = pal_grey[["g6"]])
+      annotate("text", x = ca$x[ca$present == 0], y = ca$y[ca$present == 0],
+               label = "\u2013", size = 6.9 / .pt, family = fig_font,
+               colour = pal_grey[["g3"]]) +
+      txt(89, 87, "free parameters", hjust = 1, size = 6.9, face = "bold") +
+      txt(cx[1], 87, "4", face = "bold", size = 6.9) +
+      txt(cx[2], 87, "5", face = "bold", size = 6.9) +
+      txt(cx[3], 87, "6", face = "bold", size = 6.9) +
+      # --- separator ---
+      seg(6, 82.5, 156, 82.5) +
+      # --- independent panel ---
+      seg(90, 79, 146, 79) +
+      seg(90, 79, 90, 77.5) + seg(146, 79, 146, 77.5) +
+      txt(118, 81.5, "independent structures", size = 7.6) +
+      txt(cx[1], 75.5, "HBV", face = "bold", size = 7.6) +
+      txt(cx[2], 75.5, "IHACRES", face = "bold", size = 7.6) +
+      txt(cx[3], 75.5, "SIMHYD", face = "bold", size = 7.6) +
+      txt(89, y_ind, ind$label, hjust = 1, size = 6.9) +
+      annotate("point", x = cb$x[cb$present == 1], y = cb$y[cb$present == 1],
+               shape = 21, size = 1.9, fill = pal_grey[["g6"]],
+               colour = "white", stroke = 0.3) +
+      annotate("text", x = cb$x[cb$present == 0], y = cb$y[cb$present == 0],
+               label = "\u2013", size = 6.9 / .pt, family = fig_font,
+               colour = pal_grey[["g3"]]) +
+      txt(89, 24, "free parameters", hjust = 1, size = 6.9, face = "bold") +
+      txt(cx[1], 24, "10", face = "bold", size = 6.9) +
+      txt(cx[2], 24, "5", face = "bold", size = 6.9) +
+      txt(cx[3], 24, "7", face = "bold", size = 6.9) +
+      blk(80, 12, c("The five HBV snow parameters are fixed because the snow routine is inert over Peninsular India",
+                    "(minimum daily mean temperature 9.6 \u00b0C). IHACRES fixes the temperature-to-PET factor and SIMHYD",
+                    "the PET multiplier, because every structure receives the same Oudin PET series."),
+          6.8, 1.35 * 6.8 * 0.3528, colour = pal_grey[["g6"]])
    save_fig(p, fig, "figM2_structures", height_mm = H)
 }
 
@@ -226,18 +255,18 @@ if (want_fig("figM3")) {
    W <- 160; H <- 96
 
    gx <- 20 + (seq_len(14) - 1) * 5.9
-   gy <- 76 - (seq_len(4) - 1) * 8.4
+   gy <- 76 - (seq_len(6) - 1) * 6.0
    grid <- expand.grid(x = gx, y = gy)
 
    p <- canvas(W, H) +
       txt(4, 91, "(a) the cell", hjust = 0, size = 8, face = "bold") +
-      annotate("tile", x = grid$x, y = grid$y, width = 5.4, height = 7.4,
+      annotate("tile", x = grid$x, y = grid$y, width = 5.4, height = 5.2,
                fill = pal_grey[["g2"]], colour = "white", linewidth = 0.4) +
       annotate("point", x = grid$x, y = grid$y, shape = 19, size = 0.55,
                colour = pal_grey[["g6"]]) +
-      txt(16, gy, c("GR4J", "GR5J", "GR6J", "HBV"), hjust = 1, size = 8) +
-      blk(4, 34, c("14 GCM columns, 4 structure rows: 56 cells = 56 parameters",
-                   "13 GCMs where HadGEM3-GC31-MM has no ssp245 or ssp370: 52 cells",
+      txt(16, gy, c("GR4J", "GR5J", "GR6J", "HBV", "IHACRES", "SIMHYD"), hjust = 1, size = 7.6) +
+      blk(4, 34, c("14 GCM columns, 6 structure rows: 84 cells = 84 parameters",
+                   "13 GCMs where HadGEM3-GC31-MM has no ssp245 or ssp370: 78 cells",
                    "",
                    "one partition per catchment \u00d7 indicator \u00d7 SSP \u00d7 window:",
                    "192 \u00d7 5 \u00d7 4 \u00d7 3 = 11,520 cells"),
@@ -252,12 +281,12 @@ if (want_fig("figM3")) {
       txt(106, c(66.5, 61, 48.5, 43), size = 8, hjust = 0,
           c("within family", "cross family", "within family", "cross family")) +
       txt(156, c(78, 72, 66.5, 61, 54, 48.5, 43, 36), size = 8, hjust = 1,
-          c("13", "3", "2", "1", "39", "26", "13", "0")) +
+          c("13", "5", "2", "3", "65", "26", "39", "0")) +
       seg(102, 31.5, 156, 31.5, bcol = pal_grey[["g7"]], lwd = 0.5) +
       blk(4, 12, c("Shares are SS(term) / SS(total), classical eta-squared in this balanced design. Saturation leaves",
                    "no residual df, so no F, no p and no per-cell interval is computed or reported; partial eta-squared",
-                   "is identically one and omega-squared is undefined. The three structure df are split into two",
-                   "orthogonal blocks (within family 2 df, cross family 1 df) before any share is interpreted."),
+                   "is identically one and omega-squared is undefined. The five structure df are split into two",
+                   "orthogonal blocks (within family 2 df, cross family 3 df) before any share is interpreted."),
           7.2, 1.45 * 7.2 * 0.3528, colour = pal_grey[["g6"]], hjust = 0)
    save_fig(p, fig, "figM3_partition", height_mm = H)
 }

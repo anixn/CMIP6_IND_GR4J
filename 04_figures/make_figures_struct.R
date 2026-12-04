@@ -78,7 +78,7 @@ if (want_fig("figS1")) {
 # figS2 -- aridity gradient
 # ===========================================================================
 if (want_fig("figS2")) {
-   s <- rdp("variance_shares_4struct.csv")
+   s <- rdp("variance_shares_6struct.csv")
    g <- rdp("gradient_boot.csv")
    s <- prep(s)
    ind <- s[, .(share_structure = mean(share_structure),

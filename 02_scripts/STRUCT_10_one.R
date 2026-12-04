@@ -2,17 +2,32 @@
 #
 #   Rscript STRUCT_10_one.R <id> <seed>
 #
+# One rule for all six structures (identical-treatment):
+#   * objective   KGE on log10(Q + 0.01), calibration window 1982-2000
+#   * PET         Oudin, identical series for every structure
+#   * warm-up     1981, discarded before any score is computed
+#   * seed        20261118
+#
+# Two optimisers, because the parameter spaces are bounded differently:
+#   * GR4J, GR5J, GR6J   airGR Michel search (airGR's own bounded transform),
+#                        exactly as HYD_20 / GR6J_20 but with transfo = "log".
+#   * HBV, IHACRES, SIMHYD  bounded multi-start Nelder-Mead in a logit-scaled
+#                        space (STRUCT_05_models.R: struct_fit_nm), so a search
+#                        cannot leave the published range. The previous HBV run
+#                        optimised unconstrained and produced 851 of 1,920
+#                        parameter values outside the TUWmodel ranges
+#                        (k2 = -120, lsuz = -660), which is not a HBV parameter
+#                        set; this run replaces those.
+#
 # TUWmodel's compiled kernel faults (0xC0000409) for a small subset of parameter
 # sets, which would kill a batch process. Running one catchment per process
 # isolates the fault: a non-zero exit is retried by STRUCT_10_calibrate.R with
-# another seed, and the retry is logged. GR5J is calibrated with airGR's Michel
-# search; HBV with a deterministic multi-start Nelder-Mead over the ten free
-# parameters (snow routine inert; see STRUCT_00_setup.R).
+# another seed, and the retry is logged.
 #
 # Writes (all under 01_data/processed/struct/):
-#   params/<id>_GR5J.rds, params/<id>_HBV.rds
-#   one/<id>.csv              one-row calibration summary (success marker)
-#   logs/one/<id>.log         per-catchment console log
+#   params_log/<id>_<STRUCT>.rds     one parameter set per structure
+#   one_log/<id>.csv                 one row per structure (success marker)
+#   logs/one/<id>_a<k>.out|.err      per-catchment console log
 
 suppressPackageStartupMessages({
    library(airGR); library(TUWmodel); library(data.table)
@@ -37,70 +52,75 @@ if (sum(!is.na(q[struct_i_cal])) < 3650) {
    fwrite(data.table(id = id, structure = NA_character_,
                      status = "skipped_less_than_3650_valid_Q_in_calib",
                      kge_calib = NA_real_, kge_valid = NA_real_,
-                     lognse_valid = NA_real_),
+                     lognse_calib = NA_real_, lognse_valid = NA_real_),
           file.path(one_dir, paste0(id, ".csv")))
    quit(save = "no", status = 0)
 }
 
 rows <- list()
 
-## ---- GR5J (airGR Michel, identical objective and transforms as GR4J/GR6J) --
-im <- CreateInputsModel(RunModel_GR5J, DatesR = as.POSIXct(dt$date),
-                        Precip = dt$P_mm, PotEvap = dt$PET_mm)
-ro <- CreateRunOptions(RunModel_GR5J, im,
-                       IndPeriod_WarmUp = struct_i_warm,
-                       IndPeriod_Run    = struct_i_cal)
-ic <- if (struct_objective == "log") {
-   CreateInputsCrit(ErrorCrit_KGE, im, ro, VarObs = "Q",
-                    Obs = q[struct_i_cal], transfo = "log",
-                    epsilon = struct_log_eps)
-} else {
-   CreateInputsCrit(ErrorCrit_KGE, im, ro, VarObs = "Q", Obs = q[struct_i_cal])
+## ---- skill reporting -------------------------------------------------------
+# airGR models return the run period only (struct_i_run), the hand-coded models
+# return the whole record, so the index differs by the 365-day warm-up.
+skill_row <- function(structure, param) {
+   sim <- struct_run_historical(dt, structure, param)
+   off <- if (structure %in% c("GR4J", "GR5J", "GR6J")) 365L else 0L
+   ic  <- struct_i_cal - off
+   iv  <- struct_i_val - off
+   data.table(id = id, structure = structure, status = "calibrated",
+              kge_calib    = round(struct_kge(q[struct_i_cal], sim[ic]), 3),
+              kge_valid    = round(struct_kge(q[struct_i_val], sim[iv]), 3),
+              lognse_calib = round(struct_lognse(q[struct_i_cal], sim[ic]), 3),
+              lognse_valid = round(struct_lognse(q[struct_i_val], sim[iv]), 3))
 }
-ca <- Calibration_Michel(im, ro, ic, CreateCalibOptions(RunModel_GR5J),
-                         FUN_MOD = RunModel_GR5J, FUN_CRIT = ErrorCrit_KGE)
-sim5 <- struct_run_historical(dt, "GR5J", ca$ParamFinalR)
-saveRDS(list(id = id, param = ca$ParamFinalR), file.path(struct_params_dir,
-                                                         paste0(id, "_GR5J.rds")))
-rows[[1]] <- data.table(
-   id = id, structure = "GR5J", status = "calibrated",
-   kge_calib = round(struct_kge(q[struct_i_cal], sim5[struct_i_cal - 365L]), 3),
-   kge_valid = round(struct_kge(q[struct_i_val], sim5[struct_i_val - 365L]), 3),
-   lognse_valid = round(struct_lognse(q[struct_i_val], sim5[struct_i_val - 365L]), 3))
 
-## ---- HBV (TUWmodel, ten free parameters) ----------------------------------
-obj <- function(par) {
-   p <- struct_hbv_low; p[struct_hbv_free] <- par
-   s <- tryCatch(as.numeric(struct_hbv_run(dt$P_mm, dt$Tmean_C, dt$PET_mm, p)),
-                 error = function(e) NULL)
-   if (is.null(s) || length(s) != nrow(dt)) return(1e6)
-   v <- if (struct_objective == "log") {
-      struct_kge(log10(q[struct_i_cal] + struct_log_eps),
-                 log10(s[struct_i_cal] + struct_log_eps))
+## ---- GR4J, GR5J, GR6J: airGR Michel on log flows ---------------------------
+for (st in c("GR4J", "GR5J", "GR6J")) {
+   FUN <- switch(st,
+                 GR4J = airGR::RunModel_GR4J,
+                 GR5J = airGR::RunModel_GR5J,
+                 GR6J = airGR::RunModel_GR6J)
+   im <- airGR::CreateInputsModel(FUN, DatesR = as.POSIXct(dt$date),
+                                  Precip = dt$P_mm, PotEvap = dt$PET_mm)
+   ro <- airGR::CreateRunOptions(FUN, im,
+                                 IndPeriod_WarmUp = struct_i_warm,
+                                 IndPeriod_Run    = struct_i_cal)
+   ic <- if (identical(struct_objective, "log")) {
+      airGR::CreateInputsCrit(airGR::ErrorCrit_KGE, im, ro, VarObs = "Q",
+                              Obs = q[struct_i_cal], transfo = "log",
+                              epsilon = struct_log_eps)
    } else {
-      struct_kge(q[struct_i_cal], s[struct_i_cal])
+      airGR::CreateInputsCrit(airGR::ErrorCrit_KGE, im, ro, VarObs = "Q",
+                              Obs = q[struct_i_cal])
    }
-   if (!is.finite(v)) 1e6 else 1 - v
+   ca <- airGR::Calibration_Michel(im, ro, ic, airGR::CreateCalibOptions(FUN),
+                                   FUN_MOD = FUN)
+   saveRDS(list(id = id, param = ca$ParamFinalR),
+           file.path(struct_params_dir, paste0(id, "_", st, ".rds")))
+   rows[[length(rows) + 1L]] <- skill_row(st, ca$ParamFinalR)
 }
 
-set.seed(seed)
-best <- NULL
-for (rep in seq_len(3)) {
-   st <- struct_hbv_low[struct_hbv_free] +
-      runif(length(struct_hbv_free)) *
-      (struct_hbv_up[struct_hbv_free] - struct_hbv_low[struct_hbv_free])
-   o <- optim(st, obj, method = "Nelder-Mead",
-              control = list(maxit = 600, reltol = 1e-4))
-   if (is.null(best) || o$value < best$value) best <- o
+## ---- HBV, IHACRES, SIMHYD: bounded multi-start Nelder-Mead ----------------
+for (st in c("HBV", "IHACRES", "SIMHYD")) {
+   if (identical(st, "HBV")) {
+      lo <- struct_hbv_low[struct_hbv_free]; up <- struct_hbv_up[struct_hbv_free]
+      run <- function(p) {
+         full <- struct_hbv_low; full[struct_hbv_free] <- p
+         struct_hbv_run(dt$P_mm, dt$Tmean_C, dt$PET_mm, full)
+      }
+      param_out <- function(p) { full <- struct_hbv_low; full[struct_hbv_free] <- p; full }
+   } else {
+      b <- struct_extra_bounds(st); lo <- b$low; up <- b$up
+      run <- function(p) struct_extra_run(st, dt$P_mm, dt$PET_mm, p)
+      param_out <- function(p) p
+   }
+   fit <- struct_fit_nm(run, q, struct_i_cal, lo, up,
+                        starts = 3L, maxit = 600L, seed = seed)
+   p <- param_out(fit$param)
+   saveRDS(list(id = id, param = p),
+           file.path(struct_params_dir, paste0(id, "_", st, ".rds")))
+   rows[[length(rows) + 1L]] <- skill_row(st, p)
 }
-p <- struct_hbv_low; p[struct_hbv_free] <- best$par
-simh <- as.numeric(struct_hbv_run(dt$P_mm, dt$Tmean_C, dt$PET_mm, p))
-saveRDS(list(id = id, param = p), file.path(struct_params_dir, paste0(id, "_HBV.rds")))
-rows[[2]] <- data.table(
-   id = id, structure = "HBV", status = "calibrated",
-   kge_calib = round(struct_kge(q[struct_i_cal], simh[struct_i_cal]), 3),
-   kge_valid = round(struct_kge(q[struct_i_val], simh[struct_i_val]), 3),
-   lognse_valid = round(struct_lognse(q[struct_i_val], simh[struct_i_val]), 3))
 
 res <- rbindlist(rows)
 tmp <- file.path(one_dir, paste0(id, ".csv.tmp"))

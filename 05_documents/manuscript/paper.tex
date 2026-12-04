@@ -18,37 +18,16 @@
 \makeatother
 
 %% ---------------------------------------------------------------------------
-%% Headline numbers, filled from 01_data/processed/struct/paper_numbers.tex.
-%% One place to update; the prose reads them as macros so text and tables
-%% cannot drift apart.
+%% Headline numbers. STRUCT_40_report.R writes this file from the result tables,
+%% so no number in the prose is typed by hand and text cannot drift from tables.
 %% ---------------------------------------------------------------------------
-\newcommand{\sQdry}{0.693}
-\newcommand{\sQint}{0.376}
-\newcommand{\sQwet}{0.234}
-\newcommand{\gQdry}{0.156}
-\newcommand{\sMdry}{0.576}
-\newcommand{\gMdry}{0.251}
-\newcommand{\sRdry}{0.541}
-\newcommand{\sDdry}{0.445}
-\newcommand{\srange}{0.234--0.693}
-\newcommand{\smeanq}{0.101}
-\newcommand{\gmeanq}{0.876}
-\newcommand{\wDry}{0.284}
-\newcommand{\cDry}{0.234}
-\newcommand{\gradSlope}{0.239}
-\newcommand{\gradLo}{0.195}
-\newcommand{\gradHi}{0.290}
-\newcommand{\gradRtwo}{0.233}
-\newcommand{\gradCV}{0.215}
-\newcommand{\crossArid}{1.49}
-\newcommand{\looMin}{0.291}
-\newcommand{\looMax}{0.781}
-\newcommand{\tailPP}{0.94}
+\input{../../03_results/struct/paper_numbers_log.tex}
 
 \begin{document}
 
-\title{Hydrological structure dominates projected low-flow uncertainty in
-dry Peninsular India: a four-structure, aridity-resolved decomposition}
+\title{Hydrological structure is a first-order source of projected low-flow
+uncertainty in the dry tercile of Peninsular India: a six-structure,
+aridity-resolved decomposition}
 
 \Author[1][ankit7anix@gmail.com]{Ankit}{Deshmukh}
 
@@ -329,63 +308,73 @@ describe variance among these models and do not generalise to the model
 population. This is a limitation of the design, stated here rather than
 discovered by a reader.
 
-\subsection{Four hydrological structures}
+\subsection{Six hydrological structures}
 \label{sec:structures}
 
-Four lumped conceptual structures are used, chosen to span a nested family and
-an independent model concept. GR4J is the four-parameter soil-moisture-accounting
-and routing model of \citet{perrin2003gr4j}. GR5J adds a second groundwater
-exchange parameter \citep{lemoine2008gr5j}. GR6J adds an exponential exchange
-function and a second routing store to improve low-flow simulation
-\citep{pushpalatha2011gr6j}. GR4J, GR5J and GR6J are therefore nested: each is a
-restriction of the next. The fourth structure is an HBV-type model with a snow
-routine, a soil-moisture routine and three linear reservoirs
-\citep{bergstrom1976hbv}, implemented in the TUWmodel package \citep{tuwmodel}.
-It is not a member of the GR4J family; its slow reservoir is a different
-representation of storage, which is the property that governs low flows
-\citep{barker2016propagation}.
+Six lumped conceptual structures are used. Three are nested members of one
+family and three are independent of it and of each other, so the structural
+contrast cannot be reduced to one outsider disagreeing with one family.
+
+\emph{Nested family.} GR4J is the four-parameter soil-moisture-accounting and
+routing model of \citet{perrin2003gr4j}. GR5J adds a second groundwater exchange
+parameter \citep{lemoine2008gr5j}. GR6J adds an exponential exchange function and
+a second routing store to improve low-flow simulation \citep{pushpalatha2011gr6j}.
+Each is a restriction of the next.
+
+\emph{Independent structures.} The HBV-type model has a snow routine, a
+soil-moisture routine and three linear reservoirs \citep{bergstrom1976hbv},
+implemented in TUWmodel \citep{tuwmodel}; its slow reservoir is a different
+representation of storage, the property that governs low flows
+\citep{barker2016propagation}. IHACRES couples a catchment moisture deficit to a
+two-store linear unit hydrograph \citep{croke2004cmd,jakeman1990ihacres}: storage
+is a continuous deficit that drains as a threshold is approached, and all routing
+is linear. SIMHYD couples interception, infiltration-capacity loss,
+saturation-excess runoff, interflow and groundwater recharge
+\citep{chiew2002simhyd,chiew2009southeast}: production and routing are coupled,
+and low flow is carried by a linear baseflow store fed by recharge. IHACRES and
+SIMHYD share no component with HBV or with the GR4J family.
 
 Figure~\ref{fig:structures} sets out what each structure is made of, component by
-component, instead of relying on the citations. The three GR4J-family columns grow
-monotonically: GR5J adds a second exchange term, and GR6J adds an exponential
-exchange above a threshold and a second routing store. The HBV column shares no
-component with them. Two consequences follow for the argument. First, the
-cross-family contrast is a change of model concept, not a perturbation of a
-parameter set, so a large cross-family share cannot be dismissed as one family
-disagreeing with itself. Second, the within-family contrast isolates what the
-extra parameters do when everything else is held identical, which is why the two
-degrees-of-freedom blocks are reported separately in
-Sect.~\ref{sec:family} rather than pooled into a single structure effect.
+component, instead of relying on the citations. The three GR4J-family columns
+grow monotonically; the three independent columns share no component with them.
+Two consequences follow for the argument. First, the cross-family contrast is a
+change of model concept, not a perturbation of a parameter set. Second, because
+three independent structures disagree with the nested family rather than one, a
+large cross-family share is not attributable to a single nested pair. The
+structure degrees of freedom are therefore split into a within-family block
+(2 df) and a cross-family block (3 df), and both are reported
+(Sect.~\ref{sec:family}).
 
 \begin{figure}[t]
 \includegraphics[width=\textwidth]{../../04_figures/figM2_structures.pdf}
-\caption{Component matrix of the four structures. A filled symbol marks a
+\caption{Component matrix of the six structures. A filled symbol marks a
 component the structure carries; a dash marks its absence. The three members of
-the GR4J family are nested, so their columns grow one component at a time; the
-HBV-type structure shares no component and is not a member of the family. Free
-parameters differ accordingly (4, 5, 6 and 10), and the five HBV snow parameters
-are fixed because the snow routine is inert over Peninsular India. The matrix is
-the reason the structure degrees of freedom are split into within-family (2 df)
-and cross-family (1 df) blocks.}
+the GR4J family are nested, so their columns grow one component at a time; HBV,
+IHACRES and SIMHYD share no component and are not members of the family. Free
+parameters differ accordingly (4, 5, 6, 10, 5 and 7); the five HBV snow
+parameters are fixed because the snow routine is inert over Peninsular India.
+The matrix is the reason the structure degrees of freedom are split into
+within-family (2 df) and cross-family (3 df) blocks.}
 \label{fig:structures}
 \end{figure}
 
 The three GR4J-family structures are implemented through airGR
 \citep{coron2017airgr}, with Oudin potential evapotranspiration computed from
-temperature and latitude \citep{oudin2005pet}. The HBV structure uses the same
-Oudin PET. All four share identical inputs, windows, warm-up and objective: the
-warm-up year is 1981, parameters are calibrated over 1982--2000, and
+temperature and latitude \citep{oudin2005pet}. Every structure receives the same
+Oudin PET series. All six share identical inputs, windows, warm-up and objective:
+the warm-up year is 1981, parameters are calibrated over 1982--2000, and
 validation is out of sample over 2001--2014. The calibration objective is KGE on
-log-transformed daily discharge ($\epsilon=0.01$\,mm\,d$^{-1}$), because a
-low-flow decomposition whose members were fitted to whole-flow KGE would compare
-structures on a quantity none of them was calibrated for; Sect.~\ref{sec:robustness}
-repeats the decomposition with the whole-flow objective and shows what that
-choice does to the answer. GR4J, GR5J and GR6J are calibrated with airGR's
-Michel local search, their native optimiser. The HBV structure has no native
-optimiser in the package, so its ten free parameters (the five snow parameters
-are inert over Peninsular India, whose minimum daily mean temperature is
-9.6\,$^{\circ}$C) are calibrated with a deterministic three-start
-Nelder--Mead search over the documented parameter ranges. To show that the
+log-transformed daily discharge ($\epsilon=0.01$\,mm\,d$^{-1}$) for every member,
+because a low-flow decomposition whose members were fitted to different
+quantities would compare structures on a mixture of calibration rules;
+Sect.~\ref{sec:robustness} repeats the whole decomposition with the whole-flow
+objective and states what that choice does to the answer. GR4J, GR5J and GR6J are
+calibrated with airGR's Michel local search. HBV, IHACRES and SIMHYD have no
+native optimiser in their implementations, so their free parameters are
+calibrated with a three-start Nelder--Mead search inside the published parameter
+ranges, in a logit-scaled space so that no search can leave the range (an earlier
+unconstrained attempt produced HBV sets with $\mathrm{k2}=-120$ and
+$\mathrm{lsuz}=-660$, which is not a HBV parameter set). To show that the
 optimiser does not silently drive the structural contrast, GR4J is recalibrated
 with the same generic search on 60 catchments spanning the three terciles; the
 result is reported in Sect.~\ref{sec:robustness}.
@@ -882,46 +871,58 @@ sensitivity in Sect.~\ref{sec:robustness} shows.
 
 \subsection{Limitations}
 
-Six design limits bound the results. The GCM factor is the stated 14-model
-shortlist, not a sample of CMIP6, so GCM shares do not generalise to the model
-population. One member per model is used, so internal variability is not
-separated from model structure. The four structures are calibrated on observed
-forcing and transferred to model climates, which assumes structural
-stationarity. The HBV structure is one independent concept, not a sample of
-hydrological models; a larger structural ensemble would change the magnitude of
-the share even if it would not change its sign, and the leave-one-out range
-states the dependence explicitly. The projection archive lacks 2061--2080, which
-is carried as a counted gap and never interpolated. Anthropogenic water use is
-not modelled, and the projections describe naturalised conditions.
+Six design limits bound the results, stated once. The GCM factor is the stated
+14-model shortlist, not a sample of CMIP6: GCM shares describe these models and
+do not generalise to the model population. One member per model is used, so
+internal variability is not separated from model structure. The six structures
+are calibrated on observed forcing and transferred to model climates, which
+assumes structural stationarity. Three independent structures are more than one,
+but they are still not a sample of hydrological models: a larger structural
+ensemble would change the magnitude of the share, and the leave-one-out range
+states that dependence explicitly. Every share is conditional on calibration on
+log-transformed discharge; the whole-flow arm in Sect.~\ref{sec:robustness}
+states what the other objective does. The aridity gradient is an association
+with a modest explanatory power, not a predictor of an individual catchment, and
+the attribute regressions are descriptive, not causal. The projection archive
+lacks 2061--2080, which is carried as a counted gap and never interpolated, and
+anthropogenic water use is not modelled, so the projections describe naturalised
+conditions.
 
 \conclusions
 
 Projected low-flow uncertainty in Peninsular India is not primarily a GCM
-problem. Across four hydrological structures calibrated on log-transformed
-discharge under an identical rule on 192 catchments, structure is the largest
-source of projected low-flow variance in dry catchments (\sQdry{} for Q95 and
-\sMdry{} for 7-day minima, against \gQdry{} and \gMdry{} for GCM choice), while
-GCM choice dominates mean flow (\gmeanq{} against \smeanq{}). The share is a
-climate gradient rather than a site-specific curiosity: it rises with aridity,
-predicts out of sample, and survives dropping any single structure. Both the
-nested GR4J family and the independent HBV structure carry a substantial part of
-it, so the result is not one model pair disagreeing.
+problem in dry catchments. Across six hydrological structures calibrated on
+log-transformed discharge under one rule on 192 catchments, structure is a
+first-order source of projected low-flow variance in the dry tercile (\sQdry{}
+for Q95 and \sMdry{} for 7-day minima, against \gQdry{} and \gMdry{} for GCM
+choice), while GCM choice dominates mean flow (\gmeanq{} against \smeanq{}). The
+share is associated with aridity, survives out-of-sample cross-validation, and
+survives dropping any single structure. The nested GR4J family and the three
+independent structures both carry a substantial part of it, so the result is not
+one model pair disagreeing.
 
 For adaptation planning, the defensible reading is a design rule: in dry
 catchments, which hydrological structures are carried matters as much as, and
-for the low-flow indicators more than, which GCM is used---and that is where the
-water decisions are hardest.
+for low-flow magnitude and minima more than, which GCM is used---and that is
+where the water decisions are hardest.
 
-\codedataavailability{The analysis code is organised as R Markdown notebooks
-and R modules for the forcing chain, four-structure calibration, projection
-indicators, variance partition and gradient analysis, and is available at
-\url{https://github.com/anixn/CMIP6_IND_GR4J}. Small result tables and figure
-sources are tracked in the repository; bulk daily series are regenerated by the
-notebooks rather than committed.}
+\codedataavailability{The analysis code is available at
+\url{https://github.com/anixn/CMIP6_IND_GR4J}: R Markdown notebooks and R
+modules for the forcing chain, the six-structure calibration
+(\texttt{02\_scripts/STRUCT\_*.R}), the projection indicators, the exact
+variance partition with its catchment bootstrap, the jackknife and the gradient
+analysis, and the figure and table producers. Small result tables, the
+parameter sets and the figure sources are tracked; bulk daily series are
+regenerated by the notebooks rather than committed.}
 
-\dataavailability{CMIP6 historical and scenario experiments are available from
-the Earth System Grid Federation. CAMELS-IND is available from Zenodo (14999580)
-and is described by \citet{mangukiya2025camelsind}.}
+\dataavailability{CAMELS-IND is available from Zenodo (14999580) and is
+described by \citet{mangukiya2025camelsind}. CMIP6 historical and scenario
+experiments are available from the Earth System Grid Federation. airGR
+\citep{coron2017airgr} and TUWmodel \citep{tuwmodel} are available from CRAN.
+The IHACRES and SIMHYD implementations follow the published equations
+\citep{croke2004cmd,jakeman1990ihacres,chiew2002simhyd,chiew2009southeast} and
+are shipped as a standalone module, so every structure used here is
+reproducible from the repository.}
 
 \authorcontribution{A.D. designed the study, performed the analyses and wrote
 the manuscript.}

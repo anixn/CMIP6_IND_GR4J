@@ -1,0 +1,102 @@
+# STRUCT_46_paper_tables.R -- the two tables that describe the analysis rather
+# than its results: the roster funnel and the GCM shortlist with scenario
+# coverage.
+#
+#   Rscript STRUCT_46_paper_tables.R
+#
+# Outputs (03_results/tables/):
+#   tab_roster.tex   472 -> 242 -> 192 -> 64/64/64 -> cells, every count read
+#                    from the file that owns it, never typed
+#   tab_gcm.tex      the selected GCMs, their hybrid rank and which SSPs they
+#                    actually cover on disk
+#
+# The roster numbers are locked by AGENTS.md (472 setting, 242 sufficient
+# streamflow, 192 calibrated, 64/64/64 terciles, 11,520 cells). This script
+# fails rather than write a table that disagrees with them.
+
+suppressPackageStartupMessages({ library(data.table) })
+# setup: resolvable from the project root or from 02_scripts/ (toolkit R3)
+.setup_path <- c("STRUCT_00_setup.R", file.path("02_scripts", "STRUCT_00_setup.R"))
+source(.setup_path[file.exists(.setup_path)][1])
+
+tbl_dir <- file.path(struct_root, "03_results", "tables")
+dir.create(tbl_dir, showWarnings = FALSE)
+
+## ---- roster -----------------------------------------------------------------
+inv <- fread(file.path(struct_root, "01_data/processed/qed/inventory.csv"),
+             colClasses = list(character = "id"))
+n_dataset  <- uniqueN(inv$id)                       # 472
+n_flow     <- uniqueN(inv[final_action %in% c("tier1", "tier2")]$id)   # 242
+
+params <- fread(file.path(struct_out_dir, paste0("struct_calib_summary",
+                                                 struct_log_suffix, ".csv")),
+                colClasses = list(character = "id"))
+cal_ids <- params[status == "calibrated", .(n = uniqueN(structure)), by = id]
+cal_ids <- cal_ids[n == length(struct_structures)]$id
+n_calib <- length(cal_ids)                          # 192
+
+base <- fread(file.path(struct_gr6j_dir, "struct_metrics.csv"),
+              colClasses = list(character = "catchment"))
+terc <- unique(base[, .(catchment = struct_id(catchment), arid_tercile)])
+terc <- terc[catchment %in% cal_ids]
+n_terc <- terc[, .N, by = arid_tercile]
+stopifnot(all(n_terc$N == 64L))
+
+n_metric  <- length(struct_metrics_vec)             # 5
+n_ssp     <- params[, uniqueN(ssp)]                 # 4
+n_window  <- nrow(struct_windows)                   # 3
+n_cells   <- n_calib * n_metric * n_ssp * n_window  # 11,520
+
+stopifnot(n_dataset == 472L, n_flow == 242L, n_calib == 192L,
+          n_ssp == 4L, n_cells == 11520L)
+
+rl <- c(
+  "\\tophline",
+  "Stage & Catchments & What removes the rest \\\\",
+  "\\middlehline",
+  sprintf("CAMELS-IND dataset & %d & -- \\\\", n_dataset),
+  sprintf("Sufficient observed streamflow & %d & fewer than 30\\,\\%% of days with observed Q \\\\", n_flow),
+  sprintf("Calibrated under all %d structures & %d & calibration or parameter-set failure \\\\",
+          length(struct_structures), n_calib),
+  sprintf("Aridity terciles & 64 / 64 / 64 & three equal groups of the %d calibrated catchments \\\\", n_calib),
+  sprintf("Decomposable cells & %s & %d catchments $\\times$ %d metrics $\\times$ %d SSPs $\\times$ %d windows \\\\",
+          formatC(n_cells, big.mark = "{,}", format = "d"), n_calib, n_metric, n_ssp, n_window),
+  "\\bottomhline")
+rl <- c("\\begin{tabular}{lrl}", rl, "\\end{tabular}")
+writeLines(rl, file.path(tbl_dir, "tab_roster.tex"))
+
+## ---- GCM shortlist and scenario coverage ------------------------------------
+sl <- fread(file.path(struct_hyd_dir, "model_shortlist_final.csv"))
+sl <- sl[selected == 1]
+setorder(sl, hybrid_rank_mean)
+
+pdir <- file.path(struct_ssp_dir, "qm_corrected_linear")
+have <- rbindlist(lapply(sl$model, function(m) {
+   ssps <- list.dirs(file.path(pdir, m), recursive = FALSE, full.names = FALSE)
+   data.table(model = m, ssp = ssps)
+}))
+cov <- dcast(have, model ~ ssp, value.var = "ssp",
+             fun.aggregate = function(x) "$\\bullet$", fill = "--")
+cov <- merge(sl[, .(model, qed_forcing_rank, gr4j_discharge_rank, hybrid_rank_mean)],
+             cov, by = "model", all.x = TRUE)
+setorder(cov, hybrid_rank_mean)
+ssp_cols <- grep("^ssp", names(cov), value = TRUE)
+
+gl <- c("\\tophline",
+        paste(c("GCM", "Forcing rank", "Discharge rank", "Hybrid rank", ssp_cols),
+              collapse = " & "), "\\\\",
+        "\\middlehline")
+for (i in seq_len(nrow(cov))) {
+   gl <- c(gl, paste(c(cov$model[i], cov$qed_forcing_rank[i],
+                       cov$gr4j_discharge_rank[i],
+                       formatC(cov$hybrid_rank_mean[i], format = "f", digits = 1),
+                       unlist(cov[i, ..ssp_cols])), collapse = " & ") |> paste0(" \\\\"))
+}
+gl <- c(gl, "\\bottomhline")
+gl <- c(sprintf("\\begin{tabular}{lrrr%s}", paste(rep("c", length(ssp_cols)), collapse = "")),
+        gl, "\\end{tabular}")
+writeLines(gl, file.path(tbl_dir, "tab_gcm.tex"))
+
+cov_tab <- have[, .N, by = ssp][order(ssp)]
+cat("roster:", n_dataset, n_flow, n_calib, "cells", n_cells, "| GCMs:", nrow(cov),
+    "| coverage:", paste(sprintf("%s=%d", cov_tab$ssp, cov_tab$N), collapse = " "), "\n")

@@ -32,18 +32,9 @@ res  <- struct_res_dir
 sfx  <- struct_log_suffix
 logf <- paste0("STRUCT_30_decompose_log", sfx, ".txt")
 
-## ---- 1. combine the metric layers -----------------------------------------
-old <- NULL
-if (struct_objective == "kge") {
-   old <- fread(file.path(struct_decomp_dir, "input_metrics.csv"),
-                colClasses = list(character = c("catchment", "gcm", "ssp",
-                                                "window", "metric", "structure",
-                                                "tail_policy")))
-   old <- old[tail_policy == "linear" & structure %in% c("GR4J", "GR6J"),
-              .(catchment, arid_tercile, ssp, window, metric, gcm, structure,
-                tail_policy, value, n_gap_filled, extrapolation_share)]
-}
-
+## ---- 1. combine the metric layer ------------------------------------------
+# Every structure comes from one producer (STRUCT_20) under one calibration
+# rule, so no row is inherited from the earlier two-structure decomposition.
 new_fp <- list.files(out,
                      pattern = paste0("^input_metrics_struct_shard.*", sfx, "\\.csv$"),
                      full.names = TRUE)
@@ -59,8 +50,7 @@ new <- rbindlist(lapply(new_fp, fread,
 new <- new[, .(catchment, arid_tercile, ssp, window, metric, gcm, structure,
                tail_policy, value)]
 
-dt <- rbindlist(list(old, new), use.names = TRUE, fill = TRUE)
-dt <- unique(dt, by = c("catchment", "ssp", "window", "metric", "gcm", "structure"))
+dt <- unique(new, by = c("catchment", "ssp", "window", "metric", "gcm", "structure"))
 dt[, catchment := struct_id(catchment)]
 
 struct_log(sprintf("objective %s | metric rows: %d | structures: %s | GCMs per SSP: %s",
@@ -76,7 +66,7 @@ dt[, has_na := anyNA(value), by = .(catchment, metric, ssp, window)]
 dt[, n_row := .N, by = .(catchment, metric, ssp, window)]
 dt[, n_gcm := uniqueN(gcm), by = .(catchment, metric, ssp, window)]
 dt[, n_str := uniqueN(structure), by = .(catchment, metric, ssp, window)]
-dt[, balanced := n_row == n_gcm * n_str & n_str == 4L]
+dt[, balanced := n_row == n_gcm * n_str & n_str == length(struct_structures)]
 
 bad <- dt[!(balanced) | has_na]
 if (nrow(bad)) {
@@ -92,11 +82,22 @@ struct_log(sprintf("cells: %d complete, %d excluded (unbalanced or missing)",
                    uniqueN(bad[, .(catchment, metric, ssp, window)])), file = logf)
 
 ## ---- 3. per-cell exact partition with the structure contrast partition -----
-struct_levels <- c("GR4J", "GR5J", "GR6J", "HBV")
-Cmat <- rbind(within1 = c( 1,   -1,    0,    0),
-              within2 = c( 0.5,  0.5, -1,    0),
-              cross   = c( 1/3,  1/3,  1/3, -1))
+# Five structure degrees of freedom, split into two orthogonal blocks:
+#   within family (2 df)  GR4J / GR5J / GR6J are nested members of one family
+#   cross family  (3 df)  HBV, IHACRES and SIMHYD are independent of that family
+#                         and of each other
+# Any full-rank basis of each block gives the same block SS (the sequential
+# partition is invariant to the choice of basis inside a block).
+struct_levels <- c("GR4J", "GR5J", "GR6J", "HBV", "IHACRES", "SIMHYD")
+Cmat <- rbind(
+   within1 = c(   1,   -1,    0,    0, 0, 0),
+   within2 = c( 0.5,  0.5,   -1,    0, 0, 0),
+   cross1  = c( 1/3,  1/3,  1/3,   -1, 0, 0),
+   cross2  = c( 1/3,  1/3,  1/3,    0, -1, 0),
+   cross3  = c( 1/3,  1/3,  1/3,    0, 0, -1))
 colnames(Cmat) <- struct_levels
+i_with <- grep("^within", rownames(Cmat))
+i_cross <- grep("^cross", rownames(Cmat))
 
 ss_extra <- function(y, Xb, Xa) {
    r0 <- qr.resid(qr(Xb), y); r1 <- qr.resid(qr(cbind(Xb, Xa)), y)
@@ -108,8 +109,8 @@ decomp_one <- function(d) {
    g <- factor(d$gcm); s <- factor(d$structure, levels = struct_levels)
    Xfull <- model.matrix(~ g * s)
    X0 <- model.matrix(~ g)
-   W  <- t(Cmat[1:2, , drop = FALSE])[as.integer(s), , drop = FALSE]
-   Xc <- t(Cmat[3, , drop = FALSE])[as.integer(s), , drop = FALSE]
+   W  <- t(Cmat[i_with, , drop = FALSE])[as.integer(s), , drop = FALSE]
+   Xc <- t(Cmat[i_cross, , drop = FALSE])[as.integer(s), , drop = FALSE]
 
    ss_tot <- sum((y - mean(y))^2)
    ss_gcm <- ss_extra(y, matrix(1, length(y), 1), X0[, -1, drop = FALSE])
@@ -148,7 +149,7 @@ shares <- shares[is.finite(share_structure) & is.finite(share_gcm)]
 terc <- unique(dt[, .(catchment, arid_tercile)])
 shares <- merge(shares, terc, by = "catchment")
 shares <- merge(shares, struct_aridity(unique(shares$catchment)), by = "catchment")
-fwrite(shares, file.path(out, paste0("variance_shares_4struct", sfx, ".csv")))
+fwrite(shares, file.path(out, paste0("variance_shares_", length(struct_levels), "struct", sfx, ".csv")))
 struct_log(sprintf("cells decomposed: %d | saturated: %s",
                    nrow(shares), all(shares$saturated)), file = logf)
 
@@ -186,7 +187,8 @@ boot_one <- function(b) {
    d[, .(share_structure = wmed(share_structure, w),
          share_gcm = wmed(share_gcm, w),
          share_within = wmed(share_within, w),
-         share_cross = wmed(share_cross, w)),
+         share_cross = wmed(share_cross, w),
+         share_interaction = wmed(share_interaction, w)),
      by = .(arid_tercile, metric)]
 }
 boot <- rbindlist(lapply(seq_len(B), boot_one))
@@ -198,11 +200,34 @@ ci <- boot[, .(structure_lo = q(share_structure, 0.025),
                within_lo = q(share_within, 0.025),
                within_hi = q(share_within, 0.975),
                cross_lo = q(share_cross, 0.025),
-               cross_hi = q(share_cross, 0.975)),
+               cross_hi = q(share_cross, 0.975),
+               interaction_lo = q(share_interaction, 0.025),
+               interaction_hi = q(share_interaction, 0.975)),
            by = .(arid_tercile, metric)]
 tab <- merge(tercile_tab, ci, by = c("arid_tercile", "metric"))
 setorder(tab, metric, arid_tercile)
 fwrite(tab, file.path(res, paste0("shares_tercile", sfx, ".csv")))
+
+## ---- 5b. is the dry-tercile median carried by a few catchments? ------------
+# Leave-one-catchment-out influence, plus the median after removing the five
+# catchments with the largest shares. If the dry-tercile answer survived only
+# because of a handful of catchments, these two columns would say so.
+dry_sh <- shares[arid_tercile == "dry"]
+jk <- dry_sh[, {
+   n <- .N
+   full <- median(share_structure)
+   loo <- vapply(seq_len(n), function(i) median(share_structure[-i]), numeric(1))
+   o <- order(-share_structure)
+   data.table(n_catchment = n,
+              share_full = full,
+              loo_min = min(loo), loo_max = max(loo),
+              drop5_share = median(share_structure[-o[seq_len(min(5L, n))]]))
+}, by = metric]
+fwrite(jk, file.path(res, paste0("jackknife_dry", sfx, ".csv")))
+struct_log(sprintf("dry tercile: %d catchments per metric; leave-one-out range %s",
+                   unique(jk$n_catchment)[1],
+                   paste(sprintf("%s %.3f-%.3f", jk$metric, jk$loo_min, jk$loo_max),
+                         collapse = "; ")), file = logf)
 
 ## ---- 6. aridity gradient ---------------------------------------------------
 grad_one <- function(d) {
@@ -239,6 +264,19 @@ cross_one <- function(d) {
    -a[1] / a[2]
 }
 grad_tab[, aridity_cross := sapply(metric, function(m) cross_one(ind[metric == m]))]
+
+## the crossing point is a ratio of two fitted coefficients, so its interval has
+## to come from the same catchment bootstrap, not from a delta-method shortcut
+boot_cross <- rbindlist(lapply(seq_len(B), function(b) {
+   s <- sample(unique(ind$catchment), replace = TRUE)
+   d <- ind[catchment %in% s]
+   d[, .(aridity_cross_b = cross_one(.SD)), by = metric]
+}))
+cross_ci <- boot_cross[is.finite(aridity_cross_b),
+                       .(aridity_cross_lo = q(aridity_cross_b, 0.025),
+                         aridity_cross_hi = q(aridity_cross_b, 0.975)),
+                       by = metric]
+grad_tab <- merge(grad_tab, cross_ci, by = "metric", all.x = TRUE)
 
 grad_extra <- ind[, {
    set.seed(struct_seed)

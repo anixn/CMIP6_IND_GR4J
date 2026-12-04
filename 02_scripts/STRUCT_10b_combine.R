@@ -37,6 +37,6 @@ print(res[status == "calibrated",
             share_KGE_gt_0.3 = round(mean(kge_valid > 0.3, na.rm = TRUE), 3)),
           by = structure][order(structure)])
 
-cat("\n=== catchments with all four structures calibrated ===\n")
-ok <- res[status == "calibrated", .(n = uniqueN(structure)), by = id][n == 4]$id
+cat("\n=== catchments with every structure calibrated ===\n")
+ok <- res[status == "calibrated", .(n = uniqueN(structure)), by = id][n == length(struct_structures)]$id
 cat(length(ok), "catchments\n")

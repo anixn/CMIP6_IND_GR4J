@@ -94,7 +94,10 @@ Desktop.ini
 # ---- 03_results/struct/ and stay tracked, as do the calibrated parameter ----
 # ---- sets and the exclusion logs. -------------------------------------------
 01_data/processed/struct/input_metrics_struct*.csv
-01_data/processed/struct/variance_shares_4struct*.csv
+01_data/processed/struct/variance_shares_*struct*.csv
 01_data/processed/struct/cache*/
 01_data/processed/struct/one*/
 01_data/processed/struct/struct_calib_summary_*shard*.csv
+
+# ---- per-catchment run logs (live process output; never tracked) ----
+01_data/processed/logs/one/

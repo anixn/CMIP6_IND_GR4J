@@ -43,6 +43,10 @@ struct_log(sprintf("shard %s: %d catchments", tag, length(roster)), file = log_f
 fails <- list()
 t0 <- Sys.time()
 
+one_script <- c("STRUCT_10_one.R", file.path("02_scripts", "STRUCT_10_one.R"))
+one_script <- one_script[file.exists(one_script)][1]
+if (is.na(one_script)) stop("STRUCT_10_one.R not found from ", getwd())
+
 for (id in roster) {
    fp <- file.path(one_dir, paste0(id, ".csv"))
    if (file.exists(fp)) next
@@ -50,10 +54,18 @@ for (id in roster) {
    ok <- FALSE
    for (k in 1:3) {
       seed <- struct_seed + 1000L * (k - 1L)
-      out <- file.path(struct_log_dir, "one", sprintf("%s_a%d.out", id, k))
-      err <- file.path(struct_log_dir, "one", sprintf("%s_a%d.err", id, k))
-      status <- suppressWarnings(system2("Rscript", c("STRUCT_10_one.R", id, seed),
+      out <- file.path(struct_log_dir, "one",
+                       sprintf("%s%s_a%d.out", id, struct_log_suffix, k))
+      err <- file.path(struct_log_dir, "one",
+                       sprintf("%s%s_a%d.err", id, struct_log_suffix, k))
+      status <- suppressWarnings(system2("Rscript", c(one_script, id, seed),
                                          stdout = out, stderr = err, wait = TRUE))
+      # the marker is renamed into place by the child; on a busy disk that can
+      # land a moment after the process exits, so wait briefly before failing
+      for (wait_s in 1:20) {
+         if (file.exists(fp)) break
+         Sys.sleep(0.1)
+      }
       if (identical(as.integer(status), 0L) && file.exists(fp)) {
          ok <- TRUE
          if (k > 1L) {

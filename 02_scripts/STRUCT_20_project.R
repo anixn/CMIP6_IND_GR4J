@@ -1,18 +1,21 @@
-# STRUCT_20_project.R -- projection indicators for the added structures
-# (GR5J and HBV) on the identical corrected-forcing grid used by DECOMP_10.
+# STRUCT_20_project.R -- projection indicators for every structure on the
+# corrected-forcing grid used by DECOMP_10.
 #
 #   Rscript STRUCT_20_project.R <shard> <n_shards>
 #
-# Design (single-objective revision): the decomposition factor set is
-#   GCM (14/13) x structure (4: GR4J, GR5J, GR6J, HBV)
+# Design (single-objective revision, six structures): the decomposition factor
+# set is
+#   GCM (14/13) x structure (6: GR4J, GR5J, GR6J, HBV, IHACRES, SIMHYD)
 # with the EQM `linear` tail policy, three future windows and five indicators.
-# GR4J/GR6J rows are reused from 01_data/processed/decomp/input_metrics.csv, so
-# this script only produces the GR5J and HBV rows. The `constant` tail policy
-# is evaluated as a sensitivity on the two-structure ensemble only (it is
-# already computed for GR4J/GR6J); the new structures are not re-run under it.
+# Every structure is simulated here from its own parameter set: the earlier
+# version reused GR4J/GR6J rows from 01_data/processed/decomp/input_metrics.csv,
+# but those two had been calibrated on whole-flow KGE, so the ensemble was not
+# on one rule. All six are now calibrated on log-KGE (STRUCT_10_one.R) and
+# projected here.
 #
-# Per-cell arithmetic (14-GCM SSPs): 1 + 13 + 3 + 39 = 56 parameters for 56
+# Per-cell arithmetic (14-GCM SSPs): 1 + 13 + 5 + 65 = 84 parameters for 84
 # observations, so the design stays saturated and the partition stays exact.
+# (13-GCM SSPs: 1 + 12 + 5 + 60 = 78 = 13 x 6.)
 #
 # Outputs
 #   01_data/processed/struct/input_metrics_struct.csv
@@ -33,7 +36,13 @@ n_shard <- suppressWarnings(as.integer(args[2]))
 if (is.na(n_shard) || n_shard < 1L) n_shard <- 1L
 tag <- if (is.na(shard)) "all" else as.character(shard)
 log_fp <- sprintf(paste0("STRUCT_20_log_shard%s", struct_log_suffix, ".txt"), tag)
-struct_structs <- strsplit(Sys.getenv("STRUCT_STRUCTURES", "GR5J,HBV"), ",", fixed = TRUE)[[1]]
+struct_tail <- Sys.getenv("STRUCT_TAIL", "linear")
+tail_tag <- if (identical(struct_tail, "linear")) "" else paste0("_", struct_tail)
+proj_cache_dir <- file.path(struct_out_dir, paste0("cache_", struct_objective, tail_tag))
+dir.create(proj_cache_dir, recursive = TRUE, showWarnings = FALSE)
+struct_structs <- strsplit(
+   Sys.getenv("STRUCT_STRUCTURES", "GR4J,GR5J,GR6J,HBV,IHACRES,SIMHYD"),
+   ",", fixed = TRUE)[[1]]
 
 ## ---- roster: the 192 catchments with all four calibrated structures --------
 cal <- fread(file.path(struct_out_dir, paste0("struct_calib_summary", struct_log_suffix, ".csv")),
@@ -103,7 +112,7 @@ for (i in seq_len(nrow(roster))) {
    lat  <- roster$cwc_lat[i]
    terc <- roster$arid_tercile[i]
 
-   cache_fp <- file.path(struct_cache_dir, paste0(id, "_proj.rds"))
+   cache_fp <- file.path(proj_cache_dir, paste0(id, "_proj.rds"))
    if (file.exists(cache_fp)) {
       struct_log(sprintf("catchment %s (%d/%d) cached", id, i, nrow(roster)), file = log_fp)
       next
@@ -126,7 +135,7 @@ for (i in seq_len(nrow(roster))) {
       gcm <- grid$gcm[k]; ssp <- grid$ssp[k]
       key <- paste(id, gcm, ssp)
 
-      f <- tryCatch(struct_forcing("linear", gcm, ssp, tier, id, lat, keep_dates),
+      f <- tryCatch(struct_forcing(struct_tail, gcm, ssp, tier, id, lat, keep_dates),
                     error = function(e) {
                        n_excl <<- n_excl + 1L
                        excl[[n_excl]] <<- data.table(
@@ -180,7 +189,7 @@ for (i in seq_len(nrow(roster))) {
                metric       = struct_metrics_vec,
                gcm          = gcm,
                structure    = st,
-               tail_policy  = "linear",
+               tail_policy  = struct_tail,
                value        = round(as.numeric(vals), 6),
                metric_note  = note,
                n_gap_filled = sim$n_gap,
@@ -199,11 +208,11 @@ for (i in seq_len(nrow(roster))) {
 }
 
 ## ---- assemble --------------------------------------------------------------
-caches <- list.files(struct_cache_dir, pattern = "_proj\\.rds$", full.names = TRUE)
+caches <- list.files(proj_cache_dir, pattern = "_proj\\.rds$", full.names = TRUE)
 caches <- caches[sub("_proj\\.rds$", "", basename(caches)) %in% roster$id]
 dt <- rbindlist(lapply(caches, readRDS), use.names = TRUE)
 
-out_fp <- file.path(struct_out_dir, sprintf(paste0("input_metrics_struct_shard%s", struct_log_suffix, ".csv"), tag))
+out_fp <- file.path(struct_out_dir, paste0("input_metrics_struct_shard", tag, struct_log_suffix, tail_tag, ".csv"))
 fwrite(dt, out_fp)
 
 if (length(excl)) {

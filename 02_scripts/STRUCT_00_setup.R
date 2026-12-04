@@ -55,7 +55,12 @@ for (d in c(struct_out_dir, struct_res_dir, struct_params_dir, struct_cache_dir,
 }
 
 struct_seed <- 20261118L
-struct_structures <- c("GR4J", "GR5J", "GR6J", "HBV")
+struct_structures <- c("GR4J", "GR5J", "GR6J", "HBV", "IHACRES", "SIMHYD")
+
+## The two independent structures live in their own file (equations and
+## published bounds); everything here drives them like any other member.
+.extra_path <- c("STRUCT_05_models.R", file.path("02_scripts", "STRUCT_05_models.R"))
+source(.extra_path[file.exists(.extra_path)][1])
 
 ## ---- time axes (identical to HYD_00 / DECOMP_10) ---------------------------
 struct_period_start <- as.Date("1981-01-01")
@@ -268,6 +273,9 @@ struct_run_window <- function(dt, w, struct, params) {
    if (identical(struct, "HBV")) {
       q <- struct_hbv_run(dt$pr, dt$Tmean_C, dt$PET_mm, params)
       q <- q[i_run]                      # TUWmodel returns warm-up + window
+   } else if (struct %in% struct_extra_models) {
+      q <- struct_extra_run(struct, dt$pr, dt$PET_mm, params)
+      q <- q[i_run]
    } else {
       FUN <- switch(struct,
                     GR4J = airGR::RunModel_GR4J,
@@ -297,6 +305,9 @@ struct_run_window <- function(dt, w, struct, params) {
 struct_run_historical <- function(dt, struct, params) {
    if (identical(struct, "HBV")) {
       return(struct_hbv_run(dt$P_mm, dt$Tmean_C, dt$PET_mm, params))
+   }
+   if (struct %in% struct_extra_models) {
+      return(struct_extra_run(struct, dt$P_mm, dt$PET_mm, params))
    }
    FUN <- switch(struct,
                  GR4J = airGR::RunModel_GR4J,
