@@ -54,28 +54,29 @@ skill, although the hydrological model that converts rainfall into runoff is a
 separate and unexamined source of uncertainty. We ask one question over
 Peninsular India: how much of projected low-flow uncertainty is attributable to
 hydrological model structure rather than to GCM choice, and is that share
-organised by aridity? Four structures---GR4J, GR5J and GR6J from the nested
-GR4J family, plus an independent HBV-type model---are calibrated on
-log-transformed discharge under an identical-treatment rule on 192 catchments in
-aridity terciles, and driven by 14 CMIP6 GCMs under four SSPs. Projected
-low-flow variance is partitioned with an exact saturated factorial, and the
-three structure degrees of freedom are split into within-family and
-cross-family components. The four structures are indistinguishable in
-out-of-sample low-flow skill (median logNSE 0.525--0.566, catchment-rank
-agreement $\rho=0.96$--$0.98$), so any divergence in their projections is
-structural ambiguity rather than a skill ranking. In dry catchments structure is
-the largest source of projected low-flow variance (\sQdry{} for Q95 and \sMdry{}
-for 7-day minima, against \gQdry{} and \gMdry{} for GCM choice), and its share
-falls as aridity falls (\sQwet{} for Q95 in the wet tercile) while GCM choice
-rises. Mean flow reverses the ordering (\gmeanq{} against \smeanq{}). The share
-follows aridity rather than a site list: the gradient predicts a catchment's
-share out of sample ($R^{2}_{\mathrm{CV}}=\gradCV$ for Q95) and survives
-dropping any single structure (\looMin--\looMax). Both components
-matter---the nested family alone and the independent HBV structure each carry a
-substantial part---so the result cannot be read as one model pair disagreeing.
-The practical consequence is a design rule rather than a ranking: in dry
-catchments, projected low-flow risk is set by which hydrological structures are
-carried, and enlarging the GCM pool does not substitute for that.
+organised by aridity? Six structures---GR4J, GR5J and GR6J from the nested GR4J
+family, plus three independent models (HBV-type, IHACRES and SIMHYD)---are
+calibrated on log-transformed discharge under one rule on 192 catchments in
+aridity terciles, and driven by the selected 14-GCM CMIP6 shortlist under four
+SSPs. Projected low-flow variance is partitioned with an exact saturated
+factorial, and the five structure degrees of freedom are split into
+within-family (2 df) and cross-family (3 df) components. The six structures are
+comparably competent out of sample (median validation logNSE 0.46--0.55), so a
+divergence in their projections is not a skill ranking. Conditional on
+log-transformed calibration, hydrological structure is a first-order source of
+projected low-flow variance in the dry tercile (\sQdry{}, 95\,\% CI
+\sQdryLo--\sQdryHi, for Q95 and \sMdry{} for 7-day minima, against \gQdry{} and
+\gMdry{} for GCM choice), and its share falls as aridity falls (\sQwet{} for Q95
+in the wet tercile) while GCM choice rises. Mean flow reverses the ordering
+(\gmeanq{} against \smeanq{}). The share is positively associated with aridity
+and the association holds out of sample ($R^{2}_{\mathrm{CV}}=\gradCV$ for Q95,
+a modest not a predictive relationship), and the dry-tercile median is not
+carried by a few catchments (leave-one-out \jkLo--\jkHi). Both the nested family
+and the independent structures carry a substantial part---cross-family
+\cDry{} alone---so the result is not one model pair disagreeing. The practical
+consequence is a design rule rather than a ranking: in dry catchments, projected
+low-flow risk is set by which hydrological structures are carried, and enlarging
+the GCM pool does not substitute for that.
 \end{abstract}
 
 \introduction
@@ -120,26 +121,28 @@ continuous climate gradient that a water manager could read from a map.
 We therefore ask one question and report one answer: how much of projected
 low-flow uncertainty over Peninsular India is attributable to hydrological
 model structure rather than to GCM choice, and is that share organised by
-aridity? We answer it with a four-structure ensemble---three members of the
-nested GR4J family and one independent HBV-type structure---calibrated under an
-identical-treatment rule on 192 catchments, driven by 14 CMIP6 GCMs under four
-SSPs, and decomposed with an exact variance partition whose factorial is
-saturated. Three design choices make the answer robust rather than rhetorical:
-the ensemble includes a non-nested structure, the structure degrees of freedom
-are partitioned into within-family and cross-family components, and the share is
-modelled as a continuous function of aridity with out-of-sample validation and
+aridity? We answer it with a six-structure ensemble---three members of the
+nested GR4J family and three independent structures (HBV-type, IHACRES and
+SIMHYD)---calibrated under one rule on 192 catchments, driven by the selected
+14-GCM shortlist under four SSPs, and decomposed with an exact variance
+partition whose factorial is saturated. Three design choices make the answer
+robust rather than rhetorical: the ensemble includes three non-nested structures
+rather than one, the structure degrees of freedom are partitioned into
+within-family and cross-family components, and the share is modelled as a
+continuous function of aridity with out-of-sample validation and
 catchment-attribute controls.
 
 The machinery is borrowed. The variance decomposition is the standard factorial
 partition \citep{chen2011uncertainty,bosshard2013uncertainty,clark2016uncertainty}
 as applied by \citet{park2025jhrs}, \citet{kimchung2026hess} and
-\citet{senatore2022med}; the low-flow indicators are standard; GR4J, GR5J, GR6J
-and the HBV formulation are published models
-\citep{perrin2003gr4j,lemoine2008gr5j,pushpalatha2011gr6j,bergstrom1976hbv}.
-What is new is the object the decomposition is applied to---a four-structure
-ensemble stratified by aridity over 192 Indian catchments---and the
-demonstration that the structural share is a climate gradient rather than a
-site-specific curiosity. The paper makes no other claim: it does not propose a
+\citet{senatore2022med}; the low-flow indicators are standard; GR4J, GR5J, GR6J,
+HBV, IHACRES and SIMHYD are published models
+\citep{perrin2003gr4j,lemoine2008gr5j,pushpalatha2011gr6j,bergstrom1976hbv,
+croke2004cmd,jakeman1990ihacres,chiew2002simhyd}. What is new is the object the
+decomposition is applied to---a six-structure ensemble stratified by aridity
+over 192 Indian catchments---and the demonstration that the structural share is
+a climate gradient rather than a site-specific curiosity. The paper makes no
+other claim: it does not propose a
 new decomposition method, a new low-flow metric or a new hydrological model.
 
 \subsection{Scope and design}
