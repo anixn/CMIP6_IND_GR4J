@@ -170,6 +170,24 @@ mac <- c(
            fmt(max(loo[arid_tercile == "dry" & metric %in% lowflow]$share_structure, na.rm = TRUE))),
    sprintf("\\newcommand{\\tailPP}{%s}", tail_pp))
 
+## the whole-flow arm writes shares_tercile.csv (no suffix); quote it in the
+## calibration-objective paragraph so the sensitivity is a number, not a claim
+kge_fp <- file.path(res, "shares_tercile.csv")
+if (file.exists(kge_fp)) {
+   kd <- fread(kge_fp)[arid_tercile == "dry"]
+   kv <- function(m, col) {
+      v <- kd[metric == m][[col]]
+      if (!length(v)) NA_real_ else v
+   }
+   mac <- c(mac,
+      sprintf("\\newcommand{\\kgeQdry}{%s}", fmt(kv("log10_q95", "share_structure"))),
+      sprintf("\\newcommand{\\kgeQdryLo}{%s}", fmt(kv("log10_q95", "structure_lo"))),
+      sprintf("\\newcommand{\\kgeQdryHi}{%s}", fmt(kv("log10_q95", "structure_hi"))),
+      sprintf("\\newcommand{\\kgeGQdry}{%s}", fmt(kv("log10_q95", "share_gcm"))),
+      sprintf("\\newcommand{\\kgeMeanq}{%s}", fmt(kv("log10_meanq", "share_structure"))),
+      sprintf("\\newcommand{\\kgeGMeanq}{%s}", fmt(kv("log10_meanq", "share_gcm"))))
+}
+
 cat("\n================ LaTeX macros ================\n")
 cat(mac, sep = "\n")
 writeLines(mac, file.path(res, paste0("paper_numbers", sfx, ".tex")))

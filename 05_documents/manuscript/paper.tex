@@ -61,7 +61,7 @@ aridity terciles, and driven by the selected 14-GCM CMIP6 shortlist under four
 SSPs. Projected low-flow variance is partitioned with an exact saturated
 factorial, and the five structure degrees of freedom are split into
 within-family (2 df) and cross-family (3 df) components. The six structures are
-comparably competent out of sample (median validation logNSE 0.46--0.55), so a
+comparably competent out of sample (median validation logNSE 0.47--0.57), so a
 divergence in their projections is not a skill ranking. Conditional on
 log-transformed calibration, hydrological structure is a first-order source of
 projected low-flow variance in the dry tercile (\sQdry{}, 95\,\% CI
@@ -150,7 +150,7 @@ new decomposition method, a new low-flow metric or a new hydrological model.
 The study quantifies uncertainty; it does not produce a national projection.
 All results are reported on the roster each analysis actually uses. Historical
 evaluation covers 22 CMIP6 models. Hydrological calibration and the projection
-decomposition cover the 192 catchments for which all four structures meet the
+decomposition cover the 192 catchments for which all six structures meet the
 data requirement, stratified into thirds of aridity (64/64/64). Projection
 series are available for the 14-model shortlist under four SSPs, with 14, 13,
 13 and 14 GCMs for ssp126, ssp245, ssp370 and ssp585 (HadGEM3-GC31-MM has no
@@ -244,7 +244,7 @@ requirement; every exclusion is logged with a reason code.}
 \tophline
 Data & Period & Content & Role \\
 \middlehline
-CAMELS-IND & 1981--2014 & daily precipitation, maximum and minimum temperature and streamflow for 472 catchments; 242 with at least 30\,\% streamflow; 192 calibrated under all four structures & forcing reference, calibration and evaluation \\
+CAMELS-IND & 1981--2014 & daily precipitation, maximum and minimum temperature and streamflow for 472 catchments; 242 with at least 30\,\% streamflow; 192 calibrated under all six structures & forcing reference, calibration and evaluation \\
 CMIP6 historical & 1981--2014 & 22 all-variable models, one member each & forcing evaluation and GCM ensemble definition \\
 CMIP6 scenarios & 2015--2100, three blocks & 14 models $\times$ 4 SSPs, daily precipitation and temperature & projection substrate for the variance decomposition \\
 CAMELS-IND attributes & static & porosity, carbonate-rock fraction, soil moisture, slope & mechanism analysis (Sect.~\ref{sec:mechanism}) \\
@@ -255,7 +255,7 @@ CAMELS-IND attributes & static & porosity, carbonate-rock fraction, soil moistur
 \section{Methods}
 
 \subsection{Design of the analysis}
-\label{sec:design}
+\label{sec:design-overview}
 
 Appendix~\ref{app:workflow} states the whole analysis in one place, and the rest
 of this section follows it stage by stage. Two data streams enter and they are never
@@ -327,6 +327,7 @@ parameter \citep{lemoine2008gr5j}. GR6J adds an exponential exchange function an
 a second routing store to improve low-flow simulation \citep{pushpalatha2011gr6j}.
 Each is a restriction of the next.
 
+\begin{sloppypar}
 \emph{Independent structures.} The HBV-type model has a snow routine, a
 soil-moisture routine and three linear reservoirs \citep{bergstrom1976hbv},
 implemented in TUWmodel \citep{tuwmodel}; its slow reservoir is a different
@@ -339,6 +340,7 @@ saturation-excess runoff, interflow and groundwater recharge
 \citep{chiew2002simhyd,chiew2009southeast}: production and routing are coupled,
 and low flow is carried by a linear baseflow store fed by recharge. IHACRES and
 SIMHYD share no component with HBV or with the GR4J family.
+\end{sloppypar}
 
 Figure~\ref{fig:structures} sets out what each structure is made of, component by
 component, instead of relying on the citations. The three GR4J-family columns
@@ -490,9 +492,10 @@ with a two-factor fixed-effects factorial,
 \begin{equation}
 y_{ijk} = \mu + \alpha_i + \beta_j + (\alpha\beta)_{ij},
 \end{equation}
-with GCM $i$ and structure $j\in\{\mathrm{GR4J},\mathrm{GR5J},\mathrm{GR6J},\mathrm{HBV}\}$.
+with GCM $i$ and structure
+$j\in\{\mathrm{GR4J},\mathrm{GR5J},\mathrm{GR6J},\mathrm{HBV},\mathrm{IHACRES},\mathrm{SIMHYD}\}$.
 The design is balanced within every cell: 14 GCMs (13 where HadGEM3-GC31-MM has
-no published scenario) and four structures give 56 or 52 observations, exactly
+no published scenario) and six structures give 84 or 78 observations, exactly
 the number of parameters. Each cell is therefore saturated, with zero residual
 degrees of freedom. The consequence is precise: the per-cell analysis is an
 exact variance partition, not a significance test. No $F$ statistic, no $p$
@@ -502,11 +505,11 @@ structure and their interaction---which is classical $\eta^{2}$ in this balanced
 design; partial $\eta^{2}$ is identically one under saturation and $\omega^{2}$
 is undefined, so neither is computed.
 
-The three structure degrees of freedom are not one hypothesis, and are therefore
+The five structure degrees of freedom are not one hypothesis, and are therefore
 partitioned into two orthogonal blocks before any share is interpreted. The
 within-family block contrasts GR4J, GR5J and GR6J (2 df); the cross-family block
-contrasts the HBV structure with the mean of the three GR4J-family members
-(1 df). The same partition is applied to the GCM-by-structure interaction. This
+contrasts HBV, IHACRES and SIMHYD with the mean of the three GR4J-family members
+(3 df). The same partition is applied to the GCM-by-structure interaction. This
 answers the objection that a two-structure result may be one model pair
 disagreeing rather than structure mattering: the two blocks are reported
 separately, and the claim requires both to be non-negligible in the dry tercile.
@@ -537,7 +540,7 @@ factor; tercile contrasts are descriptive.
 \label{sec:controls}
 
 The terciles answer whether the share changes; the gradient answers how. For
-each catchment and indicator, the structure share is averaged over the four
+each catchment and indicator, the structure share is averaged over the six
 scenarios and three windows, and regressed on continuous aridity (PET/P computed
 from the same calibration inputs that define the terciles). The slope is
 estimated per indicator with a catchment bootstrap (1{,}000 resamples), its
@@ -554,18 +557,21 @@ These regressions are descriptive attribution, not causal inference: they say
 which landscapes carry the structural share, not why in a controlled sense.
 
 \subsection{Robustness}
-\label{sec:robustness}
+\label{sec:robustness-methods}
 
-Four checks are reported whether or not they favour the claim. First,
+Five checks are reported whether or not they favour the claim. First,
 leave-one-structure-out: the partition is recomputed with each structure removed
 in turn, which shows how much of the share depends on any single member and how
-much is a property of the ensemble size. Second, calibration objective: the
-whole decomposition is repeated with all four structures calibrated on
-whole-flow KGE. Third, optimiser: GR4J is recalibrated with the generic search
-used for HBV on 60 catchments, and its skill and catchment ranking are compared
-with the Michel calibration. Fourth, EQM tail policy: the decomposition is
-repeated under the clamping policy for the two-structure GR4J/GR6J ensemble, and
-the change in the structure share is reported in percentage points.
+much is a property of the ensemble size. Second, leave-one-catchment-out: the
+dry-tercile median is recomputed with each catchment removed, and with the five
+catchments carrying the largest shares removed, which shows whether a handful of
+sites drives the answer. Third, optimiser: GR4J is recalibrated with the generic
+bounded search used for the three non-GR structures on 60 catchments, and its
+skill and catchment ranking are compared with the Michel calibration. Fourth,
+calibration objective: the whole decomposition is repeated with all six
+structures calibrated on whole-flow KGE. Fifth, EQM tail policy: the
+decomposition is repeated under the clamping policy for the identical GR4J/GR6J
+pair, and the change in the structure share is reported in percentage points.
 
 \section{Results}
 
@@ -742,8 +748,7 @@ and in the rain-shadow interior of the south, and the low values sit in the wet
 Western Ghats and the humid east, in the same pattern as PET/P. The map is a
 description of where the share lives, not a causal claim.
 
-Regressing the shares on standardised attributes gives the same reading
-(Appendix~\ref{app:controls}). Aridity is the only consistently significant
+Regressing the shares on standardised attributes gives the same reading. Aridity is the only consistently significant
 predictor across the low-flow indicators, with mean slope additional for Q95 and
 root-zone soil moisture for Q95 and dry-spell length; the two geological proxies
 are not significant in any indicator, and the model explains 28\,\% of the
@@ -790,13 +795,17 @@ for a single catchment.
 
 \emph{Calibration objective.} Repeating the decomposition with all six
 structures calibrated on whole-flow KGE---the historical choice---is the direct
-test of the claim's conditionality. Under that objective the structures lose
-most of their low-flow skill (median validation logNSE falls from 0.47--0.57 to
-$-0.21$--$0.33$), IHACRES and SIMHYD dry out in a substantial minority of
-catchments, and the structural share becomes partly a measure of that failure.
-The primary ensemble is therefore the log-calibrated one, and the whole-flow arm
-is reported as the reason why: a decomposition is only about structure when
-every member is fitted to the quantity being decomposed.
+test of the claim's conditionality. Under that objective the dry-tercile Q95
+structure share rises from \sQdry{} to \kgeQdry{} (\kgeQdryLo--\kgeQdryHi) and
+the GCM share collapses to \kgeGQdry{}, while the structures lose most of their
+low-flow skill (median validation logNSE falls from 0.47--0.57 to
+$-0.21$--$0.33$). The placebo confirms what the shift is: mean flow, which is
+GCM-dominated in the primary ensemble, becomes structure-dominated as well
+(\kgeMeanq{} against \kgeGMeanq{}). A whole-flow objective does not reveal more
+structure; it makes the structures diverge by failing at the quantity being
+decomposed. The primary ensemble is therefore the log-calibrated one, and the
+whole-flow arm is reported as the reason why: a decomposition is about structure
+only when every member is fitted to the quantity being decomposed.
 
 \emph{Tail policy.} On the identical GR4J/GR6J pair, replacing the linear tail
 extension of the quantile mapping with clamping changes the dry-tercile
@@ -852,7 +861,7 @@ in every window; in the wet tercile the ordering reverses.}
 
 \section{Discussion}
 
-\subsection{Why structure dominates where aridity and terrain coincide}
+\subsection{Why structure leads where aridity and terrain coincide}
 \label{sec:why}
 
 The attribute analysis puts aridity first and terrain second, and finds no
@@ -862,11 +871,12 @@ from meteorological to hydrological drought is governed by catchment storage
 properties such as baseflow index and productive fractured-rock fraction
 \citep{barker2016propagation}. Peninsular Indian catchments in the dry interior
 sit at the storage-poor end of that gradient: little deep storage, fast
-depletion, and recession limbs shaped by the near-surface stores that the four
+depletion, and recession limbs shaped by the near-surface stores that the six
 structures parameterise differently. Where storage is weak, the choice between a
-four-parameter store-and-rout model, its five- and six-parameter extensions and
-an HBV-type reservoir cascade is what decides whether a meteorological deficit
-becomes a hydrological one. The absence of a porosity or carbonate-rock effect
+four-parameter store-and-rout model, its five- and six-parameter extensions, an
+HBV-type reservoir cascade, a deficit-and-unit-hydrograph model and a
+saturation-excess model is what decides whether a meteorological deficit becomes
+a hydrological one. The absence of a porosity or carbonate-rock effect
 in our regression is a limit of the available attributes, not evidence against
 the mechanism: CAMELS-IND carries no baseflow index, and its geological classes
 are coarse. The mean-flow contrast completes the argument from the other side:
@@ -880,8 +890,8 @@ We do not claim that hydrological structure matters at low flows; that is
 established. \citet{park2025jhrs} found 21.9--51.9\,\% in three Korean basins
 with strong site dependence, and \citet{kimchung2026hess} found the calibration
 contribution largest in low-runoff periods. Our result is consistent and
-extends it in three ways: four structures instead of a pair, a non-nested member
-so the share cannot be read as one family's internal disagreement, and a
+extends it in three ways: six structures instead of a pair, three non-nested
+members so the share cannot be read as one family's internal disagreement, and a
 continuous aridity gradient with out-of-sample predictive skill rather than a
 grouping of basins. The agreement is not independent replication, because the
 designs differ in model family, indicator and climate; it is evidence that the
@@ -900,13 +910,14 @@ a gradient, the rule can be applied per catchment from aridity rather than
 borrowed wholesale from a national average.
 
 Two corollaries follow for how such ensembles are built. Nested
-parameterisations alone are insufficient: the within-family component (0.284) and
-the cross-family component (0.234) are of comparable size for Q95 in the dry
-tercile, and dropping HBV from the ensemble lowers the structure share from
-\sQdry{} to 0.517. An ensemble that varies only the parameter count of one model
-will therefore understate structural uncertainty. And the calibration objective
-is not a technicality: fitting every member to the quantity being decomposed is
-what separates structural ambiguity from model failure, as the whole-flow
+parameterisations alone are insufficient: for Q95 in the dry tercile the
+within-family block carries \wDry{} and the cross-family block \cDry{}, and
+dropping any single structure leaves the share between \looMin{} and
+\looMax{}. An ensemble that varies only the parameter count of one model will
+therefore understate structural uncertainty. And the calibration objective is
+not a technicality: fitting every member to the quantity being decomposed is
+what separates structural ambiguity---divergence in projection without
+divergence in historical low-flow skill---from model failure, as the whole-flow
 sensitivity in Sect.~\ref{sec:robustness} shows.
 
 \subsection{Limitations}
@@ -948,8 +959,8 @@ where the water decisions are hardest.
 
 \codedataavailability{The analysis code is available at
 \url{https://github.com/anixn/CMIP6_IND_GR4J}: R Markdown notebooks and R
-modules for the forcing chain, the six-structure calibration
-(\texttt{02\_scripts/STRUCT\_*.R}), the projection indicators, the exact
+modules for the forcing chain, the six-structure calibration (the
+\textsc{struct} modules under \emph{02\_scripts}), the projection indicators, the exact
 variance partition with its catchment bootstrap, the jackknife and the gradient
 analysis, and the figure and table producers. Small result tables, the
 parameter sets and the figure sources are tracked; bulk daily series are

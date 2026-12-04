@@ -9,3 +9,6 @@
 2026-12-04 15:38:23 | catchment 08006 (7/12) | rows=972 | elapsed 28.0 min 
 2026-12-04 15:42:35 | catchment 09001 (8/12) | rows=972 | elapsed 32.2 min 
 2026-12-04 15:46:48 | catchment 12016 (9/12) | rows=972 | elapsed 36.4 min 
+2026-12-04 15:50:58 | catchment 13012 (10/12) | rows=972 | elapsed 40.6 min 
+2026-12-04 15:55:09 | catchment 15008 (11/12) | rows=972 | elapsed 44.7 min 
+2026-12-04 15:59:13 | catchment 15030 (12/12) | rows=972 | elapsed 48.8 min 

@@ -6,3 +6,9 @@
 2026-12-04 00:14:26 | dropping 6 cells with zero total variance 
 2026-12-04 00:14:27 | cells decomposed: 11319 | saturated: TRUE 
 2026-12-04 00:16:07 | STRUCT_30 complete 
+2026-12-04 16:08:11 | objective kge | metric rows: 933120 | structures: GR4J,GR5J,GR6J,HBV,IHACRES,SIMHYD | GCMs per SSP: ssp126=14 ssp245=13 ssp370=13 ssp585=14 
+2026-12-04 16:08:22 | cells: 11520 complete, 0 excluded (unbalanced or missing) 
+2026-12-04 16:09:28 | dropping 6 zero-variance cells 
+2026-12-04 16:09:57 | cells decomposed: 11514 | saturated: TRUE 
+2026-12-04 16:10:15 | dry tercile: 64 catchments per metric; leave-one-out range log10_q95 0.941-0.946; log10_mam7 0.946-0.950; log10_meanq 0.548-0.617; lf_ratio_q95 0.782-0.786; dry_spell_days 0.597-0.604 
+2026-12-04 16:15:45 | STRUCT_30 complete 

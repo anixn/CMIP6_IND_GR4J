@@ -12,3 +12,17 @@
 2026-12-04 15:00:59 | catchment 14009 (10/12) | rows=972 | elapsed 32.3 min 
 2026-12-04 15:04:11 | catchment 15020 (11/12) | rows=972 | elapsed 35.5 min 
 2026-12-04 15:07:15 | catchment 17012 (12/12) | rows=972 | elapsed 38.6 min 
+2026-12-04 16:07:18 | forcing grid: 54 gcm x ssp combinations, linear policy 
+2026-12-04 16:07:18 | shard 12: 12 catchments 
+2026-12-04 16:09:13 | catchment 03031 (1/12) | rows=324 | elapsed 1.9 min 
+2026-12-04 16:11:03 | catchment 03082 (2/12) | rows=324 | elapsed 3.7 min 
+2026-12-04 16:12:56 | catchment 04016 (3/12) | rows=324 | elapsed 5.6 min 
+2026-12-04 16:14:52 | catchment 04048 (4/12) | rows=324 | elapsed 7.6 min 
+2026-12-04 16:16:52 | catchment 05012 (5/12) | rows=324 | elapsed 9.6 min 
+2026-12-04 16:18:45 | catchment 07009 (6/12) | rows=324 | elapsed 11.4 min 
+2026-12-04 16:20:35 | catchment 08030 (7/12) | rows=324 | elapsed 13.3 min 
+2026-12-04 16:22:22 | catchment 10013 (8/12) | rows=324 | elapsed 15.1 min 
+2026-12-04 16:24:12 | catchment 12046 (9/12) | rows=324 | elapsed 16.9 min 
+2026-12-04 16:25:58 | catchment 14009 (10/12) | rows=324 | elapsed 18.7 min 
+2026-12-04 16:27:58 | catchment 15020 (11/12) | rows=324 | elapsed 20.7 min 
+2026-12-04 16:29:48 | catchment 17012 (12/12) | rows=324 | elapsed 22.5 min 

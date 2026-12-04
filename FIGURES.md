@@ -237,3 +237,31 @@ Schematic and result figures are drawn at 160 mm and never scaled: the method
 figures at their natural height, the result figures at 62 mm. `save_fig()` sets
 the showtext dpi per device (72 for `cairo_pdf`, 300 for `agg_png`), so the PNG
 preview matches the printed PDF.
+
+## Current figure set (4 Dec 2026, second revision): six-structure results
+
+The single-objective manuscript was rebuilt again when the structure ensemble
+grew from four to six members. Main-text figures, in citation order:
+
+| Fig | File stem | Type | Message | Producer | Input |
+|---|---|---|---|---|---|
+| 1 | `figM2_structures` | schematic | Component matrix of the six structures (nested GR4J family vs HBV, IHACRES, SIMHYD), the reason the five structure df split 2 + 3 | `make_figures_method.R` | configuration |
+| 2 | `figM4_windows` | schematic | Warm-up, calibration, validation and the three projection windows, with the 2061-2080 archive gap | `make_figures_method.R` | `STRUCT_00_setup.R` |
+| 3 | `figA_shares_dry` | result | Dry-tercile structure vs GCM share for all five indicators with bootstrap 95 % CI; the mean-flow placebo reverses | `make_figures_paper.R` | `shares_tercile_log.csv` |
+| 4 | `figC_skill` | result | Validation logNSE by structure (all vs dry) and the 6x6 Spearman rank agreement | `make_figures_paper.R` | `struct_calib_summary_log.csv` |
+| 5 | `figD_blocks` | result | Within-family (2 df) vs cross-family (3 df) blocks in the dry tercile, with CI | `make_figures_paper.R` | `shares_tercile_log.csv` |
+| 6 | `figB_gradient` | result | Per-catchment share against continuous PET/P, four indicators, fit and 95 % band, tercile boundaries | `make_figures_paper.R` | `variance_shares_6struct_log.csv`, `gradient_boot_log.csv` |
+| 7 | `figF_map` | result | 192 catchments by structure share (Q95) and by aridity | `make_figures_paper.R` | `variance_shares_6struct_log.csv`, `all_catchments.shp` |
+| 8 | `figE_range` | result | Projected log10 Q95 range, structure ensemble vs GCM ensemble, dry and wet terciles, by window | `make_figures_paper.R` | `design_rule_tercile_log.csv` |
+
+Appendix figures: `figM1_workflow` (design of the analysis) and
+`figM3_partition` (the saturated partition and its degrees of freedom).
+
+Withdrawn with the four-structure set: `figS1_struct_vs_gcm`, `figS2_aridity_gradient`,
+`figS3_family_partition`, `figS4_controls`, `figS5_leave_one_out`. Their content is
+carried by Figures 3-8 and by the tables; the files remain on disk for the record
+and are no longer cited.
+
+Rule unchanged: every plotted number is read from `03_results/struct/*_log.csv`
+(or the per-cell table under `01_data/processed/struct/`), never typed into
+plotting code.
