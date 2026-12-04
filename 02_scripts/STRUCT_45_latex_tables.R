@@ -108,4 +108,26 @@ dl <- c(dl, "\\bottomhline")
 dl <- c("\\begin{tabular}{lcccc}", dl, "\\end{tabular}")
 writeLines(dl, file.path(tbl_dir, "tab_dry.tex"))
 
+## ---- skill table -----------------------------------------------------------
+CMD <- "\\"
+BS <- "\\\\"
+sk  <- fread(file.path(struct_out_dir, paste0("skill_table", struct_log_suffix, ".csv")))
+skt <- fread(file.path(struct_out_dir, paste0("skill_by_structure_tercile", struct_log_suffix, ".csv")))
+sk <- merge(sk, skt, by = "structure", all.x = TRUE)
+setorder(sk, structure)
+sl <- c(paste0(CMD, "tophline"),
+        paste0("Structure & KGE median [IQR] & logNSE median & Dry-tercile logNSE & Wet-tercile logNSE ", BS),
+        paste0(CMD, "middlehline"))
+for (k in seq_len(nrow(sk))) {
+   sl <- c(sl, sprintf(paste0("%s & %s [%s, %s] & %s & %s & %s ", BS),
+                       sk$structure[k], f3(sk$KGE_median[k]), f3(sk$KGE_q25[k]),
+                       f3(sk$KGE_q75[k]), f3(sk$logNSE_median[k]),
+                       f3(sk$dry[k]), f3(sk$wet[k])))
+}
+sl <- c(sl, paste0(CMD, "bottomhline"))
+sl <- c(paste0(CMD, "begin{tabular}{lccccc}"), sl, paste0(CMD, "end{tabular}"))
+writeLines(sl, file.path(tbl_dir, "tab_skill.tex"))
+
+cat("wrote", length(list.files(tbl_dir)), "table fragments to", tbl_dir, "\n")
+NA
 cat("wrote", length(list.files(tbl_dir)), "table fragments to", tbl_dir, "\n")

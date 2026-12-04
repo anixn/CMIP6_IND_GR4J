@@ -1,0 +1,12 @@
+2026-12-04 15:10:24 | forcing grid: 54 gcm x ssp combinations, linear policy 
+2026-12-04 15:10:24 | shard 14: 12 catchments 
+2026-12-04 15:14:30 | catchment 03043 (1/12) | rows=972 | elapsed 4.1 min 
+2026-12-04 15:18:34 | catchment 03085 (2/12) | rows=972 | elapsed 8.2 min 
+2026-12-04 15:22:34 | catchment 04018 (3/12) | rows=972 | elapsed 12.2 min 
+2026-12-04 15:26:32 | catchment 04050 (4/12) | rows=972 | elapsed 16.1 min 
+2026-12-04 15:30:20 | catchment 05014 (5/12) | rows=972 | elapsed 19.9 min 
+2026-12-04 15:34:07 | catchment 07015 (6/12) | rows=972 | elapsed 23.7 min 
+2026-12-04 15:38:12 | catchment 08034 (7/12) | rows=972 | elapsed 27.8 min 
+2026-12-04 15:42:24 | catchment 12004 (8/12) | rows=972 | elapsed 32.0 min 
+2026-12-04 15:46:36 | catchment 13006 (9/12) | rows=972 | elapsed 36.2 min 
+2026-12-04 15:50:42 | catchment 14014 (10/12) | rows=972 | elapsed 40.3 min 

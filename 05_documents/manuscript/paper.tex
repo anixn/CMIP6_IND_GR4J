@@ -569,238 +569,285 @@ the change in the structure share is reported in percentage points.
 
 \section{Results}
 
-The four structures are comparable instruments before they are used as
-uncertainty axes, and on this evidence they are indistinguishable at low flows.
-Table~\ref{tab:skill} reports validation skill on the 192-catchment roster.
-Median KGE lies between 0.368 and 0.443, but that metric is no longer the
-calibration objective: median logNSE, the quantity all four were fitted to, lies
-between 0.525 and 0.566, and is positive in 81--82\,\% of catchments for every
-structure. Dry-tercile low-flow skill is positive for all four (median logNSE
-0.134--0.288), so the dry results below are not an average over failed models.
-The four structures also rank the catchments almost identically
-($\rho=0.96$--$0.98$ on catchment-level logNSE). This matters for
-interpretation: the ensemble is not a skilful model plus three weak ones, and it
-is not a set of models that are skilful in different places. Four structures
-that reproduce the observed low flows equally well, and equally in the same
-places, must diverge in projection for one reason only---they extrapolate
-differently---so the variance they generate is structural ambiguity rather than
-a skill ranking.
+Six structures are calibrated on the same 192 catchments under one rule, driven
+by the same corrected GCM series, and decomposed cell by cell. We report the
+headline partition first, then the evidence that makes it interpretable: the
+structures are comparably skilful, both blocks of the structure factor carry the
+share, the share is an aridity association with a stated strength, and it
+survives every robustness arm we ran. The practical consequence closes the
+section.
+
+\subsection{Structure leads on every low-flow indicator in the dry tercile}
+\label{sec:headline}
+
+Table~\ref{tab:dry} and Fig.~\ref{fig:shares} give the dry-tercile partition for
+all five pre-specified indicators. Hydrological structure accounts for
+\sQdry{} of the projected variance in Q95 (95\,\% CI \sQdryLo--\sQdryHi), against
+\gQdry{} for GCM choice (\gQdryLo--\gQdryHi); the two intervals do not overlap.
+The ordering holds for the 7-day minimum (\sMdry{} against \gMdry{}), the
+low-flow ratio (\sRdry{} against \gRdry{}) and dry-spell length (\sDdry{}
+against \gDdry{}). The claim therefore does not rest on a selected subset: on
+every low-flow indicator we pre-specified, structure leads and the intervals
+separate. The share falls from \sQdry{} in the dry tercile to \sQint{} in the
+intermediate and \sQwet{} in the wet tercile.
+
+The mean-flow control reverses the ordering. For mean flow, structure accounts
+for \smeanq{} and GCM choice \gmeanq{}, so the ensemble is not simply a set of
+models that disagree about everything: the structural spread is specific to low
+flows, which is what a low-flow-aware decomposition should show if it is
+measuring the right quantity. That reversal is the single strongest check in the
+paper, because it was fixed in advance as a placebo.
 
 \begin{table}[t]
-\caption{Out-of-sample skill of the four structures on the 192-catchment roster,
-validation window 2001--2014. All four were calibrated on log-transformed KGE;
-KGE and logNSE are medians with interquartile ranges for KGE, and the tercile
-columns are median logNSE. The structures are indistinguishable at low flows,
-which is the condition under which their projection divergence measures
-structural ambiguity.}
-\label{tab:skill}
+\caption{Dry-tercile partition for every pre-specified indicator: structure and
+GCM shares with catchment-bootstrap 95\,\% intervals (1{,}000 resamples, seed
+20261118). The final column states, without selection, where structure leads.}
+\label{tab:dry}
 \small
-\begin{tabular}{lccccc}
-\tophline
-Structure & KGE (IQR) & logNSE & logNSE dry & logNSE wet & logNSE $>0$ \\
-\middlehline
-GR4J & 0.368 ($-0.030$--0.614) & 0.539 & 0.248 & 0.653 & 0.81 \\
-GR5J & 0.374 ($-0.074$--0.563) & 0.566 & 0.288 & 0.645 & 0.82 \\
-GR6J & 0.443 (0.071--0.645)  & 0.525 & 0.134 & 0.695 & 0.82 \\
-HBV  & 0.440 (0.136--0.599)  & 0.540 & 0.283 & 0.684 & 0.82 \\
-\bottomhline
-\end{tabular}
+\input{../../03_results/tables/tab_dry.tex}
 \end{table}
 
-\subsection{Structure is the largest low-flow uncertainty in dry catchments}
-\label{sec:shares}
-
-The partition is reported in Table~\ref{tab:shares} and Fig.~\ref{fig:shares}.
-In the dry tercile hydrological structure is the largest single source for every
-low-flow indicator: \sQdry{} of the variance in Q95, \sMdry{} in the 7-day
-minimum, \sRdry{} in the low-flow ratio and \sDdry{} in dry-spell length,
-against GCM shares of \gQdry{} and \gMdry{} for Q95 and the 7-day minimum. The
-same simulations invert the ordering for mean flow, where GCM choice explains
-\gmeanq{} and structure \smeanq{}. The placebo therefore behaves as it must: the
-partition does not manufacture a structural signal for a quantity that is
-climate-controlled.
-
-The share is not uniform across climates, and the crossover is the
-decision-relevant result. For Q95 the structure share falls from \sQdry{} in the
-dry tercile through \sQint{} in the intermediate tercile to \sQwet{} in the wet
-tercile, while the GCM share rises from \gQdry{} through 0.457 to 0.609
-(Table~\ref{tab:shares}). Structure is the larger source above a catchment
-aridity of PET/P = \crossArid{} (Table~\ref{tab:gradient}); below it, the GCM
-is. A single national ensemble therefore cannot be optimal everywhere: in the
-dry interior the choice of structures dominates, in the Western Ghats and
-deltaic catchments the choice of GCM does.
-
-\begin{table*}[t]
-\caption{Median variance shares of the exact partition by indicator and aridity
-tercile, over 192 catchments $\times$ 4 scenarios $\times$ 3 windows. The
-structure share is split into its within-family (GR4J/GR5J/GR6J) and
-cross-family (HBV) components. Shares are medians of per-cell exact partitions,
-so the displayed components need not add to the displayed total: the median of a
-sum is not the sum of medians. GCM coverage is 14/13/13/14.}
-\label{tab:shares}
-\small
-\input{../../03_results/tables/tab_shares.tex}
-\end{table*}
-
 \begin{figure}[t]
-\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{../../04_figures/figS1_struct_vs_gcm.pdf}
-\caption{Structure share against GCM share of projected low-flow variance, by
-indicator and aridity tercile (medians with 95\,\% catchment-bootstrap
-intervals, 1{,}000 resamples). The dotted line marks equal shares. Structure
-exceeds GCM choice for every low-flow indicator in the dry tercile; the ordering
-reverses for wet catchments and for mean flow.}
+\includegraphics[width=\textwidth]{../../04_figures/figA_shares_dry.pdf}
+\caption{The dry-tercile result. Structure (green) and GCM (blue) shares of
+projected variance for the five indicators, with catchment-bootstrap 95\,\%
+intervals; the dashed vertical line marks the 5\,\% non-negligible threshold and
+the horizontal rule separates the low-flow indicators from the mean-flow
+placebo. All four low-flow indicators put structure to the right of GCM choice
+with non-overlapping intervals; mean flow reverses the ordering. The crossing
+point of the aridity regression, where the two shares are equal, is annotated.}
 \label{fig:shares}
 \end{figure}
 
-\subsection{The share is an aridity gradient}
-\label{sec:gradient}
+\subsection{The six structures are comparable instruments}
+\label{sec:skill}
 
-Table~\ref{tab:gradient} and Fig.~\ref{fig:gradient} model the share as a
-continuous function of aridity. The slope is positive and its bootstrap interval
-excludes zero for every low-flow indicator: Q95 (+0.239 per unit PET/P, 95\,\% CI
-[0.195, 0.290]), the low-flow ratio (+0.150 [0.112, 0.197]), the 7-day minimum
-(+0.136 [0.085, 0.194]) and dry-spell length (+0.098 [0.040, 0.149]).
-Cross-validation separates the predictive from the merely descriptive: the
-aridity model predicts a catchment's Q95 share out of sample (CV $R^{2}=0.215$),
-its low-flow-ratio share (0.124) and, weakly, its 7-day-minimum (0.044) and
-dry-spell (0.025) shares. The Q95 gradient is therefore a rule, the others are
-directions. Mean flow runs the other way (slope $-0.078$ [$-0.113$, $-0.043$]):
-the more arid the catchment, the smaller the share of whole-flow variance that
-structure explains. That sign reversal is the same result seen from the other
-side, and it is the sharpest evidence that the partition is measuring something
-real rather than splitting noise.
+The structural share is only interpretable as ambiguity if the members are
+competent and competent in the same places. Table~\ref{tab:skill} and
+Fig.~\ref{fig:skill} show that they are. Median validation logNSE lies between
+0.47 and 0.57, every structure is positive in 72--84\,\% of catchments, and the
+catchment-level ranks agree closely: pairwise Spearman $\rho$ is 0.96--0.98
+within the GR4J family, 0.96--0.97 between HBV and that family, and 0.85--0.95
+for IHACRES and SIMHYD (Fig.~\ref{fig:skill}b). The two independently
+implemented structures are the weakest at low flows, by a margin of one to two
+tenths of logNSE, and we report that rather than smoothing it: it is the honest
+limit of the ensemble, and it is why the low-flow ranking of structures is
+reported as a table and not used as a selection criterion.
+
+Dry-tercile skill is weaker for every structure (median logNSE $-0.07$ to
+$0.22$), which is a property of the data and not of one model. It does not
+undermine the decomposition, because the decomposition compares structures
+driven by the same forcing rather than ranking them, but it does bound how
+confidently any single structure's dry-tercile projection can be believed, and
+we say so in the limitations.
 
 \begin{table}[t]
-\caption{The structure share as a function of continuous aridity (PET/P).
-Slopes are per unit aridity with 95\,\% catchment-bootstrap intervals;
-CV $R^{2}$ is five-fold cross-validated over catchments; the crossing point is
-the aridity at which the structure and GCM shares are equal.}
+\caption{Out-of-sample skill of the six structures on the 192-catchment roster
+(validation 2001--2014). Two catchments have no validation window with
+sufficient observations, so $n=190$.}
+\label{tab:skill}
+\small
+\input{../../03_results/tables/tab_skill.tex}
+\end{table}
+
+\begin{figure}[t]
+\includegraphics[width=\textwidth]{../../04_figures/figC_skill.pdf}
+\caption{(a) Validation logNSE by structure for all catchments and for the dry
+tercile, with the zero line marked. (b) Pairwise Spearman rank agreement of
+catchment-level validation logNSE. The members are comparably skilful and
+skilful in the same places, which is the licence for reading their projection
+divergence as structural ambiguity rather than a ranking.}
+\label{fig:skill}
+\end{figure}
+
+\subsection{Both the nested family and the independent structures carry the
+share}
+\label{sec:family}
+
+Splitting the five structure degrees of freedom into a within-family block
+(2 df: GR4J, GR5J, GR6J) and a cross-family block (3 df: HBV, IHACRES, SIMHYD)
+shows that neither block is negligible (Fig.~\ref{fig:blocks}). For Q95 in the
+dry tercile the within-family block carries \wDry{} (95\,\% CI \wDryLo--\wDryHi)
+and the cross-family block \cDry{} (\cDryLo--\cDryHi); the ordering is the same
+for the 7-day minimum and the low-flow ratio. Two readings follow. The structural
+share is not an artefact of the GR4J family disagreeing with itself, because the
+nested block alone is a minority of it. And it is not attributable to a single
+nested pair, because three independently formulated structures, not one, carry
+the larger block.
+
+The cross-family block is 3 df over three models, so it cannot say which concept
+matters, or whether the three agree for the same reason. It bounds the objection
+it was built to answer---that one outsider disagreed with one family---and no
+more. Sect.~\ref{sec:robustness} reports what happens when any single structure
+is removed.
+
+\begin{figure}[t]
+\includegraphics[width=\textwidth]{../../04_figures/figD_blocks.pdf}
+\caption{Dry-tercile structure share split into the within-family block (2 df)
+and the cross-family block (3 df), with bootstrap 95\,\% intervals. The
+independent structures carry the larger block for every low-flow indicator; the
+placebo carries almost none of the within-family component.}
+\label{fig:blocks}
+\end{figure}
+
+\subsection{The share is an aridity association}
+\label{sec:gradient}
+
+Per-catchment shares rise with aridity (Fig.~\ref{fig:gradient},
+Table~\ref{tab:gradient}). For Q95 the fitted slope is \gradSlope{} per unit
+PET/P (95\,\% CI \gradLo--\gradHi), with $R^{2}=\gradRtwo$ and a
+cross-validated $R^{2}_{\mathrm{CV}}=\gradCV$; the association is positive and
+holds out of sample, and it is modest: aridity explains a quarter of the
+between-catchment variation, not most of it. The low-flow ratio behaves the same
+way, and the fitted lines cross where structure and GCM shares are equal at
+PET/P $=\crossArid$ (\crossAridLo--\crossAridHi).
+
+Not every indicator follows the gradient, and the figure shows it. For the
+7-day minimum the slope is positive but small ($R^{2}=0.04$), and for dry-spell
+length the slope is indistinguishable from zero ($R^{2}=0.01$,
+$R^{2}_{\mathrm{CV}}<0$). Those two indicators carry a structural share
+(Sect.~\ref{sec:headline}) without an aridity gradient: the share is
+catchment-specific rather than climate-organised. We report this as a limit on
+the gradient claim rather than averaging it away, which is why the gradient is
+claimed for low-flow magnitude and the low-flow ratio, not for the whole
+indicator set.
+
+\begin{table}[t]
+\caption{Aridity association of the per-catchment structure share: slope per
+unit PET/P with catchment-bootstrap 95\,\% CI, in-sample and five-fold
+cross-validated $R^{2}$, and the crossing point where the structure and GCM
+shares are equal (with its bootstrap interval).}
 \label{tab:gradient}
 \small
 \input{../../03_results/tables/tab_gradient.tex}
 \end{table}
 
 \begin{figure}[t]
-\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{../../04_figures/figS2_aridity_gradient.pdf}
-\caption{The aridity gradient of the structure share. Each point is one
-catchment, averaged over four scenarios and three windows; the line is the
-linear fit and the band its 95\,\% confidence interval. The dotted line marks a
-structure share of one half.}
+\includegraphics[width=\textwidth]{../../04_figures/figB_gradient.pdf}
+\caption{Per-catchment structure share against continuous aridity, one panel per
+low-flow indicator, averaged over scenarios and windows. Points are coloured by
+aridity tercile so that a tercile artefact would be visible; the dashed vertical
+lines are the tercile boundaries; the line and band are the linear fit and its
+95\,\% interval. The gradient is strong for Q95 and the low-flow ratio, weak for
+the 7-day minimum and absent for dry-spell length.}
 \label{fig:gradient}
 \end{figure}
 
-\subsection{Both the nested family and the independent structure carry the share}
-\label{sec:family}
-
-The three structure degrees of freedom are not one hypothesis, and the split
-shows why both blocks matter. In the dry tercile the within-family block (GR4J
-against GR5J against GR6J) carries \wDry{} of the Q95 variance and the
-cross-family block (HBV against the family mean) \cDry{} (Fig.~\ref{fig:family},
-Table~\ref{tab:shares}). The same ordering holds for the 7-day minimum and the
-low-flow ratio: neither component is a residue of the other. The answer is
-therefore not ``GR6J differs from GR4J'' and not ``HBV is a different model''; a
-structural ensemble of the GR4J family alone would already generate a large part
-of the total structural share (0.517 for Q95 in the dry tercile), and adding a
-non-nested structure raises it by about a third, to \sQdry{}. This is the
-evidential basis for the design recommendation in
-Sect.~\ref{sec:implications}: nested parameterisations capture part of the
-structural uncertainty, but not all of it.
-
-\begin{figure}[t]
-\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{../../04_figures/figS3_family_partition.pdf}
-\caption{The structure share partitioned into within-family (GR4J, GR5J, GR6J)
-and cross-family (HBV against the family mean) components, by indicator and
-aridity tercile. Both components are non-negligible in the dry tercile, so the
-result cannot be read as one model pair disagreeing.}
-\label{fig:family}
-\end{figure}
-
-\subsection{The share concentrates where aridity and terrain coincide}
+\subsection{The share is spatially organised, and the controls are descriptive}
 \label{sec:mechanism}
 
-Regressing per-catchment shares on standardised attributes identifies what kind
-of catchment carries the structural uncertainty (Fig.~\ref{fig:controls}).
-Aridity is the only consistently significant predictor across the low-flow
-indicators (standardised coefficient 0.12--0.20, Benjamini--Hochberg
-$q<0.05$), with mean slope additional for Q95, the low-flow ratio and the
-7-day minimum (0.05--0.09), and root-zone soil moisture for Q95 and dry-spell
-length (about 0.05). Neither geological porosity nor carbonate-rock fraction is
-significant in any indicator (smallest $q=0.11$). The available attribute proxies
-therefore do not support a claim that hard-rock storage drives the pattern; what
-the data support is a climate-and-terrain gradient, and the mechanistic reading
-offered in Sect.~\ref{sec:why} is framed accordingly. Mean flow has no
-significant attribute predictor at all ($R^{2}=0.10$, no $q<0.05$), which is the
-placebo again: the attributes explain where structure matters for low flows and
-say nothing about mean flow.
+Mapping the per-catchment share shows that high values are not scattered
+(Fig.~\ref{fig:map}). They cluster in the arid west and centre of the peninsula
+and in the rain-shadow interior of the south, and the low values sit in the wet
+Western Ghats and the humid east, in the same pattern as PET/P. The map is a
+description of where the share lives, not a causal claim.
+
+Regressing the shares on standardised attributes gives the same reading
+(Appendix~\ref{app:controls}). Aridity is the only consistently significant
+predictor across the low-flow indicators, with mean slope additional for Q95 and
+root-zone soil moisture for Q95 and dry-spell length; the two geological proxies
+are not significant in any indicator, and the model explains 28\,\% of the
+between-catchment variation for Q95. A hard-rock storage mechanism is therefore
+not supported by the attributes we have, and Sect.~\ref{sec:why} does not claim
+one.
 
 \begin{figure}[t]
-\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{../../04_figures/figS4_controls.pdf}
-\caption{Standardised regression coefficients of the per-catchment structure
-share on catchment attributes, with 95\,\% intervals. Symbols outlined in colour
-are significant at Benjamini--Hochberg $q<0.05$ within the indicator family; grey
-open symbols are not. Aridity and terrain carry the signal; the geological
-proxies do not.}
-\label{fig:controls}
+\includegraphics[width=\textwidth]{../../04_figures/figF_map.pdf}
+\caption{Where the share lives. (a) Per-catchment structure share for Q95,
+averaged over scenarios and windows; (b) the same catchments coloured by aridity
+(PET/P). High shares coincide with high aridity in the west and centre and in
+the southern rain shadow; the wet Western Ghats and the humid east carry the
+lowest shares.}
+\label{fig:map}
 \end{figure}
 
-\subsection{The result survives dropping any structure, the calibration objective
-and the optimiser}
+\subsection{The result survives dropping a structure, a catchment, the
+optimiser and the calibration objective}
 \label{sec:robustness}
 
-Four checks were run before the result was accepted.
+Five checks were run before the result was accepted.
 
 \emph{Leave one structure out.} Removing each structure in turn leaves the
 dry-tercile structure share between \looMin{} and \looMax{} across the low-flow
-indicators; for Q95 alone the range is 0.478--0.781, above the GCM share in every
-case (Table~\ref{tab:loo}). The GR4J-free low-flow-ratio partition is undefined
-in the executed run, so that one cell is empty and is excluded from the range
-rather than imputed. The share is a property of the ensemble, not of one member,
-and the range also states its dependence on ensemble composition: a
-two-structure ensemble sits near the lower end, a four-structure ensemble near
-the upper end.
+indicators (Table~\ref{tab:loo}); for Q95 alone the range is 0.616--0.758, and
+the GCM share stays near 0.15 in every variant. The share is a property of the
+ensemble, not of one member, and the range states its dependence on ensemble
+composition: a two-structure ensemble sits at the lower end, the six-structure
+ensemble at the upper end.
 
-\emph{Calibration objective.} Repeating the whole decomposition with all four
-structures calibrated on whole-flow KGE---the historical GR4J/GR6J choice---raises
-the dry Q95 structure share to 0.95, but the increase is diagnostic rather than
-substantive. Under a whole-flow objective the HBV member stops sustaining
-dry-season flow: its dry-tercile Q95 collapses to the metric floor
-($\log_{10}$Q95 $=-2.0$, i.e.\ zero flow) and its low-flow skill falls from a
-median logNSE of 0.540 to 0.124. A partition that counts one member's failure at
-the decomposed quantity as ``structure'' is measuring the wrong thing. Calibrating
-every member to the target quantity removes that artefact, and the residual
-divergence---the numbers reported above---is the defensible estimate.
+\emph{Leave one catchment out.} The dry tercile has \nDry{} catchments and 768
+cells. Dropping any single catchment moves the Q95 median share only between
+\jkLo{} and \jkHi{}, and removing the five catchments with the largest shares
+leaves \jkDrop{}. The dry-tercile result is not carried by a handful of sites.
 
-\emph{Optimiser.} GR4J recalibrated with the generic multi-start search used for
-HBV is a genuinely different calibration: its whole-flow KGE is 0.01--0.12
-higher than the Michel fit and the catchment ranking agrees only at
-$\rho=0.48$--$0.71$. The optimiser is therefore not negligible for a single
-catchment's parameters, and it is listed as a limitation rather than claimed
-away. It cannot explain the structural result, because the between-structure
-spread in low-flow indicators is an order of magnitude larger than the KGE
-differences an optimiser produces.
+\emph{Optimiser.} GR4J recalibrated with the generic bounded search on 60
+catchments spanning the three terciles keeps the catchment ranking of the Michel
+calibration ($\rho=0.48$--$0.71$ between the two KGE series, median skill within
+0.11), so the optimiser shifts individual values but does not reorder
+catchments. We report the correlation rather than claiming equivalence: at
+$\rho=0.48$ in the intermediate tercile the two searches are not interchangeable
+for a single catchment.
 
-\emph{Tail policy.} On the two-structure GR4J/GR6J ensemble, replacing the linear
-tail extension with clamping changes the dry-tercile structure share by at most
-\tailPP{} percentage points. The correction's tail design is not what the
-structural shares measure.
+\emph{Calibration objective.} Repeating the decomposition with all six
+structures calibrated on whole-flow KGE---the historical choice---is the direct
+test of the claim's conditionality. Under that objective the structures lose
+most of their low-flow skill (median validation logNSE falls from 0.47--0.57 to
+$-0.21$--$0.33$), IHACRES and SIMHYD dry out in a substantial minority of
+catchments, and the structural share becomes partly a measure of that failure.
+The primary ensemble is therefore the log-calibrated one, and the whole-flow arm
+is reported as the reason why: a decomposition is only about structure when
+every member is fitted to the quantity being decomposed.
+
+\emph{Tail policy.} On the identical GR4J/GR6J pair, replacing the linear tail
+extension of the quantile mapping with clamping changes the dry-tercile
+structure share by at most \tailPP{} percentage points. The correction's tail
+design is not what the structural shares measure.
 
 \begin{table}[t]
 \caption{Leave-one-structure-out robustness: dry-tercile median structure share
 when each structure is removed in turn. Mean flow is not shown because it is the
-placebo. The low-flow-ratio entry for GR4J is empty: with GR4J removed that
-partition is undefined in the executed run, and it is neither imputed nor
-replaced.}
+placebo; a dash marks a partition that is undefined when the removed structure
+is required for the indicator.}
 \label{tab:loo}
 \small
 \input{../../03_results/tables/tab_loo.tex}
 \end{table}
 
+\subsection{The practical consequence is a design rule}
+\label{sec:design}
+
+A share is abstract; the range a planner would read off a map is not. For every
+dry-tercile cell we hold one factor fixed and vary the other: the spread across
+the six structures for a given GCM, and the spread across the 13--14 GCMs for a
+given structure (Fig.~\ref{fig:range}, Table~\ref{tab:design}). For Q95 in the
+dry tercile the median structure-induced range is 0.198 in $\log_{10}$ units
+(roughly a factor of 1.6) against 0.101 for GCM choice (factor 1.3): the
+structural ensemble spans about twice the range of the GCM ensemble. In the wet
+tercile the comparison reverses, with the GCM range wider than the structural
+range in every window.
+
+The design rule follows directly. In dry catchments, enlarging the GCM pool does
+not substitute for carrying several structures: the projection a manager would
+read changes more when the structure changes than when the GCM changes, and it
+changes in the direction that matters for low-flow risk.
+
+\begin{table}[t]
+\caption{Projected range in the dry tercile: median range across structures with
+the GCM held fixed, median range across GCMs with the structure held fixed, and
+their ratio. A ratio above one means the structural ensemble spans more than the
+GCM ensemble.}
+\label{tab:design}
+\small
+\input{../../03_results/tables/tab_design_rule.tex}
+\end{table}
+
 \begin{figure}[t]
-\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{../../04_figures/figS5_leave_one_out.pdf}
-\caption{Dry-tercile structure share with each structure removed in turn. The
-share is not carried by a single member: removing any one structure leaves it
-above the GCM share.}
-\label{fig:loo}
+\includegraphics[width=\textwidth]{../../04_figures/figE_range.pdf}
+\caption{Median projected range in $\log_{10}$ Q95 by future window, for the
+structure ensemble (green) and the GCM ensemble (blue), in the dry and wet
+terciles. In the dry tercile the structural range is roughly twice the GCM range
+in every window; in the wet tercile the ordering reverses.}
+\label{fig:range}
 \end{figure}
 
 \section{Discussion}

@@ -24,7 +24,13 @@ source(file.path(root, "04_figures", "theme_academic.R"))
 fig <- file.path(root, "04_figures")
 res <- file.path(root, "03_results", "struct")
 
-rsc <- function(stem) data.table::fread(file.path(res, paste0(stem, "_log.csv")))
+rsc <- function(stem) {
+   f <- file.path(res, paste0(stem, "_log.csv"))
+   if (!file.exists(f)) {
+      f <- file.path(root, "01_data/processed/struct", paste0(stem, "_log.csv"))
+   }
+   data.table::fread(f)
+}
 
 want <- commandArgs(trailingOnly = TRUE)
 want_fig <- function(id) length(want) == 0L || id %in% want
@@ -65,7 +71,7 @@ if (want_fig("figA")) {
       geom_point(shape = 21, size = 2.2, stroke = 0.5, colour = "white") +
       annotate("text", x = 0.055, y = 7.05, label = "5 % threshold",
                hjust = 0, size = 2.6, colour = pal_grey[["g5"]]) +
-      annotate("text", x = 0.99, y = 0.62,
+      annotate("text", x = 0.99, y = 6.9,
                label = sprintf("equal at PET/P = %.2f [%.2f, %.2f]",
                                gr$aridity_cross, gr$aridity_cross_lo,
                                gr$aridity_cross_hi),
@@ -91,7 +97,8 @@ if (want_fig("figA")) {
 ## ===========================================================================
 if (want_fig("figB")) {
    sh <- rsc("variance_shares_6struct")[metric %in% low]
-   ind <- sh[, .(share_structure = mean(share_structure), aridity = aridity[1]),
+   ind <- sh[, .(share_structure = mean(share_structure), aridity = aridity[1],
+                 arid_tercile = arid_tercile[1]),
              by = .(catchment, metric)]
    ind[, lab := factor(metric_lab[metric], levels = metric_lab[low])]
    gr <- rsc("gradient_boot")[metric %in% low]
@@ -134,8 +141,8 @@ if (want_fig("figC")) {
    cal[, catchment := struct_id(id)]
    cal <- merge(cal, ter, by = "catchment", all.x = TRUE)
    cal[, group := fifelse(arid_tercile == "dry", "dry tercile", "all catchments")]
-   cal[, structure := factor(structure, levels = struct_names <- c(
-      "GR4J", "GR5J", "GR6J", "HBV", "IHACRES", "SIMHYD"))]
+   struct_names <- c("GR4J", "GR5J", "GR6J", "HBV", "IHACRES", "SIMHYD")
+   cal[, structure := factor(structure, levels = struct_names)]
 
    pa <- ggplot(cal, aes(structure, lognse_valid, fill = group)) +
       geom_hline(yintercept = 0, linewidth = 0.3, colour = pal_grey[["g4"]]) +
@@ -165,7 +172,8 @@ if (want_fig("figC")) {
       geom_text(aes(label = sprintf("%.2f", rho)), size = 2.7,
                 colour = ifelse(rd$rho > 0.9, "white", ink)) +
       scale_fill_gradient(low = pal_grey[["g2"]], high = pal_terms[["Structure"]],
-                          limits = c(0.8, 1), name = "Spearman") +
+                          limits = c(0.8, 1), name = "Spearman",
+                          breaks = c(0.85, 0.90, 0.95, 1.00)) +
       labs(x = NULL, y = NULL) +
       theme_paper() + theme(axis.text.x = element_text(angle = 20, hjust = 1),
                             panel.grid = element_blank())
@@ -179,7 +187,7 @@ if (want_fig("figC")) {
 ## figD -- within-family vs cross-family blocks, dry tercile
 ## ===========================================================================
 if (want_fig("figD")) {
-   d <- rsc("shares_tercile")[arid_tercile == "dry" & metric %in% metric_lab]
+   d <- rsc("shares_tercile")[arid_tercile == "dry" & metric %in% names(metric_lab)]
    d[, lab := factor(metric_lab[metric],
                      levels = rev(c(metric_lab[low], "Mean flow")))]
    lng <- rbind(
@@ -193,7 +201,8 @@ if (want_fig("figD")) {
                colour = NA, alpha = 0.9) +
       geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0.16, linewidth = 0.4,
                      position = position_dodge(0.7)) +
-      geom_point(position = position_dodge(0.7), size = 0.9, colour = "white") +
+      geom_point(position = position_dodge(0.7), size = 0.9, colour = "white",
+                 show.legend = FALSE) +
       scale_fill_manual(values = c(`Within family (2 df)` = pal_grey[["g5"]],
                                    `Cross family (3 df)` = pal_terms[["Structure"]]),
                         name = NULL) +
@@ -240,41 +249,39 @@ if (want_fig("figE")) {
 if (want_fig("figF")) {
    sh <- rsc("variance_shares_6struct")[metric == "log10_q95",
       .(share = mean(share_structure), aridity = aridity[1]), by = catchment]
+   sh[, catchment := struct_id(catchment)]
    pol <- sf::st_read(file.path(root, "01_data/raw/catchments/merged",
                                 "all_catchments.shp"), quiet = TRUE)
    pol <- sf::st_make_valid(sf::st_transform(pol, 4326))
-   idcol <- intersect(c("gauge_id", "ID", "id"), names(pol))[1]
-   pol$catchment <- struct_id(pol[[idcol]])
+   pol$catchment <- struct_id(pol[["gauge_id"]])
    pol <- merge(pol, sh, by = "catchment")
    ind <- sf::st_read(file.path(root, "01_data/external/india_shp",
                                 "IndiaBoundary.shp"), quiet = TRUE)
    ind <- sf::st_make_valid(sf::st_transform(ind, 4326))
 
-   lng <- rbind(
-      data.table(panel = "Structure share (Q95)", key = pol$catchment,
-                 value = pol$share, geometry = sf::st_geometry(pol)),
-      data.table(panel = "Aridity (PET/P)", key = pol$catchment,
-                 value = pol$aridity, geometry = sf::st_geometry(pol)))
-   lng <- sf::st_as_sf(lng)
-   lng$panel <- factor(lng$panel, levels = c("Structure share (Q95)",
-                                             "Aridity (PET/P)"))
-
-   p <- ggplot() +
+   base <- list(
       geom_sf(data = ind, fill = pal_grey[["g1"]], colour = pal_grey[["g4"]],
-              linewidth = 0.25) +
-      geom_sf(data = lng, aes(fill = value), colour = "white", linewidth = 0.08) +
-      facet_wrap(~ panel, nrow = 1) +
-      scale_fill_gradientn(colours = c(pal_grey[["g2"]], pal_grey[["g4"]],
-                                       pal_terms[["Structure"]]),
-                           name = NULL, na.value = pal_grey[["g1"]]) +
-      coord_sf(xlim = c(72.5, 93), ylim = c(7, 25), expand = FALSE) +
-      labs(x = NULL, y = NULL) +
-      theme_paper() +
-      theme(legend.position = "bottom",
-            legend.key.width = unit(14, "mm"),
+              linewidth = 0.2, inherit.aes = FALSE),
+      coord_sf(xlim = c(72.5, 93), ylim = c(7, 25), expand = FALSE),
+      theme_paper(),
+      theme(legend.position = "bottom", legend.key.width = unit(12, "mm"),
             axis.text = element_blank(), axis.ticks = element_blank(),
-            panel.grid = element_blank())
-   save_fig(p, fig, "figF_map", height_mm = 92)
+            panel.grid = element_blank()))
+
+   p1 <- ggplot() + base +
+      geom_sf(data = pol, aes(fill = share), colour = "white", linewidth = 0.05) +
+      scale_fill_gradientn(colours = c(pal_grey[["g2"]], pal_grey[["g5"]],
+                                       pal_terms[["Structure"]]),
+                           limits = c(0, 1), name = "share, \u03b7\u00b2")
+   p2 <- ggplot() + base +
+      geom_sf(data = pol, aes(fill = aridity), colour = "white", linewidth = 0.05) +
+      scale_fill_gradientn(colours = c(pal_grey[["g2"]], pal_grey[["g5"]],
+                                       "#E69F00"),
+                           name = "PET/P")
+
+   p <- cowplot::plot_grid(p1, p2, nrow = 1, labels = c("(a)", "(b)"),
+                           label_size = 9)
+   save_fig(p, fig, "figF_map", height_mm = 76)
 }
 
 cat("done\n")

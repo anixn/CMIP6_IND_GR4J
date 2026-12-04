@@ -66,7 +66,10 @@ dt[, has_na := anyNA(value), by = .(catchment, metric, ssp, window)]
 dt[, n_row := .N, by = .(catchment, metric, ssp, window)]
 dt[, n_gcm := uniqueN(gcm), by = .(catchment, metric, ssp, window)]
 dt[, n_str := uniqueN(structure), by = .(catchment, metric, ssp, window)]
-dt[, balanced := n_row == n_gcm * n_str & n_str == length(struct_structures)]
+# a cell needs every structure and the SSP's full GCM coverage; a truncated cell
+# (one GCM) is unbalanced even though n_row equals n_gcm * n_str
+dt[, balanced := n_row == n_gcm * n_str & n_str == length(struct_structures) &
+      n_gcm >= 13L]
 
 bad <- dt[!(balanced) | has_na]
 if (nrow(bad)) {
@@ -209,19 +212,23 @@ setorder(tab, metric, arid_tercile)
 fwrite(tab, file.path(res, paste0("shares_tercile", sfx, ".csv")))
 
 ## ---- 5b. is the dry-tercile median carried by a few catchments? ------------
-# Leave-one-catchment-out influence, plus the median after removing the five
+# Leave-one-CATCHMENT-out influence, plus the median after removing the five
 # catchments with the largest shares. If the dry-tercile answer survived only
-# because of a handful of catchments, these two columns would say so.
+# because of a handful of catchments, these columns would say so. Drop a
+# catchment, not a row: the unit of resampling is the catchment (all of its
+# scenarios and windows leave together), matching the bootstrap.
 dry_sh <- shares[arid_tercile == "dry"]
 jk <- dry_sh[, {
-   n <- .N
+   ids_c <- unique(catchment)
    full <- median(share_structure)
-   loo <- vapply(seq_len(n), function(i) median(share_structure[-i]), numeric(1))
-   o <- order(-share_structure)
-   data.table(n_catchment = n,
+   loo <- vapply(ids_c, function(cid)
+      median(share_structure[catchment != cid]), numeric(1))
+   top <- ids_c[order(-tapply(share_structure, catchment, median))]
+   keep <- setdiff(ids_c, utils::head(top, 5L))
+   data.table(n_catchment = length(ids_c),
               share_full = full,
               loo_min = min(loo), loo_max = max(loo),
-              drop5_share = median(share_structure[-o[seq_len(min(5L, n))]]))
+              drop5_share = median(share_structure[catchment %in% keep]))
 }, by = metric]
 fwrite(jk, file.path(res, paste0("jackknife_dry", sfx, ".csv")))
 struct_log(sprintf("dry tercile: %d catchments per metric; leave-one-out range %s",

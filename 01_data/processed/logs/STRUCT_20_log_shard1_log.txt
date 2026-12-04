@@ -2,3 +2,27 @@
 2026-12-04 14:28:39 | shard 1: 12 catchments 
 2026-12-04 14:28:40 | catchment 03005 (1/12) cached 
 2026-12-04 14:31:56 | catchment 03055 (2/12) | rows=972 | elapsed 3.3 min 
+2026-12-04 14:35:19 | catchment 03094 (3/12) | rows=972 | elapsed 6.7 min 
+2026-12-04 14:38:30 | catchment 04022 (4/12) | rows=972 | elapsed 9.8 min 
+2026-12-04 14:41:43 | catchment 04056 (5/12) | rows=972 | elapsed 13.1 min 
+2026-12-04 14:44:54 | catchment 05022 (6/12) | rows=972 | elapsed 16.2 min 
+2026-12-04 14:48:07 | catchment 08005 (7/12) | rows=972 | elapsed 19.5 min 
+2026-12-04 14:51:20 | catchment 08038 (8/12) | rows=972 | elapsed 22.7 min 
+2026-12-04 14:54:35 | catchment 12012 (9/12) | rows=972 | elapsed 25.9 min 
+2026-12-04 14:57:48 | catchment 13010 (10/12) | rows=972 | elapsed 29.1 min 
+2026-12-04 15:01:00 | catchment 15007 (11/12) | rows=972 | elapsed 32.3 min 
+2026-12-04 15:04:12 | catchment 15026 (12/12) | rows=972 | elapsed 35.5 min 
+2026-12-04 15:12:23 | forcing grid: 54 gcm x ssp combinations, linear policy 
+2026-12-04 15:12:23 | shard 1: 12 catchments 
+2026-12-04 15:16:21 | catchment 03005 (1/12) | rows=972 | elapsed 4.0 min 
+2026-12-04 15:16:21 | catchment 03055 (2/12) cached 
+2026-12-04 15:16:21 | catchment 03094 (3/12) cached 
+2026-12-04 15:16:21 | catchment 04022 (4/12) cached 
+2026-12-04 15:16:21 | catchment 04056 (5/12) cached 
+2026-12-04 15:16:21 | catchment 05022 (6/12) cached 
+2026-12-04 15:16:22 | catchment 08005 (7/12) cached 
+2026-12-04 15:16:22 | catchment 08038 (8/12) cached 
+2026-12-04 15:16:22 | catchment 12012 (9/12) cached 
+2026-12-04 15:16:22 | catchment 13010 (10/12) cached 
+2026-12-04 15:16:22 | catchment 15007 (11/12) cached 
+2026-12-04 15:16:22 | catchment 15026 (12/12) cached 

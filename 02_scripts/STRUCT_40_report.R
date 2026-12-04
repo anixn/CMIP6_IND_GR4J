@@ -15,6 +15,7 @@ source(.setup_path[file.exists(.setup_path)][1])
 # bulk per-cell table stays with the module data; the aggregates are results
 out <- struct_out_dir
 res <- struct_res_dir
+sfx <- struct_log_suffix
 rd  <- function(f) {
    stem <- paste0(sub("\\.csv$", "", f), struct_log_suffix, ".csv")
    fread(file.path(if (file.exists(file.path(res, stem))) res else out, stem))
@@ -113,8 +114,8 @@ if (file.exists(v3)) {
 ## ---- LaTeX macro block -----------------------------------------------------
 # One source for every number the manuscript quotes: paper.tex inputs this
 # file, so text and tables cannot drift from the result tables.
-sel <- function(m, terc, col) {
-   v <- q95[metric == m & arid_tercile == terc][[col]]
+sel <- function(m, tl, col) {
+   v <- terc[metric == m & arid_tercile == tl][[col]]
    if (!length(v)) NA_real_ else v
 }
 dryc <- function(metric, col) sel(metric, "dry", col)
