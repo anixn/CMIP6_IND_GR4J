@@ -252,7 +252,7 @@ grew from four to six members. Main-text figures, in citation order:
 | 5 | `figD_blocks` | result | Within-family (2 df) vs cross-family (3 df) blocks in the dry tercile, with CI | `make_figures_paper.R` | `shares_tercile_log.csv` |
 | 6 | `figB_gradient` | result | Per-catchment share against continuous PET/P, four indicators, fit and 95 % band, tercile boundaries | `make_figures_paper.R` | `variance_shares_6struct_log.csv`, `gradient_boot_log.csv` |
 | 7 | `figF_map` | result | 192 catchments by structure share (Q95) and by aridity | `make_figures_paper.R` | `variance_shares_6struct_log.csv`, `all_catchments.shp` |
-| 8 | `figE_range` | result | Projected log10 Q95 range, structure ensemble vs GCM ensemble, dry and wet terciles, by window | `make_figures_paper.R` | `design_rule_tercile_log.csv` |
+| 8 | `figE_range` | result | Projected log10 Q95 range by window for three ensembles (structure with GCM fixed, GCM with structure fixed, full ensemble), dry and wet terciles | `make_figures_paper.R` | `design_rule_tercile_log.csv` |
 
 Appendix figures: `figM1_workflow` (design of the analysis) and
 `figM3_partition` (the saturated partition and its degrees of freedom).

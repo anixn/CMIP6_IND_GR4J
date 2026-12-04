@@ -87,9 +87,14 @@ rst <- d_all[, .(rng = diff(range(value))),
              by = .(catchment, arid_tercile, metric, ssp, window, gcm)]
 rgc <- d_all[, .(rng = diff(range(value))),
              by = .(catchment, arid_tercile, metric, ssp, window, structure)]
+## full-ensemble range: every structure against every GCM in the cell
+rall <- d_all[, .(full_range = diff(range(value))),
+              by = .(catchment, arid_tercile, metric, ssp, window)]
+ra <- rall[, .(full_range = median(full_range)), by = .(arid_tercile, metric, window)]
 tw <- merge(rst[, .(structure_range = median(rng)), by = .(arid_tercile, metric, window)],
             rgc[, .(gcm_range = median(rng)), by = .(arid_tercile, metric, window)],
             by = c("arid_tercile", "metric", "window"))
+tw <- merge(tw, ra, by = c("arid_tercile", "metric", "window"))
 tw[, ratio := structure_range / gcm_range]
 setorder(tw, metric, arid_tercile, window)
 fwrite(tw, file.path(struct_res_dir, paste0("design_rule_tercile", sfx, ".csv")))

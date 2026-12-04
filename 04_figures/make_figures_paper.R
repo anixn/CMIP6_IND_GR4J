@@ -228,14 +228,17 @@ if (want_fig("figE")) {
    lng <- rbind(
       tw[, .(terc, window, factor = "Structure ensemble",
              range = structure_range)],
-      tw[, .(terc, window, factor = "GCM ensemble", range = gcm_range)])
-   lng[, factor := factor(factor, levels = c("Structure ensemble", "GCM ensemble"))]
+      tw[, .(terc, window, factor = "GCM ensemble", range = gcm_range)],
+      tw[, .(terc, window, factor = "Full ensemble", range = full_range)])
+   lng[, factor := factor(factor, levels = c("Structure ensemble", "GCM ensemble",
+                                             "Full ensemble"))]
 
    p <- ggplot(lng, aes(window, range, fill = factor)) +
-      geom_col(position = position_dodge(0.72), width = 0.66, colour = NA) +
+      geom_col(position = position_dodge(0.78), width = 0.68, colour = NA) +
       facet_wrap(~ terc, nrow = 1) +
       scale_fill_manual(values = c(`Structure ensemble` = pal_terms[["Structure"]],
-                                   `GCM ensemble` = pal_terms[["GCM"]]), name = NULL) +
+                                   `GCM ensemble` = pal_terms[["GCM"]],
+                                   `Full ensemble` = pal_grey[["g3"]]), name = NULL) +
       scale_y_continuous(expand = expansion(mult = c(0, 0.06))) +
       labs(x = NULL, y = expression(paste("median range in log"[10], " Q95"))) +
       theme_paper() + theme(legend.position = "top",
