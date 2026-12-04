@@ -164,11 +164,42 @@ mac <- c(
    sprintf("\\newcommand{\\crossArid}{%s}", fmt(grad[metric == "log10_q95"]$aridity_cross, 2)),
    sprintf("\\newcommand{\\crossAridLo}{%s}", fmt(grad[metric == "log10_q95"]$aridity_cross_lo, 2)),
    sprintf("\\newcommand{\\crossAridHi}{%s}", fmt(grad[metric == "log10_q95"]$aridity_cross_hi, 2)),
+   sprintf("\\newcommand{\\crossLF}{%s}", fmt(grad[metric == "lf_ratio_q95"]$aridity_cross, 2)),
+   sprintf("\\newcommand{\\crossLFLo}{%s}", fmt(grad[metric == "lf_ratio_q95"]$aridity_cross_lo, 2)),
+   sprintf("\\newcommand{\\crossLFHi}{%s}", fmt(grad[metric == "lf_ratio_q95"]$aridity_cross_hi, 2)),
    sprintf("\\newcommand{\\looMin}{%s}",
            fmt(min(loo[arid_tercile == "dry" & metric %in% lowflow]$share_structure, na.rm = TRUE))),
    sprintf("\\newcommand{\\looMax}{%s}",
            fmt(max(loo[arid_tercile == "dry" & metric %in% lowflow]$share_structure, na.rm = TRUE))),
    sprintf("\\newcommand{\\tailPP}{%s}", tail_pp))
+
+## mean-flow placebo audit (STRUCT_52): six structures vs the nested family
+mfp <- file.path(res, paste0("placebo_shares", sfx, ".csv"))
+pbp <- file.path(res, paste0("placebo_bias", sfx, ".csv"))
+if (file.exists(mfp)) {
+   md <- fread(mfp)
+   mv <- function(e, col) {
+      v <- md[ensemble == e][[col]]
+      if (!length(v)) NA_real_ else v
+   }
+   mac <- c(mac,
+      sprintf("\\newcommand{\\mfSix}{%s}", fmt(mv("six structures", "share_structure"))),
+      sprintf("\\newcommand{\\mfSixGcm}{%s}", fmt(mv("six structures", "share_gcm"))),
+      sprintf("\\newcommand{\\mfFam}{%s}", fmt(mv("GR4J family only", "share_structure"))),
+      sprintf("\\newcommand{\\mfFamGcm}{%s}", fmt(mv("GR4J family only", "share_gcm"))))
+}
+if (file.exists(pbp)) {
+   pb <- fread(pbp)[, .(pb = median(pbias)), by = structure]
+   pv <- function(st) {
+      v <- pb[structure == st]$pb
+      if (!length(v)) NA_real_ else v
+   }
+   mac <- c(mac,
+      sprintf("\\newcommand{\\pbGR}{%s}", fmt(pv("GR4J"), 1)),
+      sprintf("\\newcommand{\\pbHBV}{%s}", fmt(pv("HBV"), 1)),
+      sprintf("\\newcommand{\\pbIHA}{%s}", fmt(pv("IHACRES"), 1)),
+      sprintf("\\newcommand{\\pbSIM}{%s}", fmt(pv("SIMHYD"), 1)))
+}
 
 ## the whole-flow arm writes shares_tercile.csv (no suffix); quote it in the
 ## calibration-objective paragraph so the sensitivity is a number, not a claim

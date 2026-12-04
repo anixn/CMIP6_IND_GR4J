@@ -71,9 +71,9 @@ gl <- c("\\begin{tabular}{lccccc}", gl, "\\end{tabular}")
 writeLines(gl, file.path(tbl_dir, "tab_gradient.tex"))
 
 ll <- c("\\tophline",
-        "Dropped structure & Q95 & 7-day minimum & Low-flow ratio & Dry-spell \\\\",
+        "Dropped structure & Q95 & 7-day minimum & Low-flow ratio & Dry-spell & Mean flow \\\\",
         "\\middlehline")
-low <- c("log10_q95", "log10_mam7", "lf_ratio_q95", "dry_spell_days")
+low <- c("log10_q95", "log10_mam7", "lf_ratio_q95", "dry_spell_days", "log10_meanq")
 for (dr in unique(loo$dropped)) {
    d <- loo[arid_tercile == "dry" & dropped == dr]
    vals <- sapply(low, function(m) {
@@ -84,7 +84,7 @@ for (dr in unique(loo$dropped)) {
                        paste(ifelse(is.na(vals), "--", f3(vals)), collapse = " & ")))
 }
 ll <- c(ll, "\\bottomhline")
-ll <- c("\\begin{tabular}{lcccc}", ll, "\\end{tabular}")
+ll <- c("\\begin{tabular}{lccccc}", ll, "\\end{tabular}")
 writeLines(ll, file.path(tbl_dir, "tab_loo.tex"))
 
 ## ---- dry tercile: the claim, indicator by indicator, with bootstrap CI -----
