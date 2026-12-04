@@ -277,3 +277,13 @@ re-run, so a chunk that hard-codes a root-relative path would not yet have faile
 **Warnings / incomplete work:** fig04 emits ggplot's "removed N rows containing non-finite values" for the catchments where a bias metric is undefined (415 of 768 bias pairs, 32 of 192 logNSE pairs); these are the documented n per metric, not data loss. The H4 text of §5.5 quotes per-cell medians while Figure 7 shows additive means; the caption states the distinction explicitly — keep it if either is edited. The graphical abstract is built but not embedded in the manuscript. Camera-ready `VERIFY` items in §9 are unchanged.
 
 **Next action:** Review the rebuilt PDF page by page for typesetting (figures float on pages 9, 12, 14, 16, 17, 19, 21) before the next content edit.
+
+## 2026-12-04 16:45 - Six structures: calibration, both projection arms, partition, figures
+
+**Command:** `STRUCT_10_calibrate.R` (16 shards per arm), `STRUCT_20_project.R` (16 shards), `STRUCT_30_decompose.R`, `STRUCT_40_report.R`, `STRUCT_45_latex_tables.R`, `STRUCT_46_paper_tables.R`, `STRUCT_50_design_rule.R`, `STRUCT_51_tail.R`, `make_figures_paper.R`, `compile_paper.R`.
+**Result:** Completed.
+**Inputs / configuration:** 192 catchments; six structures; log-KGE arm (primary) and whole-flow KGE arm (sensitivity); EQM `linear` tail plus a `constant` run for the GR4J/GR6J pair; seed 20261118.
+**Outputs changed:** `01_data/processed/struct/` (1,152 parameter sets per arm, caches, per-cell tables), `03_results/struct/` (shares, gradient, controls, LOO, jackknife, design rule, tail policy), `03_results/tables/` (9 fragments), `04_figures/figA-F`, `paper.tex` and `paper.pdf`.
+**Checks:** 11,520 cells, all saturated, 0 excluded. Dry Q95 structure 0.723 [0.660, 0.772] against GCM 0.143 [0.117, 0.168]; 7-day minimum 0.646 against 0.160; low-flow ratio 0.614 against 0.162; dry-spell 0.453 against 0.162; mean flow 0.323 against 0.651. Within 0.136, cross 0.401. Gradient 0.192 [0.155, 0.239], CV R2 0.225, crossing 1.05 [0.90, 1.18]. LOO 0.381-0.758; jackknife 0.717-0.728, drop-five 0.700. Tail 2.20 pp. Whole-flow arm: Q95 0.944, mean flow structure-dominated. Paper: 26 pages, no undefined citations or references, no overfull boxes.
+**Warnings / incomplete work:** the whole-flow arm writes with the empty suffix (`shares_tercile.csv`), so the two arms are separated by suffix rather than by directory; IHACRES and SIMHYD are the weakest structures at low flows (median validation logNSE 0.47 and 0.49) and are reported as such; no full re-render of the QED/HYD notebooks has been done since the folder move.
+**Next action:** resolve the two checklist items that need new evidence (a permutation null for the share-above-GCM statement, and a repository DOI) before submission.

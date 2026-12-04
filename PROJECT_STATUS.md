@@ -84,30 +84,39 @@
 
 ## 6. Current session
 
-**Objective:** Rebuild the manuscript around the single structural-uncertainty claim, then move the
-repository onto the toolkit 3.1 numbered layout.
+**Objective:** Execute the HESS improvement checklist: add independent
+structures, put every member on one calibration rule, report the claim with
+intervals and its conditionality, and replace the bookkeeping figures with
+figures that prove the result.
 **Outcome:** Completed
-**Work completed:** (1) `STRUCT_00`-`STRUCT_45` calibrated four structures (GR4J, GR5J, GR6J,
-HBV-type) on log-KGE over 192 catchments and decomposed 11,520 saturated cells; the aggregate
-tables are now in `03_results/struct/`. (2) `05_documents/manuscript/paper.tex` rewritten as one
-objective and one claim, with four method schematics (`figM1`-`figM4`) drawn in R and five result
-figures (`figS1`-`figS5`) in `04_figures/`. (3) The withdrawn four-objective figures and their
-producer moved to `07_archive/2026-12-04_withdrawn-four-objective-manuscript/`. (4) The repository
-was reorganised into `01_data/{raw,processed,external}`, `02_scripts`, `03_results`, `04_figures`,
-`05_documents/{manuscript,docs}`, `07_archive`; `run_all.R` stays at the root as the entry point.
-(5) Absolute roots removed from the five setup files: `project_root()` resolves the git marker.
-**Checks performed:** `Rscript 05_documents/manuscript/compile_paper.R` builds 22 pages with no
-undefined citations, the same nine figure placements and no overfull boxes; `STRUCT_40` and
-`STRUCT_45` rerun from the new paths and reproduce the same macros and table fragments; one
-notebook (`GR6J_00_setup.Rmd`) rendered from the root to confirm knitr's document-directory working
-directory still resolves the project root; `run_all.R --list` and `--dry-run` print the new stage
-paths; setup sourcing was tested from both the project root and `02_scripts/`.
+**Work completed:** (1) Two independent structures (IHACRES, SIMHYD)
+implemented from the published equations and added to the ensemble, with HBV, so
+three independent structures now sit beside the nested GR4J family. (2) The
+calibration rule was made single: GR4J and GR6J had been on whole-flow KGE while
+GR5J and HBV used log-KGE, and 851 of 1,920 HBV parameters lay outside the
+published ranges; all six are now calibrated on log-KGE, the non-GR structures
+with a bounded search. (3) The exact partition was re-derived for six structures
+(84 = 84 and 78 = 78 parameters) and re-run on both arms: 11,520 cells, all
+saturated, none excluded. (4) Bootstrap intervals on every share, a crossing-point
+interval, and a leave-one-catchment-out jackknife were added. (5) Six result
+figures (A-F) were built from the result tables and the paper was re-ordered
+around them; the flowchart and the saturated-partition schematic moved to the
+appendix.
+**Checks performed:** Dry-tercile Q95 structure 0.723 [0.660, 0.772] against GCM
+0.143 [0.117, 0.168]; all four low-flow indicators separate and mean flow
+reverses. Leave-one-structure-out 0.381-0.758; leave-one-catchment-out
+0.717-0.728. Tail policy changes the share by at most 2.20 pp. The whole-flow
+arm raises the Q95 share to 0.944 and also structure-dominates mean flow, which
+identifies the shift as model failure. The paper builds in 26 pages with no
+undefined citations, no undefined references and no overfull boxes.
 **Files changed:** See the latest entry in `RUN_SUMMARY.md`.
-**Problems and warnings:** Nothing was recalibrated or recomputed: the moves are path changes only,
-verified by rebuilding the paper and rerunning the two read-only STRUCT stages. The five setup files
-no longer carry an absolute path, but `02_scripts/acquisition/` and the BENCH ingest still point at
-external archives outside the repository (`D:/Datasets/Download_CMIP`, `D:/Datasets/CAMELS_IND_Proj`),
-which is correct: they are inputs, not project paths.
+**Problems and warnings:** The two independently implemented structures are the
+weakest at low flows (median validation logNSE 0.47 and 0.49 against 0.52-0.57
+for the others) and negative in a quarter of catchments; this is reported as a
+limit, not smoothed. The gradient is strong for Q95 and the low-flow ratio, weak
+for the 7-day minimum and absent for dry-spell length, so the gradient claim is
+scoped to magnitude and the ratio. The three-GCM-coverage SSPs (ssp245, ssp370)
+carry 13 models, stated everywhere.
 
 ## 7. Pending tasks
 
@@ -150,3 +159,6 @@ to confirm that no chunk-level path is still relative to the old root.
 | 2026-12-04 | Single-objective revision: four structures (GR4J, GR5J, GR6J, HBV-type) calibrated on log-KGE, one claim, one objective | A shared whole-flow objective lets a member fail at the decomposed quantity and inflates the structural share as model failure (dry Q95 0.95 under KGE) | Shares recomputed as method-ledger numbers; the five-hypothesis framing withdrawn from the paper, results retained in the repository |
 | 2026-12-04 | Repository moved onto the toolkit 3.1 numbered layout (`01_data`, `02_scripts`, `03_results`, `04_figures`, `05_documents`, `07_archive`) | User directive; the mapping-only arrangement recorded on 3 Dec no longer matched what the project needed | Every path reference rewritten; absolute roots replaced by `project_root()`; paper rebuilt and the two read-only STRUCT stages rerun |
 | 2026-12-04 | `03_results/` now holds the paper's aggregate tables and LaTeX fragments; bulk per-cell tables stay in `01_data/processed/struct/` | R1 separates numbers/tables from processed data, and the per-cell table is a git-ignored 92 MB intermediate | `STRUCT_30`/`STRUCT_40` write to `struct_res_dir`; `STRUCT_45` writes `03_results/tables/`; readers resolve results first, then the processed tree |
+| 2026-12-04 | Six-structure ensemble (GR4J, GR5J, GR6J, HBV, IHACRES, SIMHYD); all calibrated on log-KGE | One independent structure could not rule out 'one outsider disagreeing with a nested family'; two members had been on a different objective | Five structure df split 2 (within) + 3 (cross); 84 = 84 and 78 = 78 parameters; whole-flow arm is a labelled sensitivity |
+| 2026-12-04 | Bounded search for every optimiser-calibrated structure; HBV recalibrated | 851 of 1,920 HBV parameter values lay outside the TUWmodel ranges under the unconstrained search | Every parameter set is now inside its published range; skill table and partitions regenerated |
+| 2026-12-04 | Result figures A-F replace the five earlier result figures; flowchart and partition schematic to the appendix | The main text needed figures that prove the claim, bound it, or show its consequence | Figure order: component matrix, windows, then A-F; methods-only figures in the appendix |
