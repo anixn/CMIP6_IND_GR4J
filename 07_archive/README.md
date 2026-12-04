@@ -6,7 +6,7 @@ the working trees until 4 Dec 2026.
 
 | Folder | Contents | Superseded by | Date |
 |---|---|---|---|
-| `2026-12-04_withdrawn-four-objective-05_documents/manuscript/` | `figures/` — `fig00`–`fig10` (PDF + PNG, 24 files); `sources/make_figures.R` — their producer; `sources/flowcharts/` — the Mermaid sources, SVGs, Pele render script and `pele.global.js` | The single-objective manuscript: `figM1`–`figM4` from `04_figures/make_figures_method.R` and `figS1`–`figS5` from `04_figures/make_figures_struct.R` | 2026-12-04 |
+| `2026-12-04_withdrawn-four-objective-manuscript/` | `figures/` — `fig00`–`fig10` (PDF + PNG, 24 files); `sources/make_figures.R` — their producer; `sources/flowcharts/` — the Mermaid sources, SVGs, Pele render script and `pele.global.js` | The single-objective manuscript: `figM1`–`figM4` from `04_figures/make_figures_method.R` and `figS1`–`figS5` from `04_figures/make_figures_struct.R` | 2026-12-04 |
 
 Rules for this folder:
 

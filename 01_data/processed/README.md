@@ -18,6 +18,7 @@ tracked. See `.gitignore` for the exclusions.
 | `decomp/` | H4 ANOVA cells and `h4_verdict.md` | `DECOMP_*` |
 | `bench/` | H5 LSTM benchmark and `h5_verdict.md` | `BENCH_*` |
 | `valid/` | Validation spine V1-V4, one folder per task (`v1/`-`v4/`), plus the guardrail registry | `VALID_*` |
+| `struct/` | Four-structure bulk: parameter sets (`params_log/`), per-catchment caches, and the 92 MB per-cell tables (git-ignored). The aggregate result tables are in `03_results/struct/` | `STRUCT_00`-`STRUCT_30` |
 | `logs/` | Machine-readable exclusion and provenance logs | all modules |
 
 ## Why the aggregate CSVs sit at this level

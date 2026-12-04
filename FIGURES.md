@@ -14,19 +14,18 @@
 > section at the end of this file. Everything from here to that section
 > documents the withdrawn four-objective manuscript: its figures
 > (`fig00`–`fig10`), its producer `make_figures.R` and its Mermaid flowcharts
-> moved to `07_archive/2026-12-04_withdrawn-four-objective-05_documents/manuscript/` on
+> moved to `07_archive/2026-12-04_withdrawn-four-objective-manuscript/` on
 > 4 Dec 2026 and are kept for audit only. Nothing in `05_documents/manuscript/` reads them.
 
 In the withdrawn set, one producer wrote every data figure:
-`04_figures/make_figures.R` (now archived) using
-`04_figures/theme_academic.R` (still current, shared by all three
-producers). Its three conceptual flowcharts (fig00, fig01, fig02) were the
+`07_archive/2026-12-04_withdrawn-four-objective-manuscript/sources/make_figures.R`
+(archived) using `04_figures/theme_academic.R` (still current, shared by all
+three producers). Its three conceptual flowcharts (fig00, fig01, fig02) were the
 exception: Mermaid sources rendered by Pele (pele.run) through
 `flowcharts/render_pele.R`, with rounded nodes and `curve: step` connectors
 (3 Dec 2026). No figure is edited by hand and no number in an annotation is
-typed into plotting code — data figures read saved result tables in
-`01_data/processed/`, and statistics are parsed from the result files that own
-them.
+typed into plotting code — data figures read saved result tables, and statistics
+are parsed from the result files that own them.
 
 ```r
 Rscript 04_figures/make_figures_method.R        # figM1-figM4

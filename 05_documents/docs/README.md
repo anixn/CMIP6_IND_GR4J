@@ -1,4 +1,4 @@
-# docs/ -- project documents and reference material
+# 05_documents/docs/ -- project documents and reference material
 
 Everything here is documentation or reference input. No code reads a path in this
 folder except the README links that point at it.
