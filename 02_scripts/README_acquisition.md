@@ -1,4 +1,4 @@
-# scripts/acquisition
+# 02_scripts/acquisition
 
 Historical helper scripts from the CMIP6 SSP download and validation leg (Nov 2026). They are
 **not** part of the reproducible pipeline and are kept only as the record of how the archive was
