@@ -257,7 +257,8 @@ if (want_fig("figE")) {
 ## ===========================================================================
 if (want_fig("figF")) {
    sh <- rsc("variance_shares_6struct")[metric == "log10_q95",
-      .(share = mean(share_structure), aridity = aridity[1]), by = catchment]
+      .(share = mean(share_structure), aridity = aridity[1],
+      arid_tercile = arid_tercile[1]), by = catchment]
    sh[, catchment := struct_id(catchment)]
    pol <- sf::st_read(file.path(root, "01_data/raw/catchments/merged",
                                 "all_catchments.shp"), quiet = TRUE)
@@ -283,7 +284,7 @@ if (want_fig("figF")) {
               linewidth = 0.25, inherit.aes = FALSE),
       geom_sf(data = pol, fill = NA, colour = pal_grey[["g4"]],
               linewidth = 0.10, inherit.aes = FALSE),
-      coord_sf(xlim = c(72.5, 93), ylim = c(7, 25), expand = FALSE),
+      coord_sf(xlim = c(68.0, 93.4), ylim = c(7, 24.6), expand = FALSE),
       theme_paper(),
       theme(axis.text = element_blank(), axis.ticks = element_blank(),
             axis.title = element_blank(), panel.grid = element_blank(),
@@ -293,7 +294,7 @@ if (want_fig("figF")) {
 
    ## inset distribution drawn inside the map frame (bottom-left), in map
    ## coordinates, so no nested grob is needed
-   inset <- function(x, fill, x0 = 86.0, x1 = 92.6, y0 = 7.6, y1 = 13.6,
+   inset <- function(x, fill, x0 = 85.2, x1 = 91.6, y0 = 9.2, y1 = 15.2,
                      cuts = NULL, lab = NULL) {
       h <- graphics::hist(x, breaks = 20, plot = FALSE)
       xr <- range(x, na.rm = TRUE)
@@ -322,10 +323,11 @@ if (want_fig("figF")) {
    cuts <- as.numeric(stats::quantile(pt_dt$aridity, c(1/3, 2/3)))
 
    map_a <- ggplot() + base_map +
-      geom_point(data = pt_dt, aes(lon, lat, fill = share), shape = 21,
-                 size = 1.6, stroke = 0.25, colour = "white") +
-      scale_fill_gradientn(colours = c(pal_grey[["g2"]], pal_grey[["g5"]],
-                                       pal_terms[["Structure"]]),
+      geom_point(data = pt_dt[arid_tercile != "dry"], aes(lon, lat, fill = share),
+                 shape = 21, size = 1.6, stroke = 0.25, colour = "white") +
+      geom_point(data = pt_dt[arid_tercile == "dry"], aes(lon, lat, fill = share),
+                 shape = 21, size = 2.3, stroke = 0.45, colour = "#1A1A1A") +
+      scale_fill_gradientn(colours = c("#F7F7F7", "#A8D5C2", "#2E8B6F", "#0B5D45"),
                            limits = c(0, 1), name = "share, \u03b7\u00b2") +
       inset(pt_dt$share, pal_terms[["Structure"]],
             lab = "catchments") +
@@ -337,12 +339,12 @@ if (want_fig("figF")) {
       scale_fill_gradientn(colours = c(pal_grey[["g2"]], pal_grey[["g5"]],
                                        "#E69F00"), name = "PET/P") +
       inset(pt_dt$aridity, "#E69F00", cuts = cuts,
-            lab = "catchments; dashes = terciles") +
+            lab = "catchments") +
       annotate("text", x = 92.7, y = 24.7, label = "(b)", hjust = 1, vjust = 1,
                size = 3.2, fontface = "bold", colour = ink)
 
    p <- cowplot::plot_grid(map_a, map_b, nrow = 1, rel_widths = c(1, 1))
-   save_fig(p, fig, "figF_map", height_mm = 84)
+   save_fig(p, fig, "figF_map", height_mm = 66)
 }
 
 cat("done\n")
