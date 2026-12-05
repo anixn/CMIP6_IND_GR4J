@@ -161,6 +161,9 @@ mac <- c(
    sprintf("\\newcommand{\\gradHi}{%s}", fmt(grad[metric == "log10_q95"]$slope_hi)),
    sprintf("\\newcommand{\\gradRtwo}{%s}", fmt(grad[metric == "log10_q95"]$r2)),
    sprintf("\\newcommand{\\gradCV}{%s}", fmt(grad[metric == "log10_q95"]$r2_cv)),
+   sprintf("\\newcommand{\\gradLF}{%s}", fmt(grad[metric == "lf_ratio_q95"]$slope)),
+   sprintf("\\newcommand{\\gradLFLo}{%s}", fmt(grad[metric == "lf_ratio_q95"]$slope_lo)),
+   sprintf("\\newcommand{\\gradLFHi}{%s}", fmt(grad[metric == "lf_ratio_q95"]$slope_hi)),
    sprintf("\\newcommand{\\crossArid}{%s}", fmt(grad[metric == "log10_q95"]$aridity_cross, 2)),
    sprintf("\\newcommand{\\crossAridLo}{%s}", fmt(grad[metric == "log10_q95"]$aridity_cross_lo, 2)),
    sprintf("\\newcommand{\\crossAridHi}{%s}", fmt(grad[metric == "log10_q95"]$aridity_cross_hi, 2)),
@@ -181,13 +184,13 @@ au <- function(f) {
 ai  <- au("audit_interaction"); acv <- au("audit_spatial_cv")
 asl <- au("audit_selection");   ag  <- au("audit_loo_gcm")
 aex <- au("audit_extrapolation"); ap <- au("audit_param_sets")
+af  <- au("audit_gcm_family");  amo <- au("audit_spatial_moran")
 if (!is.null(ai)) {
    g <- function(m, tl) ai[metric == m & arid_tercile == tl]$interaction
    mac <- c(mac,
       sprintf("\\newcommand{\\intDry}{%s}", fmt(median(ai[arid_tercile == "dry"]$interaction))),
       sprintf("\\newcommand{\\intWet}{%s}", fmt(median(ai[arid_tercile == "wet"]$interaction))),
-      sprintf("\\newcommand{\\assocQ}{%s}", fmt(median(ai[metric == "log10_q95" & arid_tercile == "dry"]$structure) +
-                                               median(ai[metric == "log10_q95" & arid_tercile == "dry"]$interaction))))
+      sprintf("\\newcommand{\\assocQ}{%s}", fmt(ai[metric == "log10_q95" & arid_tercile == "dry"]$assoc)))
 }
 if (!is.null(acv)) {
    mac <- c(mac,
@@ -208,17 +211,126 @@ if (!is.null(ag)) {
 }
 if (!is.null(aex)) {
    mac <- c(mac,
-      sprintf("\\newcommand{\\tailDry}{%s}", fmt(aex[arid_tercile == "dry"]$extrapolation, 3)))
+      sprintf("\\newcommand{\\tailDry}{%s}", fmt(aex[arid_tercile == "dry"]$extrapolation, 3)),
+      sprintf("\\newcommand{\\tailWorst}{%s}", fmt(aex[arid_tercile == "dry"]$worst_cell, 3)))
+}
+anh <- au("audit_negative_hbv")
+if (!is.null(anh)) {
+   mac <- c(mac, sprintf("\\newcommand{\\negHbvDays}{%d}",
+                         sum(anh$n_neg_cal, na.rm = TRUE) + sum(anh$n_neg_val, na.rm = TRUE)))
+}
+ab <- au("audit_param_bounds")
+if (!is.null(ab)) {
+   ab <- ab[order(-pct_at_bound)]
+   mac <- c(mac,
+      sprintf("\\newcommand{\\boundMin}{%s}", formatC(min(ab$pct_at_bound), format = "f", digits = 1)),
+      sprintf("\\newcommand{\\boundMax}{%s}", formatC(max(ab$pct_at_bound), format = "f", digits = 1)),
+      sprintf("\\newcommand{\\boundTop}{%s (%s\\,\\%%) and %s (%s\\,\\%%)}",
+              ab$structure[1], formatC(ab$pct_at_bound[1], format = "f", digits = 1),
+              ab$structure[2], formatC(ab$pct_at_bound[2], format = "f", digits = 1)))
+}
+aconv <- au("audit_convergence")
+if (!is.null(aconv)) {
+   cv <- function(s, col) aconv[structure == s][[col]]
+   mac <- c(mac,
+      sprintf("\\newcommand{\\convTotal}{%d}", as.integer(cv("all three", "n"))),
+      sprintf("\\newcommand{\\convAll}{%s}", formatC(100 * cv("all three", "frac_converged"), format = "f", digits = 1)),
+      sprintf("\\newcommand{\\convIHA}{%s}", formatC(100 * cv("IHACRES", "frac_converged"), format = "f", digits = 1)),
+      sprintf("\\newcommand{\\convSIM}{%s}", formatC(100 * cv("SIMHYD", "frac_converged"), format = "f", digits = 1)),
+      sprintf("\\newcommand{\\convHBV}{%s}", formatC(100 * cv("HBV", "frac_converged"), format = "f", digits = 1)))
+}
+arep <- au("audit_param_reproduction_summary")
+if (!is.null(arep)) {
+   mac <- c(mac,
+      sprintf("\\newcommand{\\repTotal}{%s}", formatC(arep$n_param_set[1], big.mark = "{,}", format = "d")),
+      sprintf("\\newcommand{\\repIdentical}{%s}", formatC(arep$n_identical[1], big.mark = "{,}", format = "d")),
+      sprintf("\\newcommand{\\repDiffer}{%d}", arep$n_differ[1]),
+      sprintf("\\newcommand{\\repCatch}{%d}", arep$n_catchment_differ[1]),
+      sprintf("\\newcommand{\\repMaxDKGE}{%s}", formatC(arep$max_abs_dkge_calib[1], format = "f", digits = 3)))
+}
+aph <- au("audit_pr_high_tail_headline")
+if (!is.null(aph)) {
+   mac <- c(mac,
+      sprintf("\\newcommand{\\prHighDry}{%s}", fmt(100 * aph$dry_mean[1], 3)),
+      sprintf("\\newcommand{\\prHighWorst}{%s}", fmt(100 * aph$dry_worst[1], 2)))
+}
+atc <- au("tail_policy_cap")
+if (!is.null(atc)) {
+   mac <- c(mac, sprintf("\\newcommand{\\capPP}{%s}",
+                         fmt(max(abs(atc$diff_cap_pp), na.rm = TRUE), 2)))
+}
+if (!is.null(asl)) {
+   sv <- function(gr, col) asl[group == gr][[col]]
+   mac <- c(mac,
+      sprintf("\\newcommand{\\selSmallKept}{%s}", formatC(100 * sv("retained: 192", "share_lt1000"), format = "f", digits = 1)),
+      sprintf("\\newcommand{\\selSmallExc}{%s}", formatC(100 * sv("excluded: all", "share_lt1000"), format = "f", digits = 1)),
+      sprintf("\\newcommand{\\selAreaCal}{%s}", formatC(round(sv("excluded: calibration", "area")), big.mark = "{,}", format = "d")))
+}
+adr <- au("design_rule")
+if (!is.null(adr)) {
+   mac <- c(mac,
+      sprintf("\\newcommand{\\designStruct}{%s}", fmt(adr[metric == "log10_q95"]$structure_range, 3)),
+      sprintf("\\newcommand{\\designGcm}{%s}", fmt(adr[metric == "log10_q95"]$gcm_range, 3)))
+}
+adt <- au("design_rule_tercile")
+if (!is.null(adt)) {
+   dd <- adt[metric == "log10_q95" & arid_tercile == "dry"]
+   mac <- c(mac,
+      sprintf("\\newcommand{\\fullMin}{%s}", fmt(min(dd$full_range), 3)),
+      sprintf("\\newcommand{\\fullMax}{%s}", fmt(max(dd$full_range), 3)))
+}
+aop <- au("optimiser_check")
+if (!is.null(aop)) {
+   mac <- c(mac, sprintf("\\newcommand{\\optDKGE}{%s}",
+      fmt(median(aop[arid_tercile == "dry"]$kge_generic -
+                    aop[arid_tercile == "dry"]$kge_michel, na.rm = TRUE), 2)))
+}
+ast <- au("shares_tercile")
+if (!is.null(ast)) {
+   mac <- c(mac, sprintf("\\newcommand{\\mfWithin}{%s}",
+      fmt(ast[metric == "log10_meanq" & arid_tercile == "dry"]$share_within, 3)))
+}
+if (!is.null(loo)) {
+   lq <- loo[arid_tercile == "dry" & metric == "log10_q95"]
+   mac <- c(mac,
+      sprintf("\\newcommand{\\looQMin}{%s}", fmt(min(lq$share_structure), 3)),
+      sprintf("\\newcommand{\\looQMax}{%s}", fmt(max(lq$share_structure), 3)),
+      sprintf("\\newcommand{\\looDropIHA}{%s}", fmt(lq[dropped == "IHACRES"]$share_structure, 3)),
+      sprintf("\\newcommand{\\looDropSIM}{%s}", fmt(lq[dropped == "SIMHYD"]$share_structure, 3)))
+}
+if (!is.null(ag)) {
+   mac <- c(mac,
+      sprintf("\\newcommand{\\gcmLooStructMin}{%s}", fmt(min(ag$share_structure), 3)),
+      sprintf("\\newcommand{\\gcmLooStructMax}{%s}", fmt(max(ag$share_structure), 3)))
+}
+if (!is.null(af)) {
+   mac <- c(mac,
+      sprintf("\\newcommand{\\famGcm}{%s}", fmt(af[ensemble == "12-GCM family-reduced"]$gcm, 3)),
+      sprintf("\\newcommand{\\famStruct}{%s}", fmt(af[ensemble == "12-GCM family-reduced"]$structure, 3)))
+}
+adg <- au("audit_gcm_drop_added")
+if (!is.null(adg)) {
+   mac <- c(mac,
+      sprintf("\\newcommand{\\dropGcm}{%s}", fmt(adg[metric == "log10_q95"]$gcm_drop, 3)),
+      sprintf("\\newcommand{\\dropStruct}{%s}", fmt(adg[metric == "log10_q95"]$structure_drop, 3)))
+}
+if (!is.null(amo)) {
+   mac <- c(mac,
+      sprintf("\\newcommand{\\moranArid}{%s}", fmt(amo[quantity == "aridity"]$moran_i, 3)),
+      sprintf("\\newcommand{\\moranResid}{%s}", fmt(amo[quantity == "residual"]$moran_i, 3)),
+      sprintf("\\newcommand{\\moranP}{%s}", formatC(amo[quantity == "residual"]$p_value, format = "f", digits = 3)))
 }
 if (!is.null(ap)) {
-   bt <- ap[, .(between = diff(range(q95_sel, na.rm = TRUE))), by = catchment]
-   ap2 <- merge(ap, bt, by = "catchment")
-   ap2[, within := q95_hi - q95_lo]
-   pr <- ap2[, .(ratio = median(within, na.rm = TRUE) / median(between, na.rm = TRUE)),
-             by = arid_tercile]
+   apr <- au("audit_param_ratio")
+   if (is.null(apr)) stop("audit_param_ratio is missing; rerun STRUCT_55_param_audit.R")
    mac <- c(mac,
-      sprintf("\\newcommand{\\parDry}{%s}", fmt(pr[arid_tercile == "dry"]$ratio)),
-      sprintf("\\newcommand{\\parWet}{%s}", fmt(pr[arid_tercile == "wet"]$ratio)))
+      sprintf("\\newcommand{\\parDry}{%s}", fmt(apr[arid_tercile == "dry"]$ratio_of_medians)),
+      sprintf("\\newcommand{\\parWet}{%s}", fmt(apr[arid_tercile == "wet"]$ratio_of_medians)),
+      sprintf("\\newcommand{\\parDryMedian}{%s}", fmt(apr[arid_tercile == "dry"]$median_ratio)),
+      sprintf("\\newcommand{\\parWetMedian}{%s}", fmt(apr[arid_tercile == "wet"]$median_ratio)),
+      sprintf("\\newcommand{\\parMinSets}{%d}", as.integer(min(ap[n_behavioural >= 5]$n_behavioural, na.rm = TRUE))),
+      sprintf("\\newcommand{\\parMedSets}{%d}", as.integer(median(ap[n_behavioural >= 5]$n_behavioural, na.rm = TRUE))),
+      sprintf("\\newcommand{\\parDropCells}{%d}", sum(ap$n_behavioural < 5, na.rm = TRUE)))
 }
 
 ## mean-flow placebo audit (STRUCT_52): six structures vs the nested family

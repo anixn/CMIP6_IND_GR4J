@@ -51,6 +51,7 @@ bounds_for <- function(st) {
 hbv_bounds <- list(low = struct_hbv_low[struct_hbv_free],
                    up  = struct_hbv_up[struct_hbv_free])
 
+.struct_gr_cache <- new.env(parent = emptyenv())
 run_structure <- function(st, dt, par) {
    if (st == "HBV") {
       full <- struct_hbv_low; full[struct_hbv_free] <- par
@@ -59,13 +60,18 @@ run_structure <- function(st, dt, par) {
    if (st %in% struct_extra_models) {
       return(as.numeric(struct_extra_run(st, dt$P_mm, dt$PET_mm, par)))
    }
-   FUN <- switch(st, GR4J = airGR::RunModel_GR4J, GR5J = airGR::RunModel_GR5J,
-                 GR6J = airGR::RunModel_GR6J)
-   im <- airGR::CreateInputsModel(FUN, DatesR = as.POSIXct(dt$date),
-                                  Precip = dt$P_mm, PotEvap = dt$PET_mm)
-   ro <- airGR::CreateRunOptions(FUN, im, IndPeriod_WarmUp = struct_i_warm,
-                                 IndPeriod_Run = struct_i_run)
-   as.numeric(airGR::RunModel(im, ro, Param = par, FUN_MOD = FUN)$Qsim)
+   z <- .struct_gr_cache[[st]]
+   if (is.null(z)) {
+      FUN <- switch(st, GR4J = airGR::RunModel_GR4J, GR5J = airGR::RunModel_GR5J,
+                    GR6J = airGR::RunModel_GR6J)
+      im <- airGR::CreateInputsModel(FUN, DatesR = as.POSIXct(dt$date),
+                                     Precip = dt$P_mm, PotEvap = dt$PET_mm)
+      ro <- airGR::CreateRunOptions(FUN, im, IndPeriod_WarmUp = struct_i_warm,
+                                    IndPeriod_Run = struct_i_run)
+      z <- list(FUN = FUN, im = im, ro = ro)
+      .struct_gr_cache[[st]] <- z
+   }
+   as.numeric(airGR::RunModel(z$im, z$ro, Param = par, FUN_MOD = z$FUN)$Qsim)
 }
 
 offset_of <- function(st) if (st %in% c("GR4J", "GR5J", "GR6J")) 365L else 0L
@@ -96,11 +102,15 @@ cat("sample catchments:", nrow(pick), "(", paste(pick[, .N, by = arid_tercile]$N
 rows <- list(); r <- 0L
 for (i in seq_len(nrow(pick))) {
    id <- pick$catchment[i]
+   for (k in ls(.struct_gr_cache)) rm(list = k, envir = .struct_gr_cache)
    dt <- fread(file.path(struct_inputs_dir, paste0(id, "_obs.csv")))
    q  <- dt$Qobs_mm
 
    for (st in struct_structures) {
       pr <- readRDS(file.path(struct_params_dir, paste0(id, "_", st, ".rds")))$param
+      ## HBV carries the five fixed snow parameters; the behavioural ensemble
+      ## and the bounds are over the ten free parameters only
+      if (st == "HBV") pr <- pr[struct_hbv_free]
       b <- if (st == "HBV") hbv_bounds else bounds_for(st)
       base <- obj_of(st, dt, pr, q)
       if (!is.finite(base)) next
@@ -171,8 +181,11 @@ fwrite(d, file.path(struct_res_dir, paste0("audit_param_sets", sfx, ".csv")))
 ## ---- within vs between ------------------------------------------------------
 d[, within_q95 := q95_hi - q95_lo]
 d[, within_mam7 := mam7_hi - mam7_lo]
-btw <- d[, .(between_q95 = diff(range(q95_sel, na.rm = TRUE)),
-             between_mam7 = diff(range(mam7_sel, na.rm = TRUE))), by = catchment]
+## like-for-like bands: the selected-set spread is the same 5th-95th band as
+## the behavioural spread, not the full min-max range
+qband <- function(x) diff(stats::quantile(x, c(0.05, 0.95), na.rm = TRUE))
+btw <- d[, .(between_q95 = qband(q95_sel),
+             between_mam7 = qband(mam7_sel)), by = catchment]
 
 d2 <- merge(d, btw, by = "catchment")
 summ <- d2[, .(within_q95 = median(within_q95, na.rm = TRUE),
@@ -184,6 +197,21 @@ summ <- d2[, .(within_q95 = median(within_q95, na.rm = TRUE),
 summ[, ratio_q95 := within_q95 / between_q95]
 cat("\n=== within-structure (behavioural) vs between-structure spread, log10 ===\n")
 print(summ[order(arid_tercile, structure)], digits = 3)
+
+## paper-facing summary: ratio of medians and median per-catchment ratio,
+## both reported because they answer different questions and can disagree
+ratio_tab <- d2[, .(ratio_of_medians = median(within_q95, na.rm = TRUE) /
+                       median(between_q95, na.rm = TRUE),
+                    median_ratio = median(within_q95 / between_q95, na.rm = TRUE),
+                    within_med = median(within_q95, na.rm = TRUE),
+                    between_med = median(between_q95, na.rm = TRUE),
+                    n_catchment = uniqueN(catchment),
+                    n_structure = uniqueN(structure)),
+                by = arid_tercile]
+setorder(ratio_tab, arid_tercile)
+cat("\n=== Q95 within/between summary ===\n")
+print(ratio_tab, digits = 3)
+fwrite(ratio_tab, file.path(struct_res_dir, paste0("audit_param_ratio", sfx, ".csv")))
 
 cat("\nmedian ratio (within/between), Q95:", round(median(summ$ratio_q95, na.rm = TRUE), 3),
     "| by tercile:", paste(sprintf("%s %.2f", summ[, .(median(ratio_q95, na.rm = TRUE)),

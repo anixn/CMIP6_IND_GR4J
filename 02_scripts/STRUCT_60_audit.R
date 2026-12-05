@@ -30,6 +30,9 @@ say("T1 partition closure")
 closure <- sh[, max(abs(1 - (share_gcm + share_structure + share_interaction)))]
 cat("max |1 - (gcm + structure + interaction)| =", format(closure, scientific = TRUE), "\n")
 cat("cells:", nrow(sh), " all saturated:", all(sh$saturated), "\n")
+fwrite(data.table(max_closure = closure, n_cells = nrow(sh),
+                  all_saturated = all(sh$saturated)),
+       file.path(res, paste0("audit_closure", sfx, ".csv")))
 
 int_tab <- sh[metric %in% c("log10_q95", "log10_mam7", "lf_ratio_q95",
                             "dry_spell_days", "log10_meanq"),
@@ -82,8 +85,17 @@ sel <- a[, .(n = .N,
              P = median(p_mean_anum),
              PET = median(pet_mean_anum),
              area = median(area),
-             slope = median(slope_mean)),
+             slope = median(slope_mean),
+             share_lt1000 = mean(area < 1000, na.rm = TRUE)),
          by = group][order(group)]
+## the combined excluded group, for the retained-versus-excluded size contrast
+ex_all <- a[group != "retained: 192", .(group = "excluded: all", n = .N,
+             aridity = median(aridity_p_pet), P = median(p_mean_anum),
+             PET = median(pet_mean_anum), area = median(area),
+             slope = median(slope_mean),
+             share_lt1000 = mean(area < 1000, na.rm = TRUE))]
+sel[, group := as.character(group)]
+sel <- rbind(sel, ex_all, use.names = TRUE, fill = TRUE)
 fwrite(sel, file.path(res, paste0("audit_selection", sfx, ".csv")))
 print(sel, digits = 3)
 
@@ -137,7 +149,9 @@ print(loo[order(share_gcm)][1:3], digits = 3)
 say("T7 tail extrapolation")
 ex <- d[, .(extrapolation = mean(extrapolation_share)), by = .(arid_tercile, ssp, window)]
 print(dcast(ex, arid_tercile + ssp ~ window, value.var = "extrapolation"), digits = 3)
-ex_t <- d[, .(extrapolation = mean(extrapolation_share)), by = arid_tercile]
+ex_t <- d[, .(extrapolation = mean(extrapolation_share),
+              worst_cell = max(extrapolation_share, na.rm = TRUE)),
+          by = arid_tercile]
 print(ex_t, digits = 4)
 fwrite(ex_t, file.path(res, paste0("audit_extrapolation", sfx, ".csv")))
 
@@ -193,16 +207,26 @@ pol$lon <- cent[, 1]; pol$lat <- cent[, 2]
 
 ind2 <- sh[metric == "log10_q95", .(share = mean(share_structure), aridity = aridity[1]),
            by = catchment]
-g <- merge(as.data.table(st_drop_geometry(pol))[, .(catchment = as.character(catchment), lon, lat)],
-           ind2[, .(catchment = as.character(catchment), share, aridity)], by = "catchment")
+ind2[, catchment := struct_id(catchment)]
+g <- merge(as.data.table(st_drop_geometry(pol))[, .(catchment, lon, lat)],
+           ind2[, .(catchment, share, aridity)], by = "catchment")
 g <- g[complete.cases(g)]
+stopifnot(nrow(g) == uniqueN(ind2$catchment))
 
 nb <- knn2nb(knearneigh(cbind(g$lon, g$lat), k = 6))
 lw <- nb2listw(nb, style = "W")
-mi <- function(x) unname(suppressWarnings(moran.test(x, lw))$estimate[1])
 resid <- residuals(lm(share ~ aridity, data = g))
-cat(sprintf("Moran's I (k=6): share %.3f | aridity %.3f | residuals %.3f\n",
-            mi(g$share), mi(g$aridity), mi(resid)))
+mi_tab <- rbindlist(lapply(c("share", "aridity", "residual"), function(q) {
+   x <- switch(q, share = g$share, aridity = g$aridity, residual = resid)
+   m <- suppressWarnings(moran.test(x, lw))
+   data.table(quantity = q, moran_i = unname(m$estimate[1]), p_value = m$p.value)
+}))
+print(mi_tab, digits = 3)
+fwrite(mi_tab, file.path(res, paste0("audit_spatial_moran", sfx, ".csv")))
+cat(sprintf("Moran's I (k=6, n=%d): share %.3f | aridity %.3f | residuals %.3f\n",
+            nrow(g), mi_tab[quantity == "share"]$moran_i,
+            mi_tab[quantity == "aridity"]$moran_i,
+            mi_tab[quantity == "residual"]$moran_i))
 
 ## random 5-fold (what the manuscript reports) vs spatially blocked
 set.seed(struct_seed)

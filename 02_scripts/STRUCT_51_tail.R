@@ -40,9 +40,13 @@ read_shards <- function(tag) {
 
 lin <- read_shards("")
 con <- read_shards("_constant")
-if (is.null(lin) || is.null(con)) {
-   stop("both tail-policy runs are required; missing: ",
-        paste(c(if (is.null(lin)) "linear", if (is.null(con)) "constant"), collapse = ", "))
+cap <- read_shards("_cap500")
+if (is.null(lin)) stop("linear input metrics missing")
+if (is.null(con)) {
+   message("constant tail arm missing: skipping the clamp comparison; ",
+           "run the constant side-run (README, manuscript-specific side-runs) ",
+           "to reproduce \\tailPP")
+   quit(save = "no", status = 0L)
 }
 
 pair <- c("GR4J", "GR6J")
@@ -59,6 +63,7 @@ share_two <- function(d) {
 }
 
 res <- rbind(share_two(lin), share_two(con))
+if (!is.null(cap)) res <- rbind(res, share_two(cap))
 low <- c("log10_q95", "log10_mam7", "lf_ratio_q95", "dry_spell_days")
 tp <- res[metric %in% low & arid_tercile == "dry",
           .(share = median(share_structure, na.rm = TRUE)),
@@ -67,6 +72,13 @@ tp <- dcast(tp, metric ~ tail_policy, value.var = "share")
 tp[, diff_pp := (linear - constant) * 100]
 setorder(tp, metric)
 fwrite(tp, file.path(struct_res_dir, paste0("tail_policy", sfx, ".csv")))
+if (!is.null(cap)) {
+   tp[, diff_cap_pp := (cap500 - linear) * 100]
+   fwrite(tp[, .(metric, linear, cap500, diff_cap_pp)],
+          file.path(struct_res_dir, paste0("tail_policy_cap", sfx, ".csv")))
+   cat("\n=== dry-tercile structure share, GR4J/GR6J, 500 vs 1000 mm/d cap ===\n")
+   print(tp[, .(metric, linear, cap500, diff_cap_pp)], digits = 3)
+}
 
 cat("\n=== dry-tercile structure share, GR4J/GR6J, by EQM tail policy ===\n")
 print(tp, digits = 3)

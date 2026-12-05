@@ -170,9 +170,10 @@ struct_extra_bounds <- function(struct) {
 }
 
 ## ---- bounded multi-start calibration ---------------------------------------
-# Every structure is calibrated with the same objective (KGE on log flows) and
-# the same search (multi-start Nelder-Mead, three starts, 600 iterations). The
-# GR family is bounded by airGR's own parameter transformation; HBV, IHACRES and
+# Every structure is calibrated with the same objective (KGE on log flows).
+# The GR family uses airGR's Michel search in STRUCT_10_one.R; HBV, IHACRES and
+# SIMHYD use the bounded three-start Nelder-Mead below, because they have no
+# native optimiser. HBV, IHACRES and
 # SIMHYD are bounded here by optimising in a logit-scaled space, so a search
 # never leaves the published range and no run depends on where the simplex
 # happened to land. Without this, SIMHYD's SUB and CRAK (both fractions in
@@ -196,11 +197,21 @@ struct_fit_nm <- function(run, obs, idx, lo, up, starts = 3L, maxit = 600L,
    }
 
    best <- NULL
+   conv <- integer(starts); evals <- integer(starts); vals <- numeric(starts)
    for (r in seq_len(starts)) {
       z0 <- stats::rnorm(length(lo), 0, 1.5)
       oo <- stats::optim(z0, obj, method = "Nelder-Mead",
                          control = list(maxit = maxit, reltol = 1e-5))
+      conv[r]  <- oo$convergence
+      evals[r] <- oo$counts[["function"]]
+      vals[r]  <- oo$value
       if (is.null(best) || oo$value < best$value) best <- oo
    }
-   list(param = decode(best$par), value = 1 - best$value)
+   list(param = decode(best$par), value = 1 - best$value,
+        convergence = best$convergence,
+        n_eval = best$counts[["function"]],
+        n_start_converged = sum(conv == 0L, na.rm = TRUE),
+        best_start = which.min(vals),
+        first_start_value = 1 - vals[1],
+        n_starts = starts)
 }

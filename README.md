@@ -57,6 +57,9 @@ Rscript run_all.R --all --dry-run
 Rscript 05_documents/manuscript/compile_paper.R   # build the PDF
 ```
 
+`compile_paper.R` runs `02_scripts/STRUCT_71_literal_check.R` first: a
+three-decimal result typed into `paper.tex` instead of a macro fails the build.
+
 `run_all.R` renders the notebooks and runs the `VALID_*` producers in the order fixed by the phase
 map; every stage lives under `02_scripts/`. Configuration has one home per chain and is **not**
 duplicated in `run_all.R`:
@@ -65,7 +68,7 @@ duplicated in `run_all.R`:
 |---|---|
 | Forcing selection (QED) | `02_scripts/QED_00_setup.Rmd` |
 | GR4J calibration (HYD) | `02_scripts/HYD_00_setup.Rmd` |
-| Four-structure analysis (STRUCT) | `02_scripts/STRUCT_00_setup.R` |
+| Six-structure analysis (STRUCT) | `02_scripts/STRUCT_00_setup.R` |
 | Validation spine | `02_scripts/VALID_00_setup.R` (guardrails, roster constants, seed `20261118`) |
 | Project root | `02_scripts/project_root.R` (resolved from the git marker, never typed — toolkit R3) |
 
@@ -76,6 +79,35 @@ Manual steps that cannot be automated:
    `CAMELS_IND_PROJ_DIR`) at it for the H5 benchmark; it is not committed. Point
    `CMIP6_SSP_ROOT` at the SSP netCDF archive if it is not under `01_data/raw/cmip6`.
 3. Re-run `qed_aggregate` (`QED_05`) whenever the raw CMIP6 archive changes.
+4. The 14-GCM shortlist is a curated CSV, `01_data/processed/hyd/model_shortlist_final.csv`: ten models in the top 14 on both the forcing and GR4J-discharge ranks plus four recorded judgement calls. The composition and the rule are stated in Sect. 2.2 and Table 3; the file is tracked.
+5. Four manuscript-specific robustness arms are separate side-runs, not part of `run_all.R --all`; their commands are in "Manuscript-specific side-runs" below.
+
+## Manuscript-specific side-runs
+
+`run_all.R --all` produces the primary chain. The paper also reports the constant tail policy, a 500 mm d-1 precipitation cap, a convergence re-run and the upper-tail frequency. Each changes one factor level or is a post-hoc diagnostic, so it is kept out of the primary chain. Run them from the project root, then rebuild `paper_numbers_log.tex` with `STRUCT_40_report.R` and the PDF.
+
+```powershell
+# Constant tail policy (reproduces \tailPP)
+$env:QED_SSP_TAIL="constant"; Rscript -e "rmarkdown::render('02_scripts/QED_50_ssp_apply.Rmd')"
+$env:STRUCT_TAIL="constant"; $env:STRUCT_STRUCTURES="GR4J,GR6J"
+Rscript 02_scripts/STRUCT_20_project.R 1 4   # and shards 2-4
+Remove-Item Env:STRUCT_TAIL, Env:STRUCT_STRUCTURES
+Rscript 02_scripts/STRUCT_51_tail.R
+
+# 500 mm/d precipitation cap (reproduces \capPP)
+$env:STRUCT_TAIL="cap500"; $env:STRUCT_STRUCTURES="GR4J,GR6J"
+Rscript 02_scripts/STRUCT_20_project.R 1 4   # and shards 2-4
+Remove-Item Env:STRUCT_TAIL, Env:STRUCT_STRUCTURES
+Rscript 02_scripts/STRUCT_51_tail.R
+
+# Upper-tail precipitation frequency (reproduces \prHighDry, \prHighWorst)
+Rscript 02_scripts/STRUCT_68_pr_high_tail.R 1 4   # and shards 2-4
+Rscript 02_scripts/STRUCT_69_pr_high_tail_summary.R
+```
+
+The convergence re-run is a seeded repetition of the six-structure calibration with the convergence columns added. Its artefacts are archived at `07_archive/struct_convergence_run_20261205/`; `STRUCT_64_convergence_audit.R` reports the rates and `STRUCT_66_param_reproduction.R` compares the re-run with `07_archive/struct_calibration_20261205/`. To repeat it, move `01_data/processed/struct/one_log` aside, run the four `STRUCT_10_calibrate.R` shards, and archive the new `one_log`/`params_log` under `07_archive/struct_convergence_run_20261205/`.
+
+A 2,000 mm/d cap cannot be reconstructed from the primary tree because the linear precipitation is already capped at 1,000; the 500 mm/d arm is the conservative test (README note, Sect. 4.7).
 
 ## Outputs
 
@@ -84,8 +116,9 @@ Manual steps that cannot be automated:
 | Raw and external inputs | `01_data/raw/`, `01_data/external/` | Read-only; never written by a script |
 | Processed forcing and discharge series | `01_data/processed/{qed,hyd,ssp}/` | Regenerated, never committed; `.gitignore` |
 | Module result tables (H1-H5) | `01_data/processed/{lowflow,gr6j,prop,decomp,bench}/` | Every table carries `n_gap_filled` and `extrapolation_share` |
-| Current paper's result tables | `03_results/struct/` | Written by `STRUCT_30`/`STRUCT_40`; the numbers the manuscript quotes |
-| LaTeX table fragments | `03_results/tables/` | Written by `STRUCT_45`; included by `paper.tex` |
+| Current paper's result tables | `03_results/struct/` | Written by `STRUCT_30`, `STRUCT_40`, `STRUCT_50` and `STRUCT_70`; the numbers the manuscript quotes |
+| Per-cell variance shares | `01_data/processed/struct/variance_shares_6struct_log.csv` | Tracked (3.9 MB); the per-cell result the tables and figures read |
+| LaTeX table fragments | `03_results/tables/` | Written by `STRUCT_45`, `STRUCT_46`, `STRUCT_62` and `STRUCT_70`; included by `paper.tex` |
 | Validation spine | `01_data/processed/valid/` | Pre-registration, outputs, verdict per task; index in [`01_data/processed/valid/README.md`](01_data/processed/valid/README.md) |
 | Figures | `04_figures/` | One producer, one style; register in [`FIGURES.md`](FIGURES.md) |
 | Manuscript | `05_documents/manuscript/paper.tex`, `paper.pdf` | Build with `Rscript 05_documents/manuscript/compile_paper.R` |
@@ -118,7 +151,8 @@ Notebook ranges: `QED_00`-`QED_50` (forcing selection), `HYD_00`-`HYD_30` (GR4J)
 `LOWFLOW_10` (low-flow metrics and H1), `GR6J_00`-`GR6J_40` (structure axis and H2), `PROP_00`-
 `PROP_10` (propagation and H3), `DECOMP_00`-`DECOMP_10` (variance decomposition and H4),
 `BENCH_00`-`BENCH_10` (benchmark and H5), `VALID_00`-`VALID_40` (validation spine),
-`STRUCT_00`-`STRUCT_45` (the single-objective four-structure decomposition).
+`STRUCT_00`-`STRUCT_69` (the six-structure calibration, projection, exact partition,
+audits and paper tables).
 
 ## Records
 
@@ -133,7 +167,7 @@ Notebook ranges: `QED_00`-`QED_50` (forcing selection), `HYD_00`-`HYD_30` (GR4J)
 
 ## Conventions
 
-- Calibration window is **1981-2000**; scoring window is **2001-2014**. Never score on fit data.
+- Calibration window is **1982-2000** (1981 is warm-up); scoring window is **2001-2014**. Never score on fit data.
 - New modules are **parallel, not invasive**: add `MODULE_*.Rmd`, never edit `QED_*`/`HYD_*`.
 - Seeds are fixed (`20261118`); resampling is catchment-level, never row-level.
 - Roster numbers are exact and never interchangeable (472 / 242 / 192 / 172 / 78 / 167 / 22 /

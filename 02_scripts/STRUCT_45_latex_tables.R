@@ -4,7 +4,6 @@
 #   Rscript STRUCT_45_latex_tables.R
 #
 # Outputs (03_results/tables/):
-#   tab_shares.tex    structure / GCM / within / cross by indicator x tercile
 #   tab_gradient.tex  aridity slope, CI, R2, cross-validated R2, crossing point
 #   tab_loo.tex       leave-one-structure-out dry-tercile shares
 
@@ -32,42 +31,31 @@ terc[, arid_tercile := factor(arid_tercile, levels = c("dry", "intermediate", "w
 terc[, m_order := match(metric, order_m)]
 setorder(terc, m_order, arid_tercile)
 
-lines <- c(
-  "\\tophline",
-  "Indicator & Tercile & Structure & GCM & Within family & Cross family & Interaction \\\\",
-  "\\middlehline")
-for (m in order_m) {
-   d <- terc[metric == m]
-   for (i in seq_len(nrow(d))) {
-      lines <- c(lines, sprintf(
-         "%s & %s & %s & %s & %s & %s & %s \\\\",
-         if (i == 1) lab[[m]] else "",
-         d$arid_tercile[i],
-         f3(d$share_structure[i]), f3(d$share_gcm[i]),
-         f3(d$share_within[i]), f3(d$share_cross[i]),
-         f3(d$share_interaction[i])))
-   }
-   if (m != tail(order_m, 1)) {
-      lines <- c(lines, "\\addlinespace[1pt]")
-   }
-}
-lines <- c(lines, "\\bottomhline")
-lines <- c("\\begin{tabular}{llccccc}", lines, "\\end{tabular}")
-writeLines(lines, file.path(tbl_dir, "tab_shares.tex"))
-
 gl <- c("\\tophline",
-        "Indicator & Slope (PET/P) & 95\\,\\% CI & $R^{2}$ & CV $R^{2}$ & Crossing PET/P \\\\",
+        "Indicator & Slope (PET/P) & 95\\,\\% CI & $R^{2}$ & CV $R^{2}$ & Crossing PET/P & Crossing 95\\,\\% CI \\\\",
         "\\middlehline")
+## a crossing is reported only when its bootstrap interval is finite and lies
+## inside the observed aridity range; otherwise it is not identified
+shv <- fread(file.path(struct_out_dir,
+                       paste0("variance_shares_", length(struct_structures),
+                              "struct", struct_log_suffix, ".csv")))
+arid_rng <- range(shv$aridity, na.rm = TRUE)
+grad[, identifiable := is.finite(aridity_cross) & is.finite(aridity_cross_lo) &
+        is.finite(aridity_cross_hi) & aridity_cross_lo >= arid_rng[1] &
+        aridity_cross_hi <= arid_rng[2]]
 for (m in order_m) {
    d <- grad[metric == m]
    if (!nrow(d)) next
-   gl <- c(gl, sprintf("%s & %s & [%s, %s] & %s & %s & %s \\\\",
+   cross_txt <- ifelse(d$identifiable, formatC(d$aridity_cross, format = "f", digits = 2), "--")
+   cross_ci  <- ifelse(d$identifiable,
+                       sprintf("[%s, %s]", formatC(d$aridity_cross_lo, format = "f", digits = 2),
+                               formatC(d$aridity_cross_hi, format = "f", digits = 2)), "--")
+   gl <- c(gl, sprintf("%s & %s & [%s, %s] & %s & %s & %s & %s \\\\",
                        lab[[m]], f3(d$slope), f3(d$slope_lo), f3(d$slope_hi),
-                       f3(d$r2), f3(d$r2_cv),
-                       ifelse(is.na(d$aridity_cross) | d$aridity_cross < 0.5 | d$aridity_cross > 5, "--", formatC(d$aridity_cross, format = "f", digits = 2))))
+                       f3(d$r2), f3(d$r2_cv), cross_txt, cross_ci))
 }
 gl <- c(gl, "\\bottomhline")
-gl <- c("\\begin{tabular}{lccccc}", gl, "\\end{tabular}")
+gl <- c("\\begin{tabular}{lcccccc}", gl, "\\end{tabular}")
 writeLines(gl, file.path(tbl_dir, "tab_gradient.tex"))
 
 ll <- c("\\tophline",
@@ -108,24 +96,45 @@ dl <- c(dl, "\\bottomhline")
 dl <- c("\\begin{tabular}{lcccc}", dl, "\\end{tabular}")
 writeLines(dl, file.path(tbl_dir, "tab_dry.tex"))
 
+## ---- dry tercile: the two orthogonal structure blocks, with intervals ------
+bl <- c("\\tophline",
+        "Indicator & Within family [95\\,\\% CI] & Cross family [95\\,\\% CI] & Structure share \\\\",
+        "\\middlehline")
+for (i in seq_len(nrow(dk))) {
+   bl <- c(bl, sprintf("%s & %s [%s, %s] & %s [%s, %s] & %s \\\\",
+      lab[[dk$metric[i]]],
+      f3(dk$share_within[i]), f3(dk$within_lo[i]), f3(dk$within_hi[i]),
+      f3(dk$share_cross[i]), f3(dk$cross_lo[i]), f3(dk$cross_hi[i]),
+      f3(dk$share_structure[i])))
+}
+bl <- c(bl, "\\bottomhline")
+bl <- c("\\begin{tabular}{lcccc}", bl, "\\end{tabular}")
+writeLines(bl, file.path(tbl_dir, "tab_blocks.tex"))
+
 ## ---- skill table -----------------------------------------------------------
 CMD <- "\\"
 BS <- "\\\\"
 sk  <- fread(file.path(struct_out_dir, paste0("skill_table", struct_log_suffix, ".csv")))
-skt <- fread(file.path(struct_out_dir, paste0("skill_by_structure_tercile", struct_log_suffix, ".csv")))
-sk <- merge(sk, skt, by = "structure", all.x = TRUE)
+skd <- fread(file.path(struct_out_dir, paste0("skill_by_structure", struct_log_suffix, ".csv")))
+ter1 <- skd[, .(kge_dry    = median(kge[arid_tercile == "dry"], na.rm = TRUE),
+                lognse_dry = median(lognse[arid_tercile == "dry"], na.rm = TRUE),
+                kge_wet    = median(kge[arid_tercile == "wet"], na.rm = TRUE),
+                lognse_wet = median(lognse[arid_tercile == "wet"], na.rm = TRUE)),
+            by = structure]
+sk <- merge(sk, ter1, by = "structure", all.x = TRUE)
 setorder(sk, structure)
 sl <- c(paste0(CMD, "tophline"),
-        paste0("Structure & KGE median [IQR] & logNSE median & Dry-tercile logNSE & Wet-tercile logNSE ", BS),
+        paste0("Structure & KGE [IQR] & logNSE & KGE dry & logNSE dry & KGE wet & logNSE wet ", BS),
         paste0(CMD, "middlehline"))
 for (k in seq_len(nrow(sk))) {
-   sl <- c(sl, sprintf(paste0("%s & %s [%s, %s] & %s & %s & %s ", BS),
+   sl <- c(sl, sprintf(paste0("%s & %s [%s, %s] & %s & %s & %s & %s & %s ", BS),
                        sk$structure[k], f3(sk$KGE_median[k]), f3(sk$KGE_q25[k]),
                        f3(sk$KGE_q75[k]), f3(sk$logNSE_median[k]),
-                       f3(sk$dry[k]), f3(sk$wet[k])))
+                       f3(sk$kge_dry[k]), f3(sk$lognse_dry[k]),
+                       f3(sk$kge_wet[k]), f3(sk$lognse_wet[k])))
 }
 sl <- c(sl, paste0(CMD, "bottomhline"))
-sl <- c(paste0(CMD, "begin{tabular}{lccccc}"), sl, paste0(CMD, "end{tabular}"))
+sl <- c(paste0(CMD, "begin{tabular}{lcccccc}"), sl, paste0(CMD, "end{tabular}"))
 writeLines(sl, file.path(tbl_dir, "tab_skill.tex"))
 
 cat("wrote", length(list.files(tbl_dir)), "table fragments to", tbl_dir, "\n")

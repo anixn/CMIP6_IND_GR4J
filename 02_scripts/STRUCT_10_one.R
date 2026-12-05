@@ -52,7 +52,9 @@ if (sum(!is.na(q[struct_i_cal])) < 3650) {
    fwrite(data.table(id = id, structure = NA_character_,
                      status = "skipped_less_than_3650_valid_Q_in_calib",
                      kge_calib = NA_real_, kge_valid = NA_real_,
-                     lognse_calib = NA_real_, lognse_valid = NA_real_),
+                     lognse_calib = NA_real_, lognse_valid = NA_real_,
+                     convergence = NA_integer_, n_eval = NA_integer_,
+                     n_start_converged = NA_integer_, best_start = NA_integer_),
           file.path(one_dir, paste0(id, ".csv")))
    quit(save = "no", status = 0)
 }
@@ -62,7 +64,9 @@ rows <- list()
 ## ---- skill reporting -------------------------------------------------------
 # airGR models return the run period only (struct_i_run), the hand-coded models
 # return the whole record, so the index differs by the 365-day warm-up.
-skill_row <- function(structure, param) {
+skill_row <- function(structure, param,
+                      convergence = NA_integer_, n_eval = NA_integer_,
+                      n_start_converged = NA_integer_, best_start = NA_integer_) {
    sim <- struct_run_historical(dt, structure, param)
    off <- if (structure %in% c("GR4J", "GR5J", "GR6J")) 365L else 0L
    ic  <- struct_i_cal - off
@@ -71,7 +75,9 @@ skill_row <- function(structure, param) {
               kge_calib    = round(struct_kge(q[struct_i_cal], sim[ic]), 3),
               kge_valid    = round(struct_kge(q[struct_i_val], sim[iv]), 3),
               lognse_calib = round(struct_lognse(q[struct_i_cal], sim[ic]), 3),
-              lognse_valid = round(struct_lognse(q[struct_i_val], sim[iv]), 3))
+              lognse_valid = round(struct_lognse(q[struct_i_val], sim[iv]), 3),
+              convergence = convergence, n_eval = n_eval,
+              n_start_converged = n_start_converged, best_start = best_start)
 }
 
 ## ---- GR4J, GR5J, GR6J: airGR Michel on log flows ---------------------------
@@ -119,7 +125,9 @@ for (st in c("HBV", "IHACRES", "SIMHYD")) {
    p <- param_out(fit$param)
    saveRDS(list(id = id, param = p),
            file.path(struct_params_dir, paste0(id, "_", st, ".rds")))
-   rows[[length(rows) + 1L]] <- skill_row(st, p)
+   rows[[length(rows) + 1L]] <- skill_row(st, p,
+      convergence = fit$convergence, n_eval = fit$n_eval,
+      n_start_converged = fit$n_start_converged, best_start = fit$best_start)
 }
 
 res <- rbindlist(rows)

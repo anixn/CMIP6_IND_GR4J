@@ -52,7 +52,7 @@ stages <- list(
     title = "Build GR4J model inputs",
     steps = list(rmd("HYD_10_inputs.Rmd"))),
   hyd_calibrate = list(
-    title = "Calibrate GR4J (1981-2000)",
+    title = "Calibrate GR4J (1982-2000, 1981 warm-up)",
     steps = list(rmd("HYD_20_calibrate.Rmd"))),
   hyd_simulate = list(
     title = "Simulate GR4J discharge (2001-2014)",
@@ -88,6 +88,60 @@ stages <- list(
   decomp_ssp = list(
     title = "SSP low-flow metrics for the decomposition",
     steps = list(rmd("DECOMP_10_ssp_metrics.Rmd"))),
+
+  struct_calibrate = list(
+    title = "Six-structure calibration (1982-2000) and roster log",
+    steps = list(
+      rs("STRUCT_09_exclusions.R"),
+      rs("STRUCT_10_calibrate.R", c("1", "4")),
+      rs("STRUCT_10_calibrate.R", c("2", "4")),
+      rs("STRUCT_10_calibrate.R", c("3", "4")),
+      rs("STRUCT_10_calibrate.R", c("4", "4")),
+      rs("STRUCT_10b_combine.R"))),
+  struct_skill = list(
+    title = "Skill table and optimiser check",
+    steps = list(
+      rs("STRUCT_05_skill_table.R"),
+      rs("STRUCT_15_optimiser_check.R"))),
+  struct_project = list(
+    title = "Project the six structures under the corrected GCMs",
+    steps = list(
+      rs("STRUCT_20_project.R", c("1", "4")),
+      rs("STRUCT_20_project.R", c("2", "4")),
+      rs("STRUCT_20_project.R", c("3", "4")),
+      rs("STRUCT_20_project.R", c("4", "4")))),
+  struct_decompose = list(
+    title = "Exact variance partition and mean-flow placebo",
+    steps = list(
+      rs("STRUCT_30_decompose.R"),
+      rs("STRUCT_52_placebo_audit.R"))),
+  struct_audit = list(
+    title = "Pre-submission audits",
+    steps = list(
+      rs("STRUCT_55_param_audit.R"),
+      rs("STRUCT_60_audit.R"),
+      rs("STRUCT_61_gcm_family.R"),
+      rs("STRUCT_63_negative_audit.R"),
+      rs("STRUCT_65_bound_audit.R"),
+      rs("STRUCT_67_gcm_drop_added.R"))),
+  struct_report = list(
+    title = "Paper numbers, LaTeX tables and audit table",
+    steps = list(
+      rs("STRUCT_50_design_rule.R"),
+      rs("STRUCT_40_report.R"),
+      rs("STRUCT_45_latex_tables.R"),
+      rs("STRUCT_46_paper_tables.R"),
+      rs("STRUCT_51_tail.R"),
+      rs("STRUCT_62_audit_table.R"),
+      rs("STRUCT_70_mean_shares.R"))),
+  struct_high_tail = list(
+    title = "Upper-tail precipitation frequency",
+    steps = list(
+      rs("STRUCT_68_pr_high_tail.R", c("1", "4")),
+      rs("STRUCT_68_pr_high_tail.R", c("2", "4")),
+      rs("STRUCT_68_pr_high_tail.R", c("3", "4")),
+      rs("STRUCT_68_pr_high_tail.R", c("4", "4")),
+      rs("STRUCT_69_pr_high_tail_summary.R"))),
 
   bench_ingest = list(
     title = "H5 ingest CAMELS-IND-Proj",
@@ -126,6 +180,8 @@ stage_order <- c(
   "gr6j_calibrate", "gr6j_divergence", "gr6j_cmip",
   "prop_indices", "prop_lag",
   "decomp_anova", "decomp_ssp",
+  "struct_calibrate", "struct_skill", "struct_project", "struct_decompose",
+  "struct_audit", "struct_report", "struct_high_tail",
   "bench_ingest", "bench_lowflow",
   "valid_v1", "valid_v2", "valid_v3", "valid_v4"
 )

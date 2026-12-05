@@ -1,0 +1,7 @@
+id,structure,status,kge_calib,kge_valid,lognse_calib,lognse_valid,convergence,n_eval,n_start_converged,best_start
+04047,GR4J,calibrated,-0.091,0.112,0.581,0.67,,,,
+04047,GR5J,calibrated,-0.1,0.043,0.571,0.666,,,,
+04047,GR6J,calibrated,0.097,0.255,0.612,0.701,,,,
+04047,HBV,calibrated,0.026,0.201,0.711,0.776,0,369,3,2
+04047,IHACRES,calibrated,-0.028,0.142,0.721,0.799,0,228,3,3
+04047,SIMHYD,calibrated,0.088,0.269,0.631,0.711,0,364,3,2

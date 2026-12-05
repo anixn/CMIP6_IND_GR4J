@@ -17,6 +17,13 @@ if (!file.exists(file.path(dir, tex))) {
    stop("05_documents/manuscript/paper.tex not found; run from the repository root")
 }
 
+## result-like 3-decimal literals must come from paper_numbers_log.tex
+lit_status <- system2(file.path(R.home("bin"), "Rscript"),
+                      "02_scripts/STRUCT_71_literal_check.R")
+if (!identical(as.integer(lit_status), 0L)) {
+   stop("hand-typed number check failed; see 03_results/paper_literal_check.csv")
+}
+
 old_wd <- setwd(dir)
 on.exit(setwd(old_wd), add = TRUE)
 

@@ -52,16 +52,24 @@ n_cells   <- n_calib * n_metric * n_ssp * n_window  # 11,520
 stopifnot(n_dataset == 472L, n_flow == 242L, n_calib == 192L,
           n_ssp == 4L, n_cells == 11520L)
 
+## the 242 -> 192 step is the 3,650-valid-day calibration rule, not a
+## parameter-set failure; read it from the file that owns the status
+hydcal <- fread(file.path(struct_hyd_dir, "hyd_calib_summary.csv"),
+                colClasses = list(character = "id"))
+n_skip <- hydcal[status == "skipped_less_than_3650_valid_Q_in_calib", uniqueN(id)]
+stopifnot(n_skip == n_flow - n_calib)
+
 rl <- c(
   "\\tophline",
   "Stage & Catchments & What removes the rest \\\\",
   "\\middlehline",
   sprintf("CAMELS-IND dataset & %d & -- \\\\", n_dataset),
   sprintf("Sufficient observed streamflow & %d & fewer than 30\\,\\%% of days with observed Q \\\\", n_flow),
-  sprintf("Calibrated under all %d structures & %d & calibration or parameter-set failure \\\\",
+  sprintf("Calibrated under all %d structures & %d & fewer than 3{,}650 valid calibration days (1982--2000) \\\\",
           length(struct_structures), n_calib),
-  sprintf("Aridity terciles & 64 / 64 / 64 & three equal groups of the %d calibrated catchments \\\\", n_calib),
-  sprintf("Decomposable cells & %s & %d catchments $\\times$ %d metrics $\\times$ %d SSPs $\\times$ %d windows \\\\",
+  sprintf("Aridity terciles & %s & three equal groups of the %d calibrated catchments \\\\",
+          paste(n_terc$N, collapse = " / "), n_calib),
+  sprintf("Decomposable partitions & %s & %d catchments $\\times$ %d metrics $\\times$ %d SSPs $\\times$ %d windows \\\\",
           formatC(n_cells, big.mark = "{,}", format = "d"), n_calib, n_metric, n_ssp, n_window),
   "\\bottomhline")
 rl <- c("\\begin{tabular}{lrl}", rl, "\\end{tabular}")

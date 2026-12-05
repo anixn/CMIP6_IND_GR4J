@@ -88,13 +88,11 @@ Desktop.ini
 01_data/processed/valid/v2/.v2_series/
 01_data/processed/valid/v2/.v2_discarded/
 
-# ---- STRUCT_* bulk per-cell tables: 11,520 cells x 5 indicators of monthly ----
-# ---- discharge, ~92 MB; regenerate with STRUCT_20_project.R + --------------
-# ---- STRUCT_30_decompose.R.  The aggregate result tables now live in ---------
-# ---- 03_results/struct/ and stay tracked, as do the calibrated parameter ----
-# ---- sets and the exclusion logs. -------------------------------------------
+# ---- STRUCT_* bulk inputs and caches; the 6-structure variance-share table ---
+# ---- (3.9 MB) is tracked because the paper's figures and tables read it. ----
 01_data/processed/struct/input_metrics_struct*.csv
 01_data/processed/struct/variance_shares_*struct*.csv
+!01_data/processed/struct/variance_shares_6struct_log.csv
 01_data/processed/struct/cache*/
 01_data/processed/struct/one*/
 01_data/processed/struct/struct_calib_summary_*shard*.csv

@@ -49,8 +49,8 @@ not the product. Portfolio plan: `05_documents/docs/PAPER_PORTFOLIO.md` (3-4 pap
 
 ## Non-negotiable scientific guardrails
 
-1. **Out-of-sample discipline.** Calibration/fit window is 1981–2000; scoring window
-   is 2001–2014. Never score a model on data used to fit or calibrate it.
+1. **Out-of-sample discipline.** Calibration/fit window is 1982-2000 (1981 is warm-up); scoring window
+   is 2001-2014. Never score a model on data used to fit or calibrate it.
 2. **Forcing rank ≠ low-flow rank.** The pilot Spearman ρ = 0.14 between forcing-skill
    rank and discharge-skill rank is the empirical wedge. Preserve it; re-estimate it
    when the low-flow metric layer lands. Do not tune toward a bigger divergence.
@@ -256,5 +256,5 @@ When an agent-driven change alters results or conventions, append a row to
 2. Do all output tables still pass the flag-propagation rule (`n_gap_filled`,
    `extrapolation_share` present)?
 3. Was any catchment dropped without a log line? → fix before commit.
-4. Are calibration vs scoring windows still strictly 1981–2000 / 2001–2014?
+4. Are calibration vs scoring windows still strictly 1982-2000 (1981 warm-up) / 2001-2014?
 5. Does the new module leave existing `QED_*`/`HYD_*` notebooks untouched?

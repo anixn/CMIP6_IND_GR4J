@@ -174,10 +174,19 @@ struct_read_corrected <- function(policy, gcm, ssp, tier, id, var) {
 }
 
 struct_forcing <- function(policy, gcm, ssp, tier, id, lat, keep_dates) {
-   pc <- struct_read_corrected(policy, gcm, ssp, tier, id, "pr")
-   tx <- struct_read_corrected(policy, gcm, ssp, tier, id, "tasmax")
-   tn <- struct_read_corrected(policy, gcm, ssp, tier, id, "tasmin")
+   ## cap500 / cap2000 are cap levels on the linear pr tail, not separate
+   ## corrected trees: read the linear tree and apply the cap after reading
+   read_policy <- policy
+   pr_cap <- Inf
+   if (policy %in% c("cap500", "cap2000")) {
+      read_policy <- "linear"
+      pr_cap <- as.numeric(sub("cap", "", policy))
+   }
+   pc <- struct_read_corrected(read_policy, gcm, ssp, tier, id, "pr")
+   tx <- struct_read_corrected(read_policy, gcm, ssp, tier, id, "tasmax")
+   tn <- struct_read_corrected(read_policy, gcm, ssp, tier, id, "tasmin")
    if (is.null(pc) || is.null(tx) || is.null(tn)) return(NULL)
+   if (is.finite(pr_cap)) pc[["pr"]] <- pmin(pc[["pr"]], pr_cap)
 
    dt <- Reduce(function(x, y) merge(x, y, by = "date", all = TRUE),
                 list(pc, tx, tn))
