@@ -290,12 +290,25 @@ if (want_fig("figF")) {
             axis.title = element_blank(), panel.grid = element_blank(),
             legend.position = "none",
             plot.margin = margin(1, 1, 1, 1, "mm")),
-      labs(x = NULL, y = NULL))
+      labs(x = NULL, y = NULL),
+      ## hand-drawn scale: graticule text cannot be rendered on this PDF device
+      lapply(c(70, 80, 90), function(lon) list(
+         annotate("segment", x = lon, xend = lon, y = 7, yend = 7.45,
+                  colour = pal_grey[["g5"]], linewidth = 0.3),
+         annotate("text", x = lon, y = 7.45, label = paste0(lon, "\u00b0E"),
+                  size = 2.0, family = fig_font, colour = pal_grey[["g6"]],
+                  vjust = 0))),
+      lapply(c(10, 15, 20), function(lat) list(
+         annotate("segment", x = 68, xend = 68.5, y = lat, yend = lat,
+                  colour = pal_grey[["g5"]], linewidth = 0.3),
+         annotate("text", x = 68.4, y = lat, label = paste0(lat, "\u00b0N"),
+                  size = 2.0, family = fig_font, colour = pal_grey[["g6"]],
+                  hjust = 0))))
 
    ## inset distribution drawn inside the map frame (bottom-left), in map
    ## coordinates, so no nested grob is needed
-   inset <- function(x, fill, x0 = 85.2, x1 = 91.6, y0 = 9.2, y1 = 15.2,
-                     cuts = NULL, lab = NULL) {
+   inset <- function(x, fill, x0 = 83.4, x1 = 91.6, y0 = 9.2, y1 = 15.4,
+                     cuts = NULL, lab = NULL, lab2 = NULL) {
       h <- graphics::hist(x, breaks = 20, plot = FALSE)
       xr <- range(x, na.rm = TRUE)
       to_x <- function(v) x0 + (v - xr[1]) / diff(xr) * (x1 - x0)
@@ -311,7 +324,10 @@ if (want_fig("figF")) {
                      fill = fill, colour = NA)
          }),
          annotate("text", x = x0 + 0.15, y = y1 - 0.25, label = lab,
-                  hjust = 0, vjust = 1, size = 2.1, colour = pal_grey[["g6"]]))
+                  hjust = 0, vjust = 1, size = 2.1, colour = pal_grey[["g6"]]),
+         if (!is.null(lab2))
+            annotate("text", x = x0 + 0.15, y = y0 + 0.45, label = lab2,
+                     hjust = 0, vjust = 0, size = 1.9, colour = pal_grey[["g6"]]))
       if (!is.null(cuts)) {
          g <- c(g, lapply(cuts, function(cv)
             annotate("segment", x = to_x(cv), xend = to_x(cv), y = y0 + 0.25,
@@ -323,10 +339,8 @@ if (want_fig("figF")) {
    cuts <- as.numeric(stats::quantile(pt_dt$aridity, c(1/3, 2/3)))
 
    map_a <- ggplot() + base_map +
-      geom_point(data = pt_dt[arid_tercile != "dry"], aes(lon, lat, fill = share),
-                 shape = 21, size = 1.6, stroke = 0.25, colour = "white") +
-      geom_point(data = pt_dt[arid_tercile == "dry"], aes(lon, lat, fill = share),
-                 shape = 21, size = 2.3, stroke = 0.45, colour = "#1A1A1A") +
+      geom_point(data = pt_dt, aes(lon, lat, fill = share), shape = 21,
+                 size = 1.7, stroke = 0.25, colour = "white", family = fig_font) +
       scale_fill_gradientn(colours = c("#F7F7F7", "#A8D5C2", "#2E8B6F", "#0B5D45"),
                            limits = c(0, 1), name = "share, \u03b7\u00b2") +
       inset(pt_dt$share, pal_terms[["Structure"]],
@@ -339,7 +353,7 @@ if (want_fig("figF")) {
       scale_fill_gradientn(colours = c(pal_grey[["g2"]], pal_grey[["g5"]],
                                        "#E69F00"), name = "PET/P") +
       inset(pt_dt$aridity, "#E69F00", cuts = cuts,
-            lab = "catchments") +
+            lab = "catchments", lab2 = "dashed = aridity terciles") +
       annotate("text", x = 92.7, y = 24.7, label = "(b)", hjust = 1, vjust = 1,
                size = 3.2, fontface = "bold", colour = ink)
 
