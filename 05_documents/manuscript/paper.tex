@@ -209,11 +209,13 @@ to small headwaters.
 \end{table}
 
 \begin{table}[t]
-\caption{The selected 14-GCM shortlist, its forcing and discharge ranks, and
-the scenarios each model actually covers on disk. A dash means the model has no
-archive for that SSP; coverage is stated, never padded.}
+\caption{The selected 14-GCM shortlist, the modelling centre of each model
+(CMIP6 institution identifier, which shows the two related pairs), its forcing
+and discharge ranks, and the scenarios each model actually covers on disk. A
+dash means the model has no archive for that SSP; coverage is stated, never
+padded.}
 \label{tab:gcm}
-\small
+\footnotesize
 \input{../../03_results/tables/tab_gcm.tex}
 \end{table}
 
@@ -364,6 +366,20 @@ parameters are fixed because the snow routine is inert over Peninsular India.
 The matrix is the reason the structure degrees of freedom are split into
 within-family (2 df) and cross-family (3 df) blocks.}
 \label{fig:structures}
+\end{figure}
+
+\begin{figure}[t]
+\includegraphics[width=\textwidth]{../../04_figures/figM5_concepts.pdf}
+\caption{What each structure is made of, as a water path rather than a matrix.
+One panel per model: rainfall enters a production or soil store, leaves as
+effective rain, and is routed to discharge, with the free parameters named.
+GR4J, GR5J and GR6J share the chain and differ in the exchange term; HBV adds a
+snow routine that is inert over Peninsular India; IHACRES separates deficit
+accounting from a two-store linear routing; SIMHYD chains interception,
+infiltration loss, a soil store and a groundwater store. Schematic only: the
+equations are in the cited papers and the component bookkeeping is
+Fig.~\ref{fig:structures}.}
+\label{fig:concepts}
 \end{figure}
 
 The three GR4J-family structures are implemented through airGR
@@ -799,11 +815,13 @@ one.
 
 \begin{figure}[t]
 \includegraphics[width=\textwidth]{../../04_figures/figF_map.pdf}
-\caption{Where the share lives. (a) Per-catchment structure share for Q95,
-averaged over scenarios and windows; (b) the same catchments coloured by aridity
-(PET/P). High shares coincide with high aridity in the west and centre and in
-the southern rain shadow; the wet Western Ghats and the humid east carry the
-lowest shares.}
+\caption{Where the share lives. Catchment outlines are unfilled; the symbol at
+each catchment marks its gauge location and is coloured by (a) the
+per-catchment structure share for Q95, averaged over scenarios and windows, and
+(b) aridity (PET/P). The marginal histograms below each map give the
+distribution of the mapped variable, with the tercile cuts dashed in (b). High
+shares coincide with high aridity in the west and centre and in the southern
+rain shadow; the wet Western Ghats and the humid east carry the lowest shares.}
 \label{fig:map}
 \end{figure}
 
@@ -811,7 +829,12 @@ lowest shares.}
 optimiser and the calibration objective}
 \label{sec:robustness}
 
-Five checks were run before the result was accepted.
+Five checks were run before the result was accepted, and Table~\ref{tab:audit}
+collects them with the wider pre-submission audit: partition closure, the
+interaction, parameter spread, blocked cross-validation, the GCM leave-one-out
+and family-reduced ensembles, tail extrapolation, indicator overlap and
+retention bias. Each row is a diagnostic, not a new decomposition, and none of
+them changes a reported share.
 
 \emph{Leave one structure out.} Removing each structure in turn leaves the
 dry-tercile structure share between \looMin{} and \looMax{} across the low-flow
@@ -851,7 +874,11 @@ only when every member is fitted to the quantity being decomposed.
 \emph{GCM dependence.} Dropping each GCM in turn leaves the dry-tercile GCM
 share between \gcmLooMin{} and \gcmLooMax{} and the structure share between
 0.712 and 0.784, so no single model carries the GCM contribution. The shortlist
-is still a fixed set of models and one member per model is used, so internal
+is also not fourteen independent models: two pairs share a modelling centre and
+a parent model (MIROC6 with MIROC-ES2L, EC-Earth3-Veg-LR with EC-Earth3;
+Table~\ref{tab:gcm} lists the centre of each). Removing one member of each pair
+keeps the GCM share at 0.143 and the structure share at 0.729, so the ordering
+does not depend on the related models. One member per model is used, so internal
 variability is not separated from structural difference between models
 (Sect.~\ref{sec:limits}).
 
@@ -871,6 +898,15 @@ is required for the indicator.}
 \label{tab:loo}
 \small
 \input{../../03_results/tables/tab_loo.tex}
+\end{table}
+
+\begin{table}[t]
+\caption{Pre-submission audit. Each row is a diagnostic on the reported
+decomposition, not a new decomposition, and every value is read from the
+audit tables in 03\_results/struct.}
+\label{tab:audit}
+\footnotesize
+\input{../../03_results/tables/tab_audit.tex}
 \end{table}
 
 \subsection{Parameter uncertainty inside each structure}

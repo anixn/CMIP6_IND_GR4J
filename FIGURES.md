@@ -251,7 +251,8 @@ grew from four to six members. Main-text figures, in citation order:
 | 4 | `figC_skill` | result | Validation logNSE by structure (all vs dry) and the 6x6 Spearman rank agreement | `make_figures_paper.R` | `struct_calib_summary_log.csv` |
 | 5 | `figD_blocks` | result | Within-family (2 df) vs cross-family (3 df) blocks in the dry tercile, with CI | `make_figures_paper.R` | `shares_tercile_log.csv` |
 | 6 | `figB_gradient` | result | Per-catchment share against continuous PET/P, four indicators, fit and 95 % band, tercile boundaries | `make_figures_paper.R` | `variance_shares_6struct_log.csv`, `gradient_boot_log.csv` |
-| 7 | `figF_map` | result | 192 catchments by structure share (Q95) and by aridity | `make_figures_paper.R` | `variance_shares_6struct_log.csv`, `all_catchments.shp` |
+| 7 | `figF_map` | result | 192 catchments: unfilled outlines, gauge symbol coloured by structure share (Q95) and by aridity, with marginal histograms | `make_figures_paper.R` | `variance_shares_6struct_log.csv`, `all_catchments.shp` |
+| 3b | `figM5_concepts` | schematic | Water path through each of the six structures, parameter names on the boxes | `make_figures_method.R` | model configuration |
 | 8 | `figE_range` | result | Projected log10 Q95 range by window for three ensembles (structure with GCM fixed, GCM with structure fixed, full ensemble), dry and wet terciles | `make_figures_paper.R` | `design_rule_tercile_log.csv` |
 
 Appendix figures: `figM1_workflow` (design of the analysis) and

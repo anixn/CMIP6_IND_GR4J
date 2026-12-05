@@ -79,23 +79,28 @@ have <- rbindlist(lapply(sl$model, function(m) {
 }))
 cov <- dcast(have, model ~ ssp, value.var = "ssp",
              fun.aggregate = function(x) "$\\bullet$", fill = "--")
+
+## modelling centre (CMIP6 institution_id) and the related-model pairs
+cen <- fread(file.path(struct_res_dir, paste0("audit_gcm_centre", struct_log_suffix, ".csv")))
 cov <- merge(sl[, .(model, qed_forcing_rank, gr4j_discharge_rank, hybrid_rank_mean)],
              cov, by = "model", all.x = TRUE)
+cov <- merge(cov, cen[, .(model = gcm, centre)], by = "model", all.x = TRUE)
+cov[is.na(centre), centre := "--"]
 setorder(cov, hybrid_rank_mean)
 ssp_cols <- grep("^ssp", names(cov), value = TRUE)
 
 gl <- c("\\tophline",
-        paste0(paste(c("GCM", "Forcing rank", "Discharge rank", "Hybrid rank",
-                       ssp_cols), collapse = " & "), " \\\\"),
+        paste0(paste(c("GCM", "Centre", "Forcing rank", "Discharge rank",
+                       "Hybrid rank", ssp_cols), collapse = " & "), " \\\\"),
         "\\middlehline")
 for (i in seq_len(nrow(cov))) {
-   gl <- c(gl, paste(c(cov$model[i], cov$qed_forcing_rank[i],
+   gl <- c(gl, paste(c(cov$model[i], cov$centre[i], cov$qed_forcing_rank[i],
                        cov$gr4j_discharge_rank[i],
                        formatC(cov$hybrid_rank_mean[i], format = "f", digits = 1),
                        unlist(cov[i, ..ssp_cols])), collapse = " & ") |> paste0(" \\\\"))
 }
 gl <- c(gl, "\\bottomhline")
-gl <- c(sprintf("\\begin{tabular}{lrrr%s}", paste(rep("c", length(ssp_cols)), collapse = "")),
+gl <- c(sprintf("\\begin{tabular}{llrrr%s}", paste(rep("c", length(ssp_cols)), collapse = "")),
         gl, "\\end{tabular}")
 writeLines(gl, file.path(tbl_dir, "tab_gcm.tex"))
 
