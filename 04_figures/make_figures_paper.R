@@ -293,7 +293,7 @@ if (want_fig("figF")) {
 
    ## inset distribution drawn inside the map frame (bottom-left), in map
    ## coordinates, so no nested grob is needed
-   inset <- function(x, fill, x0 = 73.4, x1 = 77.8, y0 = 7.7, y1 = 10.6,
+   inset <- function(x, fill, x0 = 86.0, x1 = 92.6, y0 = 7.6, y1 = 13.6,
                      cuts = NULL, lab = NULL) {
       h <- graphics::hist(x, breaks = 20, plot = FALSE)
       xr <- range(x, na.rm = TRUE)
@@ -337,7 +337,7 @@ if (want_fig("figF")) {
       scale_fill_gradientn(colours = c(pal_grey[["g2"]], pal_grey[["g5"]],
                                        "#E69F00"), name = "PET/P") +
       inset(pt_dt$aridity, "#E69F00", cuts = cuts,
-            lab = "catchments (dashed: terciles)") +
+            lab = "catchments; dashes = terciles") +
       annotate("text", x = 92.7, y = 24.7, label = "(b)", hjust = 1, vjust = 1,
                size = 3.2, fontface = "bold", colour = ink)
 
