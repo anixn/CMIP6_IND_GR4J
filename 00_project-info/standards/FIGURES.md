@@ -1,12 +1,13 @@
 # Scientific Figure Standard
 
-**Version:** 3.1 — 2026-11-30  
+**Version:** 3.6 — 2026-12-05  
 **Applies to:** data figures, maps, diagrams, and other manuscript visuals.
 
 This document owns figure specification, design, export, modification, and
 quality control. Project and run rules live only in
-[WORKFLOW.md](WORKFLOW.md). `MUST`, `SHOULD`, and `MAY` have the meanings defined
-there.
+[WORKFLOW.md](WORKFLOW.md); writing and communication rules live only in
+[WRITING.md](WRITING.md). `MUST`, `SHOULD`, and `MAY` have the meanings
+defined in WORKFLOW.md.
 
 Journal or publisher instructions take precedence over this standard. Record
 the exception in `FIGURES.md` and apply it consistently across the manuscript.
@@ -85,7 +86,8 @@ use 8 pt.
   sample size, metrics, calibration/validation periods, and meaningful
   uncertainty.
 - Maps MUST use an appropriate projected CRS, legible units/classes, explicit
-  NoData treatment, and a scale bar or north arrow when needed.
+  NoData treatment, and the north arrow and zebra-segment scale bar required
+  by F9.
 - Official colours MUST be used for established classifications.
 - Data, classifications, boundaries, axis limits, or uncertainty MUST NOT be
   changed merely to improve appearance.
@@ -131,12 +133,73 @@ A figure may be marked `final` only when all applicable checks pass:
 - [ ] Colour use passes the Colour system (greyscale-first, double encoding,
   approved palettes, no `jet`/`turbo`).
 - [ ] Scientific content passes F5.
+- [ ] Diagrams and maps pass F9: rounded nodes and step connectors; every map
+  has the toolkit north-arrow SVG and a zebra scale bar.
 - [ ] Nothing is clipped, overlapping, or changed outside the requested edit.
 - [ ] Dimensions and export pass F6; files were inspected at 100%.
 - [ ] `FIGURES.md` and `RUN_SUMMARY.md` are current.
 
 `final` means the figure passed this gate; it does not mean the associated
 science is validated or the manuscript is complete.
+
+### F9 — Draw diagrams and maps to standard conventions
+
+#### Flow diagrams
+
+- Process and step nodes MUST be rounded rectangles. Use one corner radius for
+  the whole diagram—typically 2–3 mm at final print size and never more than
+  half the node height. A square corner is allowed only where the shape itself
+  carries meaning (document, data store, table) or a journal symbol set
+  requires it. Comparable diagrams in one manuscript SHOULD share the radius.
+- Use one shape language: rounded rectangle for a process, diamond for a
+  decision, stadium for start/end, and parallelogram for input/output. Shape
+  and corner style MUST NOT vary for decoration.
+- Connectors MUST be step-type (orthogonal/elbow) lines made of horizontal and
+  vertical segments that meet at 90°, each ending in one clear arrowhead.
+  Diagonal, curved, and freehand connectors MUST NOT be used. Route
+  top-to-bottom or left-to-right, minimise bends and crossings, and attach
+  connectors to node edges rather than corners.
+- Label decision branches (for example `Yes`/`No`) beside the connector and
+  keep arrow direction unambiguous.
+- Diagram text MUST fit inside its node with padding and MUST NOT touch the
+  border. Labels follow the F3 type scheme.
+- Renderer defaults that curve or diagonalise links MUST be overridden before
+  export. Check the final PDF/SVG at 100%; a source preview is not evidence.
+- Diagrams MUST be monochrome by default: white or light-grey fills, dark
+  text, and dark connectors. Distinguish node classes by fill lightness,
+  border style, or shape—not by hue. Colour follows the [Colour
+  system](#colour-system) only when required and MUST be double-encoded.
+
+#### Maps
+
+- Every map MUST include a north arrow and a segmented scale bar. They are
+  figure elements, not optional decoration.
+- The north arrow MUST be the toolkit SVG `assets/north-arrow-2.svg` (project
+  path `00_project-info/standards/assets/north-arrow-2.svg`). Place it as an
+  undistorted vector, typically 10–15 mm high and large enough for the embedded
+  `N` to stay legible at final size. Do not redraw, substitute, crop, mirror,
+  or stretch it. Rotate it only to align with true north. Do not add a second
+  north label. Use the black fill on light backgrounds and invert to white only
+  where contrast requires it.
+- The arrow MUST indicate true north or state clearly that it shows grid
+  north. If the projection makes one arrow misleading (global or polar maps),
+  use a labelled graticule or meridian indicator instead and record the
+  exception in the detail block.
+- The scale bar MUST be a zebra strip: alternating filled and open segments,
+  usually two to four, with round-number divisions and explicit units (for
+  example `0 5 10 km`). It MUST be calculated from the map's projection and
+  scale—at the central latitude for geographic coordinates—not drawn by eye,
+  and MUST remain correct after resizing and export.
+- Place the north arrow and scale bar in a consistent margin or corner, clear
+  of data and labels. Comparable panels MUST use the same style and position.
+  Panels MAY share one arrow and bar only when orientation and scale are
+  identical and the sharing is stated.
+- North arrow, scale bar, neatline, and other map furniture MUST stay
+  monochrome so they do not compete with the data. The map itself still
+  follows the Colour system. A map SHOULD stay greyscale when lightness and
+  hatching separate its classes; add colour only when the redundancy and
+  necessity tests pass.
+- Record the CRS/projection, scale, and source in the caption or detail block.
 
 ---
 
@@ -157,7 +220,7 @@ a row below matches.
 | Continuous field (map or image) | Yes | Viridis family or Crameri sequential ramp |
 | Signed anomaly with a meaningful zero | Yes | Blue–white–red diverging, centred on the reference |
 | Discrete map classes | Yes | Tested qualitative palette, or grey ramp + hatching |
-| Workflow and conceptual diagrams | Pale fills only | Academic Slate |
+| Workflow and conceptual diagrams | Rarely | Greyscale fills and borders; Academic Slate only when colour is justified and double-encoded |
 
 Two tests must both pass before colour is added: the **redundancy test**
 (remove the colour — is anything harder to read?) and the **necessity test**
@@ -201,10 +264,13 @@ centred exactly on the reference value; symmetric limits only when justified.
 
 Spot accent: `#B2182B`, at most once per figure, on the item of interest.
 
-Diagram fills (Academic Slate): data `#D8E8E5`, processing `#DCE5F0`,
-analysis `#E5E0EF`, decision `#F2E7CE`, validation `#EBDDD9`, output
-`#D9E8DE`; text and borders `#34495E`, connectors `#718096`. Keep labels dark;
-use at most 5–6 node classes per diagram.
+Diagram fills default to monochrome: white `#FFFFFF` and the light greys above
+(`#EEEEEE`, `#C9C9C9`) for nodes, with text, borders, and connectors in
+`#333333`–`#444444`. If the redundancy and necessity tests justify colour, use
+Academic Slate: data `#D8E8E5`, processing `#DCE5F0`, analysis `#E5E0EF`,
+decision `#F2E7CE`, validation `#EBDDD9`, output `#D9E8DE`; text and borders
+`#34495E`, connectors `#718096`. Keep labels dark and use at most 5–6 node
+classes per diagram.
 
 ### Colour rules
 
@@ -241,7 +307,7 @@ complex figures.
 **Font / fallback:** Roboto / Not used
 **Type scheme:** panel 11 pt / title-axis 10 pt / secondary 9 pt
 **Target width:** 160 mm or journal width
-**Standard:** Toolkit 3.1 or a tagged release/commit
+**Standard:** Toolkit 3.6 or a tagged release/commit
 
 ## Register
 
@@ -258,34 +324,11 @@ Record publisher exceptions in the relevant row or detail block.
 
 - **Panels:** a) … b) … c) …
 - **Encodings:** x, y, colour, shape, line, facet.
+- **Diagram / map conventions:** Rounded nodes and step connectors; toolkit
+  north-arrow SVG and zebra scale bar; or the recorded exception.
 - **Statistics / uncertainty:** Metrics, n, periods, units, intervals.
 - **Palette / classifications:** Fixed mappings and any official scheme.
 - **Caption draft:** What is shown, without overstating the result.
 - **Publisher exception:** None, or the instruction and affected figures.
 - **Final check:** Date and the relevant `RUN_SUMMARY.md` entry.
 ```
-
----
-
-## Project addendum ??? conceptual flowcharts (2026-12-03)
-
-This project has two figure classes:
-
-1. **Data figures** are drawn by `04_figures/make_figures.R` with
-   `theme_academic.R`.
-2. **Conceptual flowcharts** (`fig00`, `fig01`, `fig02`) are Mermaid sources in
-   `04_figures/flowcharts/`, rendered by Pele (pele.run) through
-   `flowcharts/render_pele.R`.
-
-Flowchart rules (binding for this manuscript):
-
-- Every node MUST be a rounded rectangle: Mermaid syntax `id("label")`.
-- Every connector MUST use `curve: step`, set in the `.mmd` init directive and
-  in the render options.
-- Corner radius: `--pele-radius: 8px` on the diagram container.
-- Target width 160 mm. Print the PDF with Chrome, not librsvg: librsvg does not
-  resolve Pele's CSS-variable strokes and drops every connector.
-- Palette and type follow this standard; node fills use the Academic Slate
-  classes.
-- Mermaid sources and the vendored Pele bundle are committed; regenerate with
-  `Rscript 04_figures/flowcharts/render_pele.R`.

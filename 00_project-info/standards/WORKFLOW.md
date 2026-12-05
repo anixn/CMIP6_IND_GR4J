@@ -1,10 +1,11 @@
 # Reproducible Research Workflow
 
-**Version:** 3.1 — 2026-11-30  
+**Version:** 3.6 — 2026-12-05  
 **Scope:** computational research in any discipline or language.
 
 This document owns project structure, naming, execution, data integrity, run
-reporting, and handover. Figure rules live only in [FIGURES.md](FIGURES.md).
+reporting, and handover. Figure rules live only in [FIGURES.md](FIGURES.md);
+writing and communication rules live only in [WRITING.md](WRITING.md).
 
 ## Rule language
 
@@ -18,10 +19,11 @@ results untraceable.
 
 ## Core rules
 
-### R1 — Use the smallest structure that works
+### R1 — Use the numbered structure
 
-New projects SHOULD use the numbered layout below. Create a folder only when
-its first real file arrives.
+The numbered layout below is the required project structure. Create each
+folder at its prescribed numbered path when its first real file arrives; do
+not pre-create empty folders.
 
 ```text
 project-name/
@@ -36,6 +38,7 @@ project-name/
 ├── 05_documents/          # manuscript, reports, supplementary material
 ├── 06_references/         # sources, bibliography, prior-art register support
 ├── 07_archive/            # superseded material retained for audit
+├── AGENTS.md              # mandatory rule router for LLM agents
 ├── README.md
 ├── PROJECT_STATUS.md
 ├── RUN_SUMMARY.md
@@ -43,10 +46,17 @@ project-name/
 └── FIGURES.md             # when figures exist
 ```
 
+- New projects MUST follow the numbered paths exactly. Custom subfolders MUST
+  live inside the matching numbered folder, not at the project root.
+- Every project MUST have a root `AGENTS.md` that routes agents to the
+  applicable standard before work and MUST NOT replace the standards as the
+  source of truth.
+- Existing projects MUST record their mapping to this structure in the project
+  README, MUST use numbered paths for all new material, and SHOULD converge as
+  files are moved for other reasons. A stable project SHOULD NOT be reorganised
+  only for conformity.
 - Raw data, code, results, figures, and documents MUST NOT be mixed.
 - `03_results/` contains numbers and tables; `04_figures/` contains pictures.
-- Existing working layouts MUST be preserved. Record their mapping in the
-  project README instead of reorganising only for conformity.
 - Empty folders and speculative hierarchies SHOULD NOT be created.
 
 ### R2 — Name files so order and purpose are obvious
@@ -205,7 +215,7 @@ unused rows.
 ````markdown
 # Project title
 
-**Toolkit version:** 3.1 or a tagged release/commit
+**Toolkit version:** 3.6 or a tagged release/commit
 **Last updated:** YYYY-MM-DD
 
 ## Question
@@ -246,7 +256,8 @@ Optional stage or smoke-test command: `...`.
 
 ## Structure
 
-Use this table to map an existing layout or explain the standard layout.
+New projects copy this layout. Existing projects MUST map their current
+folders to it here and MUST use the numbered paths for new material.
 
 | Path | Purpose |
 |---|---|
@@ -379,35 +390,3 @@ Optional one-line receipt for chat:
 ```text
 Run YYYY-MM-DD HH:MM: <command/stage> → <result>; <key output>; changed <files>; next: <action>.
 ```
-
----
-
-## Project addendum — folder layout and document placement (2026-12-04)
-
-This project uses the toolkit 3.1 numbered layout (R1) and applies R2/R7 by role:
-
-- `01_data/raw/` is read-only source data; `01_data/processed/` holds every
-  script-generated series, cache and module table, including the git-ignored
-  bulk; `01_data/external/` holds third-party layers (the India shapefiles,
-  mapping only).
-- `02_scripts/` holds every notebook and producer, numbered by phase. The entry
-  point `run_all.R` stays at the project root and renders from there.
-  `02_scripts/project_root.R` resolves the repository root from the git marker;
-  no script may carry a machine-specific absolute path (R3).
-- `03_results/` holds numbers and tables: `03_results/struct/` for the aggregate
-  result tables and `paper_numbers.tex` that the manuscript cites,
-  `03_results/tables/` for the LaTeX fragments `paper.tex` includes.
-- `04_figures/` holds the publication figures, their producers, the house style
-  and the fonts. A figure is written only by its producer.
-- `05_documents/manuscript/` holds only the paper and its build inputs:
-  `paper.tex`, `paper.pdf`, `references.bib`, `compile_paper.R` and the
-  Copernicus class (`copernicus.cls`, `.bst`, `.cfg` and screen styles).
-- `05_documents/docs/` holds governing analysis documents that are not the
-  paper: `specs/`, `roadmap/`, install notes, the environment export, the agent
-  log and its `archive/`.
-- `07_archive/` holds superseded material kept for audit; its `README.md` states
-  what is there and what superseded it.
-- The R7 records (`README.md`, `PROJECT_STATUS.md`, `RUN_SUMMARY.md`,
-  `PRIOR_ART.md`) and `FIGURES.md` stay at the project root.
-- A document MUST NOT sit in `05_documents/manuscript/` merely because the paper
-  cites it; cite it by its `05_documents/docs/specs/` path.

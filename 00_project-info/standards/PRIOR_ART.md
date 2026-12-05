@@ -1,6 +1,6 @@
 # Prior Art, Novelty and Validation Protocol
 
-**Version:** 3.1 — 2026-11-30  
+**Version:** 3.6 — 2026-12-05  
 **Scope:** literature survey, prior-art search, gap framing, objective
 formation, novelty checking, and validation design for computational research
 in hydrology, water resources, earth science, climate change, and statistics.
@@ -8,8 +8,9 @@ in hydrology, water resources, earth science, climate change, and statistics.
 This document owns how a study is *justified* before it is built: what exists,
 what is missing, why the missing piece matters, and how the answer will be
 validated. Project execution rules live in [WORKFLOW.md](WORKFLOW.md); figure
-rules live in [FIGURES.md](FIGURES.md). `MUST`, `SHOULD`, and `MAY` have the
-meanings defined there.
+rules live in [FIGURES.md](FIGURES.md); writing and communication rules live in
+[WRITING.md](WRITING.md). `MUST`, `SHOULD`, and `MAY` have the meanings
+defined in WORKFLOW.md.
 
 A good study rests on three defensible claims, made **in this order**:
 
@@ -190,7 +191,7 @@ delete recorded searches or screened sources.
 
 **Project:** Project title
 **Question area:** Short topic statement
-**Standard:** Toolkit 3.1 or a tagged release/commit
+**Standard:** Toolkit 3.6 or a tagged release/commit
 **Novelty gate:** Not passed / Passed YYYY-MM-DD / Reframed YYYY-MM-DD
 
 ## Search log

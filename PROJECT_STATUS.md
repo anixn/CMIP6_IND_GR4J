@@ -27,13 +27,13 @@
 
 ## 3. Overall project status
 
-| Stage                            | Status      | Evidence                                                                                                                              |
-| -------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Research design                  | Complete    | `AGENTS.md`, `05_documents/manuscript/paper.tex`, `05_documents/docs/specs/NOVELTY_AND_ANOVA_SPEC.md` v2, novelty gate in `05_documents/docs/specs/VERIFICATION_MEMO.md` |
-| Data acquisition and preparation | Complete    | QED chain; 22 all-variable CMIP6 models; 14-model hybrid shortlist in `01_data/processed/hyd/model_shortlist_final.csv`                  |
-| Analysis and modelling           | Complete    | `h1_verdict.md` through `h5_verdict.md`, plus the four-structure partition in `03_results/struct/`                                     |
-| Validation and uncertainty       | Complete    | V1-V4 verdicts complete; structure shares bootstrapped on catchments                                                                    |
-| Figures, tables, and manuscript  | Complete    | `04_figures/` (9 figures), `05_documents/manuscript/paper.pdf` (22 pages)                                                             |
+| Stage                            | Status   | Evidence                                                                                                                                                                 |
+| -------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Research design                  | Complete | `AGENTS.md`, `05_documents/manuscript/paper.tex`, `05_documents/docs/specs/NOVELTY_AND_ANOVA_SPEC.md` v2, novelty gate in `05_documents/docs/specs/VERIFICATION_MEMO.md` |
+| Data acquisition and preparation | Complete | QED chain; 22 all-variable CMIP6 models; 14-model hybrid shortlist in `01_data/processed/hyd/model_shortlist_final.csv`                                                  |
+| Analysis and modelling           | Complete | `h1_verdict.md` through `h5_verdict.md`, plus the four-structure partition in `03_results/struct/`                                                                       |
+| Validation and uncertainty       | Complete | V1-V4 verdicts complete; structure shares bootstrapped on catchments                                                                                                     |
+| Figures, tables, and manuscript  | Complete | `04_figures/` (9 figures), `05_documents/manuscript/paper.pdf` (22 pages)                                                                                                |
 
 | Evidence area                    | State                                |
 | -------------------------------- | ------------------------------------ |
@@ -43,15 +43,15 @@
 
 ## 4. Project metrics
 
-| Metric | Value | Source |
-|---|---|---|
-| Catchments calibrated under all four structures | 192 (64/64/64 aridity terciles) | `01_data/processed/valid/v1_verdict.md` |
-| H1 pooled rank divergence, rho [95 % CI] | -0.027 [-0.095, 0.038] | `01_data/processed/lowflow/h1_verdict.md` |
-| Dry-tercile structure share, Q95 (GCM share) | 0.693 (0.156) | `03_results/struct/shares_tercile_log.csv` |
-| Aridity gradient of the structure share | +0.239 [0.195, 0.290] per unit PET/P | `03_results/struct/gradient_boot_log.csv` |
-| Leave-one-structure-out dry share, Q95 | 0.478-0.781 | `03_results/struct/loo_log.csv` |
-| H4 summary cells with structure share >= 5 % | 149 of 180 | `01_data/processed/decomp/h4_verdict.md` |
-| V4 synthetic resolution of a true 1-month lag | 0.490-0.499 (threshold 0.80) | `01_data/processed/valid/v4_verdict.md` |
+| Metric                                          | Value                                | Source                                     |
+| ----------------------------------------------- | ------------------------------------ | ------------------------------------------ |
+| Catchments calibrated under all four structures | 192 (64/64/64 aridity terciles)      | `01_data/processed/valid/v1_verdict.md`    |
+| H1 pooled rank divergence, rho [95 % CI]        | -0.027 [-0.095, 0.038]               | `01_data/processed/lowflow/h1_verdict.md`  |
+| Dry-tercile structure share, Q95 (GCM share)    | 0.693 (0.156)                        | `03_results/struct/shares_tercile_log.csv` |
+| Aridity gradient of the structure share         | +0.239 [0.195, 0.290] per unit PET/P | `03_results/struct/gradient_boot_log.csv`  |
+| Leave-one-structure-out dry share, Q95          | 0.478-0.781                          | `03_results/struct/loo_log.csv`            |
+| H4 summary cells with structure share >= 5 %    | 149 of 180                           | `01_data/processed/decomp/h4_verdict.md`   |
+| V4 synthetic resolution of a true 1-month lag   | 0.490-0.499 (threshold 0.80)         | `01_data/processed/valid/v4_verdict.md`    |
 
 ## 5. Key findings so far
 
@@ -120,12 +120,12 @@ carry 13 models, stated everywhere.
 
 ## 7. Pending tasks
 
-| Priority | Task | Dependency / reason | Status |
-|---|---|---|---|
-| High | Confirm the paper's Method section against the new paths | Figure and table includes now use `../../04_figures/` and `../../03_results/tables/` | Done |
-| Medium | Re-render the QED/HYD notebooks end to end from `02_scripts/` | Only one setup notebook was rendered during the move; a full chain run would confirm every chunk path | Pending |
-| Medium | §11 reporting hygiene: permutation null for "149 of 180", pooled-Spearman definition | Not part of the N1/N3/N4 request | Pending |
-| Low | Archive or delete the older module tables still under `01_data/processed/` | They belong to the withdrawn four-objective manuscript; `03_results/` now holds the paper's numbers | Pending |
+| Priority | Task                                                                                 | Dependency / reason                                                                                   | Status  |
+| -------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------- |
+| High     | Confirm the paper's Method section against the new paths                             | Figure and table includes now use `../../04_figures/` and `../../03_results/tables/`                  | Done    |
+| Medium   | Re-render the QED/HYD notebooks end to end from `02_scripts/`                        | Only one setup notebook was rendered during the move; a full chain run would confirm every chunk path | Pending |
+| Medium   | §11 reporting hygiene: permutation null for "149 of 180", pooled-Spearman definition | Not part of the N1/N3/N4 request                                                                      | Pending |
+| Low      | Archive or delete the older module tables still under `01_data/processed/`           | They belong to the withdrawn four-objective manuscript; `03_results/` now holds the paper's numbers   | Pending |
 
 ## 8. Next action
 
