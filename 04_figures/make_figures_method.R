@@ -434,5 +434,3 @@ if (want_fig("figM5")) {
 
    save_fig(p, fig, "figM5_concepts", height_mm = H)
 }
-NA
-}

@@ -264,81 +264,85 @@ if (want_fig("figF")) {
    pol <- sf::st_make_valid(sf::st_transform(pol, 4326))
    pol$catchment <- struct_id(pol$gauge_id)
    pol <- merge(pol, sh, by = "catchment")
+
+   ## gauge coordinates from the CAMELS-IND attributes, not a polygon centroid
+   topo <- data.table::fread(file.path(root, "01_data/raw/camels_ind_forcings",
+                                        "attributes_csv", "camels_ind_topo.csv"))
+   topo[, catchment := struct_id(gauge_id)]
+   pt_dt <- merge(topo[, .(catchment, lon = cwc_lon, lat = cwc_lat)],
+                  sh, by = "catchment")
+
    ind <- sf::st_read(file.path(root, "01_data/external/india_shp",
                                 "IndiaBoundary.shp"), quiet = TRUE)
    ind <- sf::st_make_valid(sf::st_transform(ind, 4326))
-   ## dissolve to the national outline: the file carries internal state edges,
-   ## which read as straight lines under the catchment layer
-   ind <- sf::st_union(ind)                      # keeps the CRS
+   ind <- sf::st_union(ind)
    ind <- sf::st_set_crs(ind, 4326)
-
-   ## gauge points: a point guaranteed inside each polygon, used only to place
-   ## the symbol; the catchment outline stays unfilled
-   pts <- sf::st_point_on_surface(sf::st_geometry(pol))
-   pt_dt <- data.table(lon = sf::st_coordinates(pts)[, 1],
-                       lat = sf::st_coordinates(pts)[, 2],
-                       share = pol$share, aridity = pol$aridity)
 
    base_map <- list(
       geom_sf(data = ind, fill = "white", colour = pal_grey[["g5"]],
               linewidth = 0.25, inherit.aes = FALSE),
       geom_sf(data = pol, fill = NA, colour = pal_grey[["g4"]],
-              linewidth = 0.12, inherit.aes = FALSE),
+              linewidth = 0.10, inherit.aes = FALSE),
       coord_sf(xlim = c(72.5, 93), ylim = c(7, 25), expand = FALSE),
       theme_paper(),
       theme(axis.text = element_blank(), axis.ticks = element_blank(),
-            axis.title = element_blank(),
-            panel.grid = element_blank(), legend.position = "none",
-            plot.margin = margin(1, 1, 0, 1, "mm")))
+            axis.title = element_blank(), panel.grid = element_blank(),
+            legend.position = "none",
+            plot.margin = margin(1, 1, 1, 1, "mm")),
+      labs(x = NULL, y = NULL))
 
-   ## marginal distribution: the same variable as the map, with tercile cuts
-   hist_panel <- function(x, fill, cuts = NULL, xlab = NULL) {
-      d <- data.table(x = x)
-      g <- ggplot(d, aes(x)) +
-         geom_histogram(bins = 24, fill = fill, colour = "white", linewidth = 0.2) +
-         labs(x = xlab, y = NULL) +
-         scale_x_continuous(expand = expansion(mult = c(0.02, 0.05))) +
-         theme_paper() +
-         theme(axis.text.y = element_blank(), axis.ticks.y = element_blank(),
-               panel.grid = element_blank(),
-               axis.text.x = element_text(size = 7),
-               axis.title.x = element_text(size = 7.5),
-               plot.margin = margin(0, 3.5, 1, 1, "mm"))
-      if (!is.null(cuts)) g <- g + geom_vline(xintercept = cuts,
-                                              linetype = "22", linewidth = 0.3,
-                                              colour = pal_grey[["g5"]])
+   ## inset distribution drawn inside the map frame (bottom-left), in map
+   ## coordinates, so no nested grob is needed
+   inset <- function(x, fill, x0 = 73.4, x1 = 77.8, y0 = 7.7, y1 = 10.6,
+                     cuts = NULL, lab = NULL) {
+      h <- graphics::hist(x, breaks = 20, plot = FALSE)
+      xr <- range(x, na.rm = TRUE)
+      to_x <- function(v) x0 + (v - xr[1]) / diff(xr) * (x1 - x0)
+      w <- (x1 - x0) / length(h$counts)
+      top <- y0 + 0.78 * (y1 - y0)
+      g <- list(
+         annotate("rect", xmin = x0, xmax = x1, ymin = y0, ymax = y1,
+                  fill = "white", colour = pal_grey[["g4"]], linewidth = 0.25),
+         lapply(seq_along(h$counts), function(k) {
+            hh <- h$counts[k] / max(h$counts) * (top - y0 - 0.25)
+            annotate("rect", xmin = x0 + (k - 1) * w, xmax = x0 + k * w,
+                     ymin = y0 + 0.25, ymax = y0 + 0.25 + hh,
+                     fill = fill, colour = NA)
+         }),
+         annotate("text", x = x0 + 0.15, y = y1 - 0.25, label = lab,
+                  hjust = 0, vjust = 1, size = 2.1, colour = pal_grey[["g6"]]))
+      if (!is.null(cuts)) {
+         g <- c(g, lapply(cuts, function(cv)
+            annotate("segment", x = to_x(cv), xend = to_x(cv), y = y0 + 0.25,
+                     yend = top, linetype = "22", linewidth = 0.3,
+                     colour = pal_grey[["g6"]])))
+      }
       g
    }
-
-   terc <- unique(pol[, c("aridity")])
-   cuts <- as.numeric(quantile(pt_dt$aridity, c(1/3, 2/3)))
+   cuts <- as.numeric(stats::quantile(pt_dt$aridity, c(1/3, 2/3)))
 
    map_a <- ggplot() + base_map +
       geom_point(data = pt_dt, aes(lon, lat, fill = share), shape = 21,
-                 size = 1.7, stroke = 0.25, colour = "white") +
+                 size = 1.6, stroke = 0.25, colour = "white") +
       scale_fill_gradientn(colours = c(pal_grey[["g2"]], pal_grey[["g5"]],
                                        pal_terms[["Structure"]]),
                            limits = c(0, 1), name = "share, \u03b7\u00b2") +
-      labs(x = NULL, y = NULL)
+      inset(pt_dt$share, pal_terms[["Structure"]],
+            lab = "catchments") +
+      annotate("text", x = 92.7, y = 24.7, label = "(a)", hjust = 1, vjust = 1,
+               size = 3.2, fontface = "bold", colour = ink)
    map_b <- ggplot() + base_map +
       geom_point(data = pt_dt, aes(lon, lat, fill = aridity), shape = 21,
-                 size = 1.7, stroke = 0.25, colour = "white") +
+                 size = 1.6, stroke = 0.25, colour = "white") +
       scale_fill_gradientn(colours = c(pal_grey[["g2"]], pal_grey[["g5"]],
                                        "#E69F00"), name = "PET/P") +
-      labs(x = NULL, y = NULL)
+      inset(pt_dt$aridity, "#E69F00", cuts = cuts,
+            lab = "catchments (dashed: terciles)") +
+      annotate("text", x = 92.7, y = 24.7, label = "(b)", hjust = 1, vjust = 1,
+               size = 3.2, fontface = "bold", colour = ink)
 
-   h_a <- hist_panel(pt_dt$share, pal_terms[["Structure"]],
-                     xlab = expression(paste("structure share, ", eta^2)))
-   h_b <- hist_panel(pt_dt$aridity, "#E69F00", cuts = cuts,
-                     xlab = "aridity, PET/P (dashed = terciles)")
-
-   col_a <- cowplot::plot_grid(map_a, h_a, ncol = 1, rel_heights = c(3.4, 1),
-                               align = "v", axis = "lr")
-   col_b <- cowplot::plot_grid(map_b, h_b, ncol = 1, rel_heights = c(3.4, 1),
-                               align = "v", axis = "lr")
-   p <- cowplot::plot_grid(col_a, col_b, nrow = 1, labels = c("(a)", "(b)"),
-                           label_size = 9)
-   save_fig(p, fig, "figF_map", height_mm = 96)
+   p <- cowplot::plot_grid(map_a, map_b, nrow = 1, rel_widths = c(1, 1))
+   save_fig(p, fig, "figF_map", height_mm = 84)
 }
 
 cat("done\n")
