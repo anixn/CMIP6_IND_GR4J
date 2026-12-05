@@ -89,7 +89,7 @@ if (want_fig("figA")) {
            y = NULL) +
       theme_paper() + theme(legend.position = "top",
                             panel.grid.major.y = element_blank())
-   save_fig(p, fig, "figA_shares_dry", height_mm = 62)
+   save_fig(p, fig, "Figure_03_dry_tercile_shares", height_mm = 62)
 }
 
 ## ===========================================================================
@@ -126,7 +126,7 @@ if (want_fig("figB")) {
       scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.25)) +
       labs(x = "aridity, PET / P", y = expression(paste("per-catchment share, ", eta^2))) +
       theme_paper() + theme(legend.position = "top")
-   save_fig(p, fig, "figB_gradient", height_mm = 112)
+   save_fig(p, fig, "Figure_06_aridity_gradient", height_mm = 112)
 }
 
 ## ===========================================================================
@@ -186,7 +186,7 @@ if (want_fig("figC")) {
 
    p <- cowplot::plot_grid(pa, pb, nrow = 1, rel_widths = c(1.55, 1),
                            labels = c("(a)", "(b)"), label_size = 9)
-   save_fig(p, fig, "figC_skill", height_mm = 78)
+   save_fig(p, fig, "Figure_04_structure_skill", height_mm = 78)
 }
 
 ## ===========================================================================
@@ -220,7 +220,7 @@ if (want_fig("figD")) {
            y = NULL) +
       theme_paper() + theme(legend.position = "top",
                             panel.grid.major.y = element_blank())
-   save_fig(p, fig, "figD_blocks", height_mm = 62)
+   save_fig(p, fig, "Figure_05_variance_blocks", height_mm = 62)
 }
 
 ## ===========================================================================
@@ -249,7 +249,7 @@ if (want_fig("figE")) {
       labs(x = NULL, y = expression(paste("median range in log"[10], " Q95"))) +
       theme_paper() + theme(legend.position = "top",
                             axis.text.x = element_text(angle = 20, hjust = 1))
-   save_fig(p, fig, "figE_range", height_mm = 66)
+   save_fig(p, fig, "Figure_08_projected_range", height_mm = 66)
 }
 
 ## ===========================================================================
@@ -260,9 +260,17 @@ if (want_fig("figF")) {
       .(share = mean(share_structure), aridity = aridity[1],
       arid_tercile = arid_tercile[1]), by = catchment]
    sh[, catchment := struct_id(catchment)]
+   ## A projected CRS is mandatory for a map (FIGURES.md F9): WGS 84 /
+   ## India NSF LCC, in metres, so the zebra scale bar is true at any point.
+   crs_map <- 7755
+   prj <- function(lon, lat) {
+      sf::st_coordinates(sf::st_transform(
+         sf::st_as_sf(data.frame(lon = lon, lat = lat),
+                      coords = c("lon", "lat"), crs = 4326), crs_map))
+   }
    pol <- sf::st_read(file.path(root, "01_data/raw/catchments/merged",
                                 "all_catchments.shp"), quiet = TRUE)
-   pol <- sf::st_make_valid(sf::st_transform(pol, 4326))
+   pol <- sf::st_make_valid(sf::st_transform(pol, crs_map))
    pol$catchment <- struct_id(pol$gauge_id)
    pol <- merge(pol, sh, by = "catchment")
 
@@ -272,43 +280,65 @@ if (want_fig("figF")) {
    topo[, catchment := struct_id(gauge_id)]
    pt_dt <- merge(topo[, .(catchment, lon = cwc_lon, lat = cwc_lat)],
                   sh, by = "catchment")
+   xy <- prj(pt_dt$lon, pt_dt$lat)
+   pt_dt[, `:=`(X = xy[, 1], Y = xy[, 2])]
 
    ind <- sf::st_read(file.path(root, "01_data/external/india_shp",
                                 "IndiaBoundary.shp"), quiet = TRUE)
-   ind <- sf::st_make_valid(sf::st_transform(ind, 4326))
+   ind <- sf::st_make_valid(sf::st_transform(ind, crs_map))
    ind <- sf::st_union(ind)
-   ind <- sf::st_set_crs(ind, 4326)
+   ind <- sf::st_set_crs(ind, crs_map)
+
+   ## Map furniture required by FIGURES.md F9. The north arrow is the toolkit
+   ## SVG used as supplied (never redrawn) and imported as vector geometry;
+   ## the bar is a true zebra strip in projected metres, so 500 km is 500 km
+   ## after any resize.
+   arrow_pic <- {
+      tmp_svg <- tempfile(fileext = ".svg")
+      ## cairo normalisation only; the artwork is unchanged and unstretched
+      rsvg::rsvg_svg(file.path(root, "00_project-info/standards/assets",
+                               "north-arrow-2.svg"), tmp_svg)
+      grImport2::readPicture(tmp_svg)
+   }
+   scale_bar <- function(x0, y0, km = 500, seg = 2, h_m = 30000) {
+      w <- km * 1000 / seg
+      rects <- lapply(seq_len(seg), function(i)
+         annotate("rect", xmin = x0 + (i - 1) * w, xmax = x0 + i * w,
+                  ymin = y0, ymax = y0 + h_m,
+                  fill = if (i %% 2 == 1) pal_grey[["g7"]] else "white",
+                  colour = pal_grey[["g7"]], linewidth = 0.3))
+      labs <- lapply(0:seg, function(i)
+         annotate("text", x = x0 + i * w, y = y0 - 18000,
+                  label = if (i == seg) paste0(km, " km") else as.character(km * i / seg),
+                  size = 1.9, family = fig_font, colour = pal_grey[["g6"]],
+                  vjust = 1))
+      c(rects, labs)
+   }
+   bb <- sf::st_bbox(sf::st_transform(
+      sf::st_as_sfc(sf::st_bbox(c(xmin = 68, ymin = 7, xmax = 93.4,
+                                  ymax = 24.6), crs = 4326)), crs_map))
+   b0 <- prj(71.0, 8.7)
 
    base_map <- list(
       geom_sf(data = ind, fill = "white", colour = pal_grey[["g5"]],
               linewidth = 0.25, inherit.aes = FALSE),
       geom_sf(data = pol, fill = NA, colour = pal_grey[["g4"]],
               linewidth = 0.10, inherit.aes = FALSE),
-      coord_sf(xlim = c(68.0, 93.4), ylim = c(7, 24.6), expand = FALSE),
+      coord_sf(xlim = c(bb[["xmin"]], bb[["xmax"]]),
+               ylim = c(bb[["ymin"]], bb[["ymax"]]),
+               crs = sf::st_crs(crs_map), expand = FALSE),
       theme_paper(),
       theme(axis.text = element_blank(), axis.ticks = element_blank(),
             axis.title = element_blank(), panel.grid = element_blank(),
             legend.position = "none",
             plot.margin = margin(1, 1, 1, 1, "mm")),
-      labs(x = NULL, y = NULL),
-      ## hand-drawn scale: graticule text cannot be rendered on this PDF device
-      lapply(c(70, 80, 90), function(lon) list(
-         annotate("segment", x = lon, xend = lon, y = 7, yend = 7.45,
-                  colour = pal_grey[["g5"]], linewidth = 0.3),
-         annotate("text", x = lon, y = 7.45, label = paste0(lon, "\u00b0E"),
-                  size = 2.0, family = fig_font, colour = pal_grey[["g6"]],
-                  vjust = 0))),
-      lapply(c(10, 15, 20), function(lat) list(
-         annotate("segment", x = 68, xend = 68.5, y = lat, yend = lat,
-                  colour = pal_grey[["g5"]], linewidth = 0.3),
-         annotate("text", x = 68.4, y = lat, label = paste0(lat, "\u00b0N"),
-                  size = 2.0, family = fig_font, colour = pal_grey[["g6"]],
-                  hjust = 0))))
+      labs(x = NULL, y = NULL))
 
-   ## inset distribution drawn inside the map frame (bottom-left), in map
+   ## inset distribution drawn inside the map frame (bottom-left), in projected
    ## coordinates, so no nested grob is needed
-   inset <- function(x, fill, x0 = 83.4, x1 = 91.6, y0 = 9.2, y1 = 15.4,
-                     cuts = NULL, lab = NULL, lab2 = NULL) {
+   inset <- function(x, fill, cuts = NULL, lab = NULL, lab2 = NULL) {
+      q00 <- prj(83.4, 9.2); q11 <- prj(91.6, 15.4)
+      x0 <- q00[1, 1]; y0 <- q00[1, 2]; x1 <- q11[1, 1]; y1 <- q11[1, 2]
       h <- graphics::hist(x, breaks = 20, plot = FALSE)
       xr <- range(x, na.rm = TRUE)
       to_x <- function(v) x0 + (v - xr[1]) / diff(xr) * (x1 - x0)
@@ -318,19 +348,22 @@ if (want_fig("figF")) {
          annotate("rect", xmin = x0, xmax = x1, ymin = y0, ymax = y1,
                   fill = "white", colour = pal_grey[["g4"]], linewidth = 0.25),
          lapply(seq_along(h$counts), function(k) {
-            hh <- h$counts[k] / max(h$counts) * (top - y0 - 0.25)
+            hh <- h$counts[k] / max(h$counts) * (top - y0 - 30000)
             annotate("rect", xmin = x0 + (k - 1) * w, xmax = x0 + k * w,
-                     ymin = y0 + 0.25, ymax = y0 + 0.25 + hh,
+                     ymin = y0 + 30000, ymax = y0 + 30000 + hh,
                      fill = fill, colour = NA)
          }),
-         annotate("text", x = x0 + 0.15, y = y1 - 0.25, label = lab,
+         annotate("text", x = x0 + 0.15 * (x1 - x0) / 8.2, y = y1 - 30000,
+                  label = lab,
                   hjust = 0, vjust = 1, size = 2.1, colour = pal_grey[["g6"]]),
          if (!is.null(lab2))
-            annotate("text", x = x0 + 0.15, y = y0 + 0.45, label = lab2,
-                     hjust = 0, vjust = 0, size = 1.9, colour = pal_grey[["g6"]]))
+            annotate("text", x = x0 + 0.15 * (x1 - x0) / 8.2,
+                     y = y1 - 30000 - 52000,
+                     label = lab2,
+                     hjust = 0, vjust = 1, size = 1.8, colour = pal_grey[["g6"]]))
       if (!is.null(cuts)) {
          g <- c(g, lapply(cuts, function(cv)
-            annotate("segment", x = to_x(cv), xend = to_x(cv), y = y0 + 0.25,
+            annotate("segment", x = to_x(cv), xend = to_x(cv), y = y0 + 30000,
                      yend = top, linetype = "22", linewidth = 0.3,
                      colour = pal_grey[["g6"]])))
       }
@@ -339,26 +372,36 @@ if (want_fig("figF")) {
    cuts <- as.numeric(stats::quantile(pt_dt$aridity, c(1/3, 2/3)))
 
    map_a <- ggplot() + base_map +
-      geom_point(data = pt_dt, aes(lon, lat, fill = share), shape = 21,
+      geom_point(data = pt_dt, aes(X, Y, fill = share), shape = 21,
                  size = 1.7, stroke = 0.25, colour = "white", family = fig_font) +
       scale_fill_gradientn(colours = c("#F7F7F7", "#A8D5C2", "#2E8B6F", "#0B5D45"),
                            limits = c(0, 1), name = "share, \u03b7\u00b2") +
+      scale_bar(b0[1, 1], b0[1, 2]) +
       inset(pt_dt$share, pal_terms[["Structure"]],
             lab = "catchments") +
-      annotate("text", x = 92.7, y = 24.7, label = "(a)", hjust = 1, vjust = 1,
+      annotate("text", x = prj(93.0, 24.3)[1, 1], y = prj(93.0, 24.3)[1, 2],
+               label = "(a)", hjust = 1, vjust = 1,
                size = 3.2, fontface = "bold", colour = ink)
    map_b <- ggplot() + base_map +
-      geom_point(data = pt_dt, aes(lon, lat, fill = aridity), shape = 21,
+      geom_point(data = pt_dt, aes(X, Y, fill = aridity), shape = 21,
                  size = 1.6, stroke = 0.25, colour = "white") +
       scale_fill_gradientn(colours = c(pal_grey[["g2"]], pal_grey[["g5"]],
                                        "#E69F00"), name = "PET/P") +
       inset(pt_dt$aridity, "#E69F00", cuts = cuts,
-            lab = "catchments", lab2 = "dashed = aridity terciles") +
-      annotate("text", x = 92.7, y = 24.7, label = "(b)", hjust = 1, vjust = 1,
+            lab = "catchments", lab2 = "dashed: terciles") +
+      annotate("text", x = prj(93.0, 24.3)[1, 1], y = prj(93.0, 24.3)[1, 2],
+               label = "(b)", hjust = 1, vjust = 1,
                size = 3.2, fontface = "bold", colour = ink)
 
    p <- cowplot::plot_grid(map_a, map_b, nrow = 1, rel_widths = c(1, 1))
-   save_fig(p, fig, "figF_map", height_mm = 66)
+   ## The toolit north arrow is vector geometry (grImport2), placed once per
+   ## panel on the canvas so it is not clipped by the panel viewport.
+   p <- cowplot::ggdraw(p) +
+      cowplot::draw_grob(grImport2::pictureGrob(
+         arrow_pic, width = grid::unit(1, "npc"),
+         height = grid::unit(1, "npc")),
+         x = 0.022, y = 0.18, width = 0.048, height = 0.155)
+   save_fig(p, fig, "Figure_07_catchment_share_map", height_mm = 66)
 }
 
 cat("done\n")

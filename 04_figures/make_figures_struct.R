@@ -71,7 +71,7 @@ if (want_fig("figS1")) {
            y = NULL, colour = NULL, shape = NULL) +
       theme_paper() +
       theme(legend.position = "top")
-   save_fig(p, fig, "figS1_struct_vs_gcm", height_mm = 62)
+   save_fig(p, fig, "S01_structure_vs_gcm", height_mm = 62)
 }
 
 # ===========================================================================
@@ -102,7 +102,7 @@ if (want_fig("figS2")) {
       labs(x = "Aridity (PET / P)", y = "Structure share of variance") +
       theme_paper() +
       theme(legend.position = "top")
-   save_fig(p, fig, "figS2_aridity_gradient", height_mm = 62)
+   save_fig(p, fig, "S02_aridity_gradient", height_mm = 62)
 }
 
 # ===========================================================================
@@ -128,7 +128,7 @@ if (want_fig("figS3")) {
       theme_paper() +
       theme(axis.text.x = element_text(angle = 30, hjust = 1),
             legend.position = "top")
-   save_fig(p, fig, "figS3_family_partition", height_mm = 62)
+   save_fig(p, fig, "S03_family_partition", height_mm = 62)
 }
 
 # ===========================================================================
@@ -157,7 +157,7 @@ if (want_fig("figS4")) {
       labs(x = "Standardised regression coefficient (95 % CI)", y = NULL, colour = NULL, shape = NULL) +
       theme_paper() +
       theme(legend.position = "top")
-   save_fig(p, fig, "figS4_controls", height_mm = 62)
+   save_fig(p, fig, "S04_catchment_controls", height_mm = 62)
 }
 
 # ===========================================================================
@@ -178,5 +178,5 @@ if (want_fig("figS5")) {
       theme_paper() +
       theme(axis.text.x = element_text(angle = 30, hjust = 1),
             legend.position = "top")
-   save_fig(p, fig, "figS5_leave_one_out", height_mm = 62)
+   save_fig(p, fig, "S05_leave_one_out", height_mm = 62)
 }

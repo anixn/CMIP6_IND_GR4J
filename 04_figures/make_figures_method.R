@@ -36,11 +36,16 @@ canvas <- function(w, h) {
             panel.background = element_rect(fill = "white", colour = NA))
 }
 
-# Box outline.
-box <- function(x, y, w, h, fill = "white", bcol = pal_grey[["g4"]], lwd = 0.4) {
-   annotate("rect", xmin = x - w / 2, xmax = x + w / 2,
-            ymin = y - h / 2, ymax = y + h / 2,
-            fill = fill, colour = bcol, linewidth = lwd)
+# Box outline. Rounded corners, as FIGURES.md F9 requires for process nodes.
+box <- function(x, y, w, h, fill = "white", bcol = pal_grey[["g4"]], lwd = 0.4,
+                r = 2) {
+   annotation_custom(
+      grid::roundrectGrob(
+         x = 0.5, y = 0.5, width = 1, height = 1,
+         r = grid::unit(r, "mm"),
+         gp = grid::gpar(fill = fill, col = bcol, lwd = lwd)),
+      xmin = x - w / 2, xmax = x + w / 2,
+      ymin = y - h / 2, ymax = y + h / 2)
 }
 
 # Text at a point.
@@ -92,23 +97,23 @@ if (want_fig("figM1")) {
    f3 <- function(x) formatC(x, format = "f", digits = 3)
    f2 <- function(x) formatC(x, format = "f", digits = 2)
 
-   s1 <- c("Observations — CAMELS-IND, 472 catchments, 1981–2014",
+   s1 <- c("Observations: CAMELS-IND, 472 catchments, 1981–2014",
            "daily precipitation, maximum and minimum temperature and streamflow,",
            "plus 211 static attributes (terrain, soil, geology)")
-   s2 <- c("Roster — 242 catchments with valid streamflow on at least 30 % of days;",
+   s2 <- c("Roster: 242 catchments with valid streamflow on at least 30 % of days;",
            "192 calibrate under all six structures in 64 / 64 / 64 aridity terciles")
-   s3 <- c("CMIP6 — 22 all-variable historical models for the forcing evaluation;",
+   s3 <- c("CMIP6: 22 all-variable historical models for the forcing evaluation;",
            "14-model shortlist under ssp126, ssp245, ssp370, ssp585 (2061–2080 gap counted)")
-   s4 <- c("Forcing correction — empirical quantile mapping per catchment, variable and",
+   s4 <- c("Forcing correction: empirical quantile mapping per catchment, variable and",
            "season; fitted 1981–2000 and scored 2001–2014; every value carries a range flag")
    s5b <- c("identical inputs and windows: warm-up 1981, calibration 1982–2000, validation 2001–2014",
             "identical objective: KGE on log-transformed daily discharge")
-   s6 <- c("Projection ensemble — 192 catchments × 6 structures × 14/13 GCMs × 4 SSPs",
+   s6 <- c("Projection ensemble: 192 catchments × 6 structures × 14/13 GCMs × 4 SSPs",
            "× 3 windows × 5 indicators = 11,520 decomposable cells")
-   s7 <- c("Exact two-factor partition — GCM × structure, balanced within every cell;",
+   s7 <- c("Exact two-factor partition: GCM × structure, balanced within every cell;",
            "84 or 78 observations equal the number of parameters, so residual df is zero;",
            "shares are variance fractions (no F, no p), with structure df split 2 + 3")
-   s8 <- c("Gradient and robustness — per-catchment share against continuous PET/P;",
+   s8 <- c("Gradient and robustness: per-catchment share against continuous PET/P;",
            "catchment bootstrap (1,000 resamples, seed 20261118), five-fold cross-validation,",
            "attribute regressions and leave-one-structure-out")
    s9 <- c(sprintf("Dry-tercile Q95: structure %s against GCM %s;",
@@ -149,7 +154,7 @@ if (want_fig("figM1")) {
       arr(cx, 23, cx, 17) +
       box(cx, 12.75, bw, 8.5, fill = pal_grey[["g7"]], bcol = pal_grey[["g7"]]) +
       blk(cx, 12.75, s9, sc, st, colour = "white")
-   save_fig(p, fig, "figM1_workflow", height_mm = H)
+   save_fig(p, fig, "Figure_A1_analysis_workflow", height_mm = H)
 }
 
 # ===========================================================================
@@ -245,7 +250,7 @@ if (want_fig("figM2")) {
                     "(minimum daily mean temperature 9.6 \u00b0C). IHACRES fixes the temperature-to-PET factor and SIMHYD",
                     "the PET multiplier, because every structure receives the same Oudin PET series."),
           6.8, 1.35 * 6.8 * 0.3528, colour = pal_grey[["g6"]])
-   save_fig(p, fig, "figM2_structures", height_mm = H)
+   save_fig(p, fig, "Figure_01_structure_matrix", height_mm = H)
 }
 
 # ===========================================================================
@@ -288,7 +293,7 @@ if (want_fig("figM3")) {
                    "is identically one and omega-squared is undefined. The five structure df are split into two",
                    "orthogonal blocks (within family 2 df, cross family 3 df) before any share is interpreted."),
           7.2, 1.45 * 7.2 * 0.3528, colour = pal_grey[["g6"]], hjust = 0)
-   save_fig(p, fig, "figM3_partition", height_mm = H)
+   save_fig(p, fig, "Figure_A2_saturated_partition", height_mm = H)
 }
 
 # ===========================================================================
@@ -355,18 +360,11 @@ if (want_fig("figM4")) {
           colour = pal_grey[["g5"]], hjust = 0) +
       axis_one(xa, c(1981, 1990, 2000, 2010, 2015), 6, 76) +
       axis_one(xb, c(2020, 2040, 2060, 2080, 2100), 82, 154)
-   save_fig(p, fig, "figM4_windows", height_mm = H)
+   save_fig(p, fig, "Figure_02_analysis_windows", height_mm = H)
 }
 
 # ===========================================================================
-# figM5 -- conceptual structure of the six models
-# One panel per model: the stores it carries and the direction water takes
-# through them. Deliberately schematic; the component matrix (figM2) carries the
-# bookkeeping and the equations are in the papers cited.
-# ===========================================================================
-# ===========================================================================
-# figM5 -- conceptual structure of the six models
-# One panel per model: the stores it carries and the direction water takes
-# through them. Deliberately schematic; the component matrix (figM2) carries the
-# bookkeeping and the equations are in the papers cited.
+# figM5 -- retired 5 Dec 2026. The water-path schematic was unreferenced and the
+# component matrix (figM2) carries the same bookkeeping. The figure and its
+# producers are in 07_archive/2026-12-05_figM5_concepts/.
 # ===========================================================================
