@@ -30,6 +30,9 @@ source(c("project_root.R", file.path("02_scripts", "project_root.R"))[
    file.exists(c("project_root.R", file.path("02_scripts", "project_root.R")))][1])
 qed_project_root <- project_root()
 
+# Shared periods and seed: one authoritative source (toolkit R3).
+source(project_file("project_config.R"))
+
 qed_camels_root  <- file.path(qed_project_root, "01_data/raw", "camels_ind_forcings")
 qed_forcing_dir  <- file.path(qed_camels_root, "catchment_mean_forcings")  # QM reference
 qed_streamflow_fp <- file.path(qed_camels_root, "streamflow_timeseries",
@@ -49,8 +52,8 @@ qed_output_dir    <- file.path(qed_project_root, "01_data/processed", "qed")
 ## 2. Period of interest
 
 ```{r period}
-qed_period_start <- as.Date("1981-01-01")
-qed_period_end   <- as.Date("2014-12-31")
+qed_period_start <- proj_period_start
+qed_period_end   <- proj_period_end
 ```
 
 ## 3. Tiering thresholds (streamflow availability within the period)
@@ -91,10 +94,10 @@ qed_test_mode <- FALSE
 # Ranking is OUT-OF-SAMPLE: EQM fitted on the calibration years only, applied
 # to the validation years (1981-2000 vs 2001-2014; the raw archive now covers
 # the full 1981-2014 period after the QED_05 re-aggregation).
-qed_rank_calib_start <- as.Date("1981-01-01")
-qed_rank_calib_end   <- as.Date("2000-12-31")
-qed_rank_valid_start <- as.Date("2001-01-01")
-qed_rank_valid_end   <- as.Date("2014-12-31")
+qed_rank_calib_start <- proj_calib_start
+qed_rank_calib_end   <- proj_calib_end
+qed_rank_valid_start <- proj_valid_start
+qed_rank_valid_end   <- proj_valid_end
 # Optional cap on catchments used for ranking (NULL = all Tier 1 catchments).
 qed_rank_max_catchments <- NULL
 ```

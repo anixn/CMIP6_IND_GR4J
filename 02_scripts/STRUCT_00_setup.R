@@ -26,6 +26,8 @@ source(c("project_root.R", file.path("02_scripts", "project_root.R"))[
    file.exists(c("project_root.R", file.path("02_scripts", "project_root.R")))][1])
 
 struct_root       <- project_root()
+# Shared periods and seed: one authoritative source (toolkit R3).
+source(project_file("project_config.R"))
 struct_hyd_dir    <- file.path(struct_root, "01_data/processed", "hyd")
 struct_gr6j_dir   <- file.path(struct_root, "01_data/processed", "gr6j")
 # bulk: per-catchment caches, parameter sets, per-cell tables (git-ignored)
@@ -54,7 +56,7 @@ for (d in c(struct_out_dir, struct_res_dir, struct_params_dir, struct_cache_dir,
    dir.create(d, recursive = TRUE, showWarnings = FALSE)
 }
 
-struct_seed <- 20261118L
+struct_seed <- proj_seed
 struct_structures <- c("GR4J", "GR5J", "GR6J", "HBV", "IHACRES", "SIMHYD")
 
 ## The two independent structures live in their own file (equations and
@@ -62,12 +64,12 @@ struct_structures <- c("GR4J", "GR5J", "GR6J", "HBV", "IHACRES", "SIMHYD")
 .extra_path <- c("STRUCT_05_models.R", file.path("02_scripts", "STRUCT_05_models.R"))
 source(.extra_path[file.exists(.extra_path)][1])
 
-## ---- time axes (identical to HYD_00 / DECOMP_10) ---------------------------
-struct_period_start <- as.Date("1981-01-01")
-struct_period_end   <- as.Date("2014-12-31")
-struct_calib_end    <- as.Date("2000-12-31")
-struct_valid_start  <- as.Date("2001-01-01")
-struct_valid_end    <- as.Date("2014-12-31")
+## ---- time axes (one source: project_config.R) ------------------------------
+struct_period_start <- proj_period_start
+struct_period_end   <- proj_period_end
+struct_calib_end    <- proj_calib_end
+struct_valid_start  <- proj_valid_start
+struct_valid_end    <- proj_valid_end
 struct_warmup_days  <- 365L
 
 struct_full_dates <- seq(struct_period_start, struct_period_end, by = "day")
@@ -77,11 +79,7 @@ struct_i_run      <- seq_len(length(struct_full_dates))[-struct_i_warm]
 struct_i_val      <- which(struct_full_dates == struct_valid_start):
                      which(struct_full_dates == struct_valid_end)
 
-struct_windows <- data.table::data.table(
-   window     = c("2021-2040", "2041-2060", "2082-2100"),
-   start      = as.Date(c("2021-01-01", "2041-01-01", "2082-01-01")),
-   end        = as.Date(c("2040-12-31", "2060-12-31", "2100-12-31")),
-   warm_start = as.Date(c("2020-01-01", "2040-01-01", "2081-01-01")))
+struct_windows <- data.table::as.data.table(proj_windows)
 
 ## ---- indicators (identical to DECOMP_10, metric_version v1_proj) ----------
 struct_metrics_vec <- c("log10_q95", "log10_mam7", "log10_meanq",

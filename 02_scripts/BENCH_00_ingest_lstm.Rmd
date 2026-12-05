@@ -64,8 +64,31 @@ bench_log <- function(msg) {
 ## 1. Configuration
 
 ```{r config}
-bench_zip_fp   <- "D:/Datasets/CAMELS_IND_Proj/CAMELS-IND-Proj_data.zip"
-bench_extract  <- "D:/Datasets/CAMELS_IND_Proj/extract"
+# Track-B archive (11.3 GB, never committed). Resolved without requiring a
+# machine-specific absolute path (toolkit R3), in this order:
+#   1. $CAMELS_IND_PROJ_ZIP, when set (full path to the zip);
+#   2. $CAMELS_IND_PROJ_DIR, when set (folder holding the zip);
+#   3. the project-relative download location, 01_data/raw/;
+#   4. a legacy external copy, kept last as a local convenience only.
+bench_proj_dir <- Sys.getenv("CAMELS_IND_PROJ_DIR", unset = "")
+bench_zip_fp <- c(
+   Sys.getenv("CAMELS_IND_PROJ_ZIP", unset = ""),
+   if (nzchar(bench_proj_dir))
+      file.path(bench_proj_dir, "CAMELS-IND-Proj_data.zip") else "",
+   file.path(hyd_project_root, "01_data/raw", "CAMELS-IND-Proj_data.zip"),
+   "D:/Datasets/CAMELS_IND_Proj/CAMELS-IND-Proj_data.zip"
+)
+bench_zip_fp <- bench_zip_fp[nzchar(bench_zip_fp)]
+bench_zip_fp <- bench_zip_fp[file.exists(bench_zip_fp)]
+if (!length(bench_zip_fp)) stop(
+   "CAMELS-IND-Proj zip not found: set CAMELS_IND_PROJ_ZIP to the downloaded ",
+   "file (see the README Data section).", call. = FALSE)
+bench_zip_fp <- bench_zip_fp[[1]]
+
+# Extraction folder: $CAMELS_IND_PROJ_EXTRACT when set, otherwise beside the
+# zip so a re-run finds the cached CSVs without another unpack.
+bench_extract <- Sys.getenv("CAMELS_IND_PROJ_EXTRACT", unset = "")
+if (!nzchar(bench_extract)) bench_extract <- file.path(dirname(bench_zip_fp), "extract")
 bench_expected_bytes <- 11293105215   # Zenodo record 21775597 file size
 bench_test_mode <- FALSE              # TRUE: 3 catchments x 2 GCMs x 1 SSP
 bench_log(paste0("BENCH_00 start | zip: ", bench_zip_fp))
@@ -340,9 +363,7 @@ bench_log(paste0("unit check: median LSTM/obs mean-flow ratio = ",
 # daily matrix per GCM x SSP so later modules never need to touch the zip.
 stage_dir <- file.path(bench_output_dir, "q_stage")
 dir.create(stage_dir, recursive = TRUE, showWarnings = FALSE)
-win_defs <- list(near = c("2015-01-01", "2040-12-31"),
-                 mid  = c("2041-01-01", "2060-12-31"),
-                 long = c("2081-01-01", "2100-12-31"))
+win_defs <- proj_windows_agg
 
 proj_rows <- list()
 for (i in seq_len(nrow(agg_proj))) {

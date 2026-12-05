@@ -17,6 +17,8 @@ source(c("project_root.R", file.path("02_scripts", "project_root.R"))[
    file.exists(c("project_root.R", file.path("02_scripts", "project_root.R")))][1])
 
 valid_root    <- Sys.getenv("VALID_ROOT", unset = project_root())
+# Shared periods and seed: one authoritative source (toolkit R3).
+source(project_file("project_config.R"))
 valid_dir     <- file.path(valid_root, "01_data/processed", "valid")
 valid_log_dir <- file.path(valid_root, "01_data/processed", "logs")
 dir.create(valid_dir, recursive = TRUE, showWarnings = FALSE)
@@ -73,7 +75,7 @@ valid_assert_coverage <- function(cov, what = "GCM coverage") {
 ## ---------------------------------------------------------------------------
 ## 2. Guardrails 3 and 4 -- seed and bootstrap defaults
 ## ---------------------------------------------------------------------------
-valid_seed      <- 20261118L   # reused from H1/H4: comparable bootstraps
+valid_seed      <- proj_seed   # reused from H1/H4: comparable bootstraps
 valid_boot_n    <- 1000L
 valid_boot_unit <- "catchment" # never rows: factor levels are not independent
 

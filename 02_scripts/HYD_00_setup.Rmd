@@ -24,6 +24,9 @@ source(c("project_root.R", file.path("02_scripts", "project_root.R"))[
    file.exists(c("project_root.R", file.path("02_scripts", "project_root.R")))][1])
 hyd_project_root <- project_root()
 
+# Shared periods and seed: one authoritative source (toolkit R3).
+source(project_file("project_config.R"))
+
 # QED workflow outputs (bias-corrected series + tiers)
 hyd_qed_dir    <- file.path(hyd_project_root, "01_data/processed", "qed")
 hyd_qm_corr_dir <- file.path(hyd_qed_dir, "qm_corrected")
@@ -41,14 +44,14 @@ hyd_inputs_dir <- file.path(hyd_output_dir, "model_inputs")   # <id>_obs.csv
 ```
 
 ```{r period-windows}
-hyd_period_start <- as.Date("1981-01-01")
-hyd_period_end   <- as.Date("2014-12-31")
+hyd_period_start <- proj_period_start
+hyd_period_end   <- proj_period_end
 
 # Split-sample windows (consistent with the QED_30 ranking design)
-hyd_calib_start <- as.Date("1981-01-01")
-hyd_calib_end   <- as.Date("2000-12-31")
-hyd_valid_start <- as.Date("2001-01-01")
-hyd_valid_end   <- as.Date("2014-12-31")
+hyd_calib_start <- proj_calib_start
+hyd_calib_end   <- proj_calib_end
+hyd_valid_start <- proj_valid_start
+hyd_valid_end   <- proj_valid_end
 
 # airGR warm-up: first 365 days inside each run window
 hyd_warmup_days <- 365L

@@ -91,24 +91,34 @@ qed_ssp_log_file <- file.path(qed_ssp_agg_dir, "qed_40_log.txt")
 ## 1. SSP configuration
 
 ```{r ssp-config}
-# Raw nc roots, searched recursively in order. The variable-major layout
-# (Download_CMIP/SSP/<var>/) replaced the flat 01_data/raw/cmip6/ root on
-# 20 Nov 2026; both are accepted so an in-flight reorganisation cannot break
-# the notebook.
-qed_ssp_raw_roots <- c("D:/Datasets/Download_CMIP/SSP",
-                       "D:/Datasets/Download_CMIP/data_raw/cmip6")
+# Raw nc roots, searched recursively in order (toolkit R3: a machine-specific
+# absolute path must never be required). The SSP archive is ~13 GB and is not
+# committed, so the root is resolved in this order:
+#   1. $CMIP6_SSP_ROOT, when set (the documented way to point at a copy);
+#   2. the project-relative archive root, 01_data/raw/cmip6;
+#   3. a legacy external tree, kept last as a local convenience only.
+qed_ssp_raw_roots <- c(
+   Sys.getenv("CMIP6_SSP_ROOT", unset = ""),
+   file.path(qed_project_root, "01_data/raw/cmip6"),
+   "D:/Datasets/Download_CMIP/SSP"
+)
+qed_ssp_raw_roots <- qed_ssp_raw_roots[nzchar(qed_ssp_raw_roots)]
 qed_ssp_raw_roots <- qed_ssp_raw_roots[dir.exists(qed_ssp_raw_roots)]
-stopifnot(length(qed_ssp_raw_roots) > 0)
+if (!length(qed_ssp_raw_roots)) {
+   stop("No SSP archive root found: set CMIP6_SSP_ROOT to the folder that holds ",
+        "the ssp*.nc files (see the README Data section).", call. = FALSE)
+}
+if (!nzchar(Sys.getenv("CMIP6_SSP_ROOT")) &&
+    any(grepl("^[A-Za-z]:/", qed_ssp_raw_roots))) {
+   message("QED_40: CMIP6_SSP_ROOT is unset; using the project-relative root ",
+           "and the legacy external fallback.")
+}
 
 # Scenarios: AR6 core matrix
 qed_ssp_list <- c("ssp126", "ssp245", "ssp370", "ssp585")
 
-# Analysis windows (must mirror time_windows in download_cmip6_ssp.R)
-qed_ssp_windows <- list(
-   near = c(as.Date("2015-01-01"), as.Date("2040-12-31")),
-   mid  = c(as.Date("2041-01-01"), as.Date("2060-12-31")),
-   long = c(as.Date("2081-01-01"), as.Date("2100-12-31"))
-)
+# Analysis windows (one source: project_config.R; must mirror the downloader)
+qed_ssp_windows <- proj_windows_agg
 
 # Smoke-test mode: 1 model x 1 ssp x 10 catchments. FALSE for production.
 qed_ssp_test_mode <- FALSE

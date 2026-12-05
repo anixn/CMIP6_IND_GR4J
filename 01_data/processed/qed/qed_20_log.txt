@@ -59,3 +59,26 @@
 2026-11-16 16:41:31 | model done: NorESM2-MM 
 2026-11-16 16:42:55 | model done: TaiESM1 
 2026-11-16 16:42:55 | Notebook 20 done. rows=15972 fitted=15972 
+2026-12-05 12:55:23 | model done: ACCESS-CM2 
+2026-12-05 12:56:59 | model done: ACCESS-ESM1-5 
+2026-12-05 12:58:32 | model done: BCC-CSM2-MR 
+2026-12-05 13:00:09 | model done: CanESM5 
+2026-12-05 13:01:53 | model done: CMCC-ESM2 
+2026-12-05 13:03:28 | model done: CNRM-CM6-1 
+2026-12-05 13:05:05 | model done: EC-Earth3-Veg-LR 
+2026-12-05 13:06:46 | model done: EC-Earth3 
+2026-12-05 13:08:28 | model done: FGOALS-g3 
+2026-12-05 13:10:08 | model done: GFDL-ESM4 
+2026-12-05 13:11:46 | model done: GISS-E2-1-G 
+2026-12-05 13:13:30 | model done: HadGEM3-GC31-MM 
+2026-12-05 13:15:13 | model done: INM-CM4-8 
+2026-12-05 13:17:23 | model done: INM-CM5-0 
+2026-12-05 13:19:29 | model done: IPSL-CM6A-LR 
+2026-12-05 13:21:47 | model done: MIROC-ES2L 
+2026-12-05 13:24:22 | model done: MIROC6 
+2026-12-05 13:27:01 | model done: MPI-ESM1-2-HR 
+2026-12-05 13:29:43 | model done: MPI-ESM1-2-LR 
+2026-12-05 13:32:18 | model done: MRI-ESM2-0 
+2026-12-05 13:34:34 | model done: NorESM2-MM 
+2026-12-05 13:37:09 | model done: TaiESM1 
+2026-12-05 13:37:09 | Notebook 20 done. rows=15972 fitted=15972 

@@ -42,7 +42,7 @@ blended (one ANOVA per metric, per AGENTS.md guardrail 5).
 | item | value |
 |---|---|
 | projection windows | `2021-2040`, `2041-2060`, `2082-2100` |
-| archive gap | the SSP archive has **no 2061-2080 files at all** (66 of 86 years per combo, verified on `D:/Datasets/Download_CMIP/SSP`), so that period is excluded, never interpolated; the far window therefore starts in 2082 and is 19 years long |
+| archive gap | the SSP archive has **no 2061-2080 files at all** (66 of 86 years per combo, verified on the archive named by `CMIP6_SSP_ROOT`), so that period is excluded, never interpolated; the far window therefore starts in 2082 and is 19 years long |
 | warm-up | **365 days immediately before each window** (2020, 2040, 2081) -- the repository-wide rule from `HYD_00`; no warm-up ever crosses the gap |
 | low-flow threshold | `dry_spell_days` uses each window's **own** Q90 (10th percentile, type 7): it is a persistence indicator and must stay defined even where future flows sit above the historical threshold |
 | metrics | `log10_q95`, `log10_mam7`, `log10_meanq`, `lf_ratio_q95`, `dry_spell_days` (section 4) |
@@ -104,11 +104,7 @@ dec_spell_w        <- 7L          # MAM7 trailing window (days)
 
 # The archive has no 2061-2080 files, so each window is preceded by exactly one
 # year of real warm-up (HYD_00's rule) and never by interpolated data.
-dec_windows <- data.table::data.table(
-   window     = c("2021-2040", "2041-2060", "2082-2100"),
-   start      = as.Date(c("2021-01-01", "2041-01-01", "2082-01-01")),
-   end        = as.Date(c("2040-12-31", "2060-12-31", "2100-12-31")),
-   warm_start = as.Date(c("2020-01-01", "2040-01-01", "2081-01-01")))
+dec_windows <- data.table::as.data.table(proj_windows)
 
 # quick-test mode: small, but still a full factorial per catchment
 dec_test_ids   <- c("03002", "03005", "03008")

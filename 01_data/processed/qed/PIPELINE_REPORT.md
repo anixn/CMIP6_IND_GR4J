@@ -1,6 +1,6 @@
 # PIPELINE REPORT -- CAMELS-India quantile mapping (QED)
 
-Generated: 2026-11-16 17:26:18
+Generated: 2026-12-05 13:55:22
 
 ## 1. Data inventory summary
 
@@ -74,7 +74,7 @@ Generated: 2026-11-16 17:26:18
 
 ## 7. Reproducibility block
 
-- config file MD5 (QED_00_setup.Rmd): 6678c10fed0e6088db230441e4de6785
+- config file MD5 (QED_00_setup.Rmd): 4dd7179ed4a132eaea0a95278403e20f
 - code version: plain script folder (no git repo at run time)
 - random seeds: none used (fully deterministic)
 - R version: R version 4.5.1 (2025-06-13 ucrt)
