@@ -1,7 +1,7 @@
 # CMIP6_IND_GR4J
 
-**Toolkit version:** 3.1 (frozen copy in `00_project-info/standards/`)
-**Last updated:** 2026-12-04
+**Toolkit version:** 3.6 (frozen copy in `00_project-info/standards/`)
+**Last updated:** 2026-12-05
 
 ## Question
 
@@ -29,10 +29,16 @@ Source SHA-256 checksums are **not** recorded: the raw archives are re-downloada
 Zenodo, and R4 permits stating why. Executed result files are protected by an md5 snapshot
 (`01_data/processed/valid/.protected_digest.csv`, guardrail G1); any change to them is a hard error.
 
+Two archives are too large to commit, so their location is resolved rather than typed (R3):
+`CMIP6_SSP_ROOT` points at the SSP netCDF archive (default `01_data/raw/cmip6`), and
+`CAMELS_IND_PROJ_ZIP` or `CAMELS_IND_PROJ_DIR` points at the CAMELS-IND-Proj download (default
+`01_data/raw/`). A local external copy is accepted as a last fallback, never required.
+
 ## Setup
 
-R 4.5.1 with `airGR` 1.7.9, `data.table`, `MASS`, `knitr`/`rmarkdown`, and `lme4` for the labelled
-H4 sensitivity. The exact environment export is
+R 4.5.1 with `airGR` 1.7.9, `data.table`, `MASS`, `knitr`/`rmarkdown`, `lme4` for the labelled
+H4 sensitivity, and `grImport2` (with `rsvg`) for the vector north arrow in the map figure. The
+exact environment export is
 [`05_documents/docs/environment.txt`](05_documents/docs/environment.txt) (R version, direct
 dependency versions, full `sessionInfo()`). Installation notes are in
 [`05_documents/docs/INSTALL.md`](05_documents/docs/INSTALL.md).
@@ -66,7 +72,9 @@ duplicated in `run_all.R`:
 Manual steps that cannot be automated:
 
 1. Set `qed_test_mode <- FALSE` in `QED_00_setup.Rmd` before a production run.
-2. Download CAMELS-IND-Proj from Zenodo into `01_data/raw/` for the H5 benchmark; it is not committed.
+2. Download CAMELS-IND-Proj from Zenodo and point `CAMELS_IND_PROJ_ZIP` (or
+   `CAMELS_IND_PROJ_DIR`) at it for the H5 benchmark; it is not committed. Point
+   `CMIP6_SSP_ROOT` at the SSP netCDF archive if it is not under `01_data/raw/cmip6`.
 3. Re-run `qed_aggregate` (`QED_05`) whenever the raw CMIP6 archive changes.
 
 ## Outputs
@@ -86,21 +94,23 @@ Manual steps that cannot be automated:
 
 ## Structure
 
-The project uses the toolkit 3.1 numbered layout (R1). It was reorganised into it on 4 Dec 2026;
-before that the same folders sat at the root under their old names.
+The project uses the toolkit 3.6 numbered layout (R1). It was reorganised onto the
+numbered layout on 4 Dec 2026 (under 3.1); before that the same folders sat at the
+root under their old names. The frozen standards copy now tracks 3.6.
 
 | Path | Purpose |
 |---|---|
-| `00_project-info/standards/` | Frozen Toolkit 3.1 copy |
+| `00_project-info/standards/` | Frozen Toolkit 3.6 copy |
 | `01_data/raw/` | Untouched originals: CAMELS-IND, CMIP6 historical and SSP archives (17 GB, not committed) |
 | `01_data/processed/` | Script-generated series, caches and module tables (140 GB; bulk is git-ignored) |
 | `01_data/external/india_shp/` | India shapefiles; mapping only, no analysis reads them |
 | `02_scripts/` | Every notebook and producer, numbered by phase; `project_root.R`, `style_academic.css`, `acquisition/` |
 | `03_results/struct/` | The aggregate result tables and `paper_numbers.tex` that the manuscript cites |
 | `03_results/tables/` | The LaTeX table fragments the paper includes |
-| `04_figures/` | The nine publication figures, their producers, house style and fonts |
+| `04_figures/` | The ten publication figures, their producers, house style and fonts |
 | `05_documents/manuscript/` | `paper.tex`, `paper.pdf`, `references.bib`, Copernicus class, `compile_paper.R` |
 | `05_documents/docs/` | Specs, roadmap, install notes, environment export, agent log, archive |
+| `06_references/` | Reference-source policy; publisher PDFs are not redistributed, citations resolve by DOI in `references.bib` |
 | `07_archive/` | Superseded material kept for audit; `README.md` states what and why |
 | root | The R7 records, `AGENTS.md`, the figure register, `run_all.R`, `LICENSE` |
 
@@ -129,3 +139,4 @@ Notebook ranges: `QED_00`-`QED_50` (forcing selection), `HYD_00`-`HYD_30` (GR4J)
 - Roster numbers are exact and never interchangeable (472 / 242 / 192 / 172 / 78 / 167 / 22 /
   14-13-13-14 / 11,520 / 180). See `AGENTS.md`.
 - Negative results are results; pre-registered rules are never relaxed after inspection.
+- Figure files follow `Figure_XX_slug` (main text), `Figure_AX_slug` (appendix) and `SXX_slug` (supplementary); every format of one figure shares the stem.

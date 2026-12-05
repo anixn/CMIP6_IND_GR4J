@@ -1,11 +1,121 @@
 # Run Summary
 
 **Project:** Low-flow-aware CMIP6 model selection for Peninsular India (CMIP6_IND_GR4J)
-**Last updated:** 2026-12-04 10:30
+**Last updated:** 2026-12-05 16:31
 
 ## Entries
 
 <!-- Newest run first. Keep failed and partial runs. -->
+
+## 2026-12-05 16:31 — Figure files renamed; one authoritative config; paper rebuilt
+
+**Command:** `git mv` for 30 figure files; `Rscript 04_figures/make_figures_paper.R`; `Rscript 04_figures/make_figures_method.R`; `Rscript 05_documents/manuscript/compile_paper.R`; source tests for `STRUCT_00_setup.R` and `VALID_00_setup.R`; `knitr::purl` + `parse` for DECOMP_10, QED_40 and BENCH_00.
+**Result:** Completed.
+**Inputs / configuration:** User directive on figure names; toolkit R2 (naming exception recorded) and R3 (one config source).
+**Outputs changed:** 30 files in `04_figures/` renamed (main `Figure_01`-`Figure_08`, appendix `Figure_A1`/`A2`, supplementary `S01`-`S05`, each PDF and PNG); `04_figures/make_figures_paper.R`, `make_figures_method.R`, `make_figures_struct.R` (output stems); `paper.tex` (10 include paths); all 10 current figures regenerated under the new names; `paper.pdf` rebuilt (27 pages, 6,941,901 bytes); `FIGURES.md` (register, naming rule, stale duplicate register removed); `README.md` (naming convention); new `02_scripts/project_config.R`; `QED_00_setup.Rmd`, `HYD_00_setup.Rmd`, `STRUCT_00_setup.R`, `VALID_00_setup.R`, `DECOMP_10_ssp_metrics.Rmd`, `QED_40_ssp_aggregate.Rmd`, `BENCH_00_ingest_lstm.Rmd`.
+**Checks:** No old figure stem remains in `paper.tex` or the register; the rebuilt PDF has 27 pages, 0 overfull boxes and no undefined references, and all 10 includes resolve. Every regenerated figure reports `wrote Figure_...` with its previous size. Config: `proj_calib_end` 2000-12-31 and `proj_seed` 20261118 verified; `STRUCT_00_setup.R` sources and yields the same windows (2021-2040, 2041-2060, 2082-2100); VALID_00 seed 20261118; the three edited notebooks parse after purl. No date or seed value changed.
+**Key results:** File naming only, plus a single source for periods, windows, scenarios and seed; no analysis was rerun and no number changed.
+**Warnings / incomplete work:** The `S01`-`S05` producers were updated to the new stems but not re-run, because those figures are withdrawn and their four-structure inputs are historical. The three edited notebooks are parse-verified, not rendered.
+**Next action:** Render the remaining QED/HYD stages (`qed_ssp_aggregate` next) or commit the batch.
+
+## 2026-12-05 15:47 — Standards compliance pass: em dashes, rounded diagram nodes, register
+
+**Command:** edits to `paper.tex`, `04_figures/make_figures_method.R`, `PRIOR_ART.md`, `FIGURES.md`; `Rscript 04_figures/make_figures_method.R figM1`; `Rscript 05_documents/manuscript/compile_paper.R`
+**Result:** Completed.
+**Inputs / configuration:** Toolkit 3.6 `WRITING.md` (W3/W10), `FIGURES.md` (F1/F9), `PRIOR_ART.md` (P7), `WORKFLOW.md` (R1/R9).
+**Outputs changed:** `paper.tex` (32 prose em dashes replaced with commas, parentheses or colons; two table placeholders now read "Not applicable"); `paper.pdf` rebuilt (27 pages, 6,941,773 bytes); `04_figures/make_figures_method.R` (`box()` now draws a 2 mm rounded rectangle; figM1 label separators changed to colons); `figM1_workflow.pdf`/`.png`; `PRIOR_ART.md`; `FIGURES.md`; new `06_references/README.md`; `README.md`.
+**Checks:** Em-dash count in `paper.tex` fell from 34 to 0; `pdf_text` finds one em dash, inside the Nash and Sutcliffe (1970) reference title, which is preserved under W8. figM1 page 24 inspected at 120 dpi: all process nodes rounded, connectors step-type, nothing clipped. Build: no undefined citations/references, 0 overfull boxes, 27 pages. FIGURES current-set table now carries size, status/version and date; sizes were measured from the PNGs (300 dpi), which corrected two stale entries (figM2 160 x 140, figB 160 x 112).
+**Key results:** No scientific number changed; text and figure furniture only.
+**Warnings / incomplete work:** P1/P2 search-log format (rerunnable query table) and the R2 script-naming convention remain as documented deviations. `PRIOR_ART.md` now matches the single-objective paper, and the work-package path is corrected.
+**Next action:** Resume the remaining QED/HYD stages (`qed_ssp_aggregate`).
+
+## 2026-12-05 15:17 — Figure 7 furniture consolidated on panel (a); scale clear of the frame
+
+**Command:** `Rscript 04_figures/make_figures_paper.R figF`; `Rscript 05_documents/manuscript/compile_paper.R`
+**Result:** Completed.
+**Inputs / configuration:** Same `figF` block in `04_figures/make_figures_paper.R`; `b0 = prj(71.0, 8.7)` for the bar and canvas `y = 0.18` for the arrow.
+**Outputs changed:** `figF_map.pdf` / `.png`; `paper.tex` caption; `paper.pdf` (27 pages, 6,932,865 bytes); `FIGURES.md`.
+**Checks:** The bar had sat ~0.4 mm above the bottom frame at its first placement. Three placements were inspected at 3x zoom; the final one leaves the label baseline about 2.5 mm above the frame and clear of the southern tip. The north arrow moved up to the 10-20 mm band and now sits above the bar without overlap. Furniture is drawn once, on panel (a); the caption states that both panels share orientation and scale. Full PNG and PDF page 18 inspected; the arrow remains vector (no image XObject in the PDF); build has no undefined references and 0 overfull boxes.
+**Key results:** No data or encoding changed; only furniture placement.
+**Warnings / incomplete work:** The bar labels sit over the light graticule line at 75 E, which is behind the text and does not reduce legibility.
+**Next action:** Compliance audit against `00_project-info/standards/`.
+
+## 2026-12-05 14:58 — Figure 7 north arrow is now vector; paper rebuilt
+
+**Command:** `Rscript 04_figures/make_figures_paper.R figF`; `Rscript 05_documents/manuscript/compile_paper.R`
+**Result:** Completed.
+**Inputs / configuration:** `00_project-info/standards/assets/north-arrow-2.svg`; `grImport2` 0.3.3 and `rsvg` (both now installed); the figF block in `04_figures/make_figures_paper.R`.
+**Outputs changed:** `figF_map.pdf` and `.png` regenerated; `paper.pdf` rebuilt (27 pages, 6,941,197 bytes); `FIGURES.md` publisher-exception note; `README.md` Setup line; `05_documents/docs/environment.txt`.
+**Checks:** The arrow is imported as vector geometry (`rsvg_svg` normalisation, `readPicture`, `pictureGrob`) and drawn once per panel with `cowplot::draw_grob`. A byte scan of `figF_map.pdf` finds **no `/Subtype /Image`**, so the arrow is vector. Full-resolution PNG inspected at each step (the first attempt drew at native SVG units and was fixed by passing `unit(1, "npc")`; the second put the `N` on the frame edge, fixed by moving it to `y = 0.10`, height `0.155` ≈ 10.2 mm). PDF page 18 inspected: arrow clear of the frame, bar and labels legible. Build: no undefined citations or references, 0 overfull boxes.
+**Key results:** Map content unchanged; the arrow is now true vector, so the previously recorded F8 deviation is removed.
+**Warnings / incomplete work:** `grImport2` prints a harmless "may not have been generated by Cairo graphics" notice (the normalised copy is Cairo-generated; the notice refers to the source artwork). The build log has no other warnings.
+**Next action:** Resume the remaining QED/HYD stages (`qed_ssp_aggregate` next).
+
+## 2026-12-05 14:42 — Figure 2 (figM5_concepts) retired; paper rebuilt at 27 pages
+
+**Command:** `git mv 04_figures/figM5_concepts.pdf 04_figures/figM5_concepts.png 04_figures/make_figures_scheme.R 04_figures/make_schematics_svg.R 07_archive/2026-12-05_figM5_concepts/`; `Rscript 05_documents/manuscript/compile_paper.R`
+**Result:** Completed.
+**Inputs / configuration:** `05_documents/manuscript/paper.tex` (Figure 2 block), `04_figures/figM5_concepts.pdf` and `.png`, its two producers, `04_figures/make_figures_method.R` (dead comment only).
+**Outputs changed:** `paper.tex` (the `fig:concepts` figure block removed); `paper.pdf` rebuilt (27 pages, 6,989,016 bytes); `FIGURES.md`, `07_archive/README.md`, `README.md`, `04_figures/make_figures_method.R`; four files moved to `07_archive/2026-12-05_figM5_concepts/`.
+**Checks:** `\label{fig:concepts}` had no `\ref` anywhere, and there are no hard-coded figure numbers in the text. All seven citations carried by the removed caption (Perrin, Le Moine, Pushpalatha, Bergstrom, Croke/Jakeman, Jakeman, Chiew) are still cited in the Introduction and Methods, so no reference is lost. Build: no undefined citations or references and 0 overfull boxes. PDF text confirms the component matrix is Figure 1 (page 8), the windows schematic is now Figure 2 (page 9) and the map is Figure 7 (page 18).
+**Key results:** Figure count 11 to 10 (eight main text, two appendix); no caption or number in the text needed editing because all references are dynamic.
+**Warnings / incomplete work:** `07_archive/README.md` carries pre-existing mojibake in its 4 Dec row; the new row was added as plain ASCII. The vector north-arrow change is still being tested.
+**Next action:** Confirm the `grImport2` vector-arrow test and, if it passes, re-export Figure 7 with a vector arrow.
+
+## 2026-12-05 13:55 — QED_30 (out-of-sample forcing ranking) rendered from the entry point
+
+**Command:** `Rscript run_all.R --stage qed_rank`
+**Result:** Completed.
+**Inputs / configuration:** QED_20 seasonal EQM outputs (`qm_corrected/`, `qm_params/`), the QED_10 inventory, and `QED_00_setup.Rmd` (calibration 1981-2000, scoring 2001-2014).
+**Outputs changed:** `01_data/processed/qed/qed_30_log.txt` appended; `model_ranking_overall.csv` and `model_ranking_by_var.csv` rewritten (tracked, no diff against the previous run); `PIPELINE_REPORT.md` changed only in its `Generated:` stamp and the `QED_00_setup.Rmd` MD5 (the setup file was edited during the path migration), no number changed; `02_scripts/QED_30_rank_and_report.html` (656,806 bytes, git-ignored).
+**Checks:** Render exited 0 and logged all 22 models plus `Notebook 30 done`. The overall ranking has 22 rows and the by-variable table 66 rows (22 models x 3 variables), all with `n_vars = 3`. Top forcing composite: EC-Earth3-Veg-LR (13.67), then FGOALS-g3 (16.83), MIROC-ES2L (22.00); bottom: MPI-ESM1-2-HR (49.67).
+**Key results:** 22 historical models ranked; ordering unchanged from the version committed before the migration (byte-identical CSVs).
+**Warnings / incomplete work:** Pandoc's deprecated `--mathjax` warning only. QED_40-QED_50 and HYD_10-HYD_30 remain unrendered from the new paths.
+**Next action:** Run `Rscript run_all.R --stage qed_ssp_aggregate` (needs `CMIP6_SSP_ROOT`; 10,692 source files, so expect a long run).
+
+## 2026-12-05 13:44 — Figure 8 (figF_map) brought to the toolkit 3.6 map rules; paper rebuilt
+
+**Command:** `Rscript 04_figures/make_figures_paper.R figF`; `Rscript 05_documents/manuscript/compile_paper.R`
+**Result:** Completed.
+**Inputs / configuration:** `03_results/struct/variance_shares_6struct_log.csv`, `01_data/raw/catchments/merged/all_catchments.shp`, `01_data/external/india_shp/IndiaBoundary.shp`, `01_data/raw/camels_ind_forcings/attributes_csv/camels_ind_topo.csv`; toolkit asset `00_project-info/standards/assets/north-arrow-2.svg`.
+**Outputs changed:** `04_figures/figF_map.pdf` and `.png` (160 x 66 mm) regenerated; `04_figures/make_figures_paper.R` (figF block); `05_documents/manuscript/paper.tex` (Figure 8 caption); `05_documents/manuscript/paper.pdf` rebuilt (28 pages, 7,036,101 bytes); `FIGURES.md` (register row and detail block).
+**Checks:** Map reprojected from EPSG:4326 to WGS 84 / India NSF LCC (EPSG:7755); the north arrow is the toolkit SVG placed undistorted at ~12 mm; the bar is a 0-250-500 km zebra strip drawn in projected metres. The full-resolution PNG was inspected after each render (the inset label overflowed on the first two attempts and was fixed), and PDF page 19 was inspected: figure and caption agree, nothing is clipped. The build reports no undefined citations or references and 0 overfull hboxes.
+**Key results:** Figure content unchanged: 192 catchments, Q95 share in (a), PET/P in (b); only the projection, furniture and caption changed.
+**Warnings / incomplete work:** The arrow is embedded as a ~2,800 dpi raster because no vector SVG importer is installed; recorded as a deviation in the `FIGURES.md` detail block (superseded at 14:58 the same day: `grImport2` installed and the arrow re-exported as vector). The paper grew from 27 to 28 pages, from the longer caption.
+**Next action:** Check the `qed_rank` run now in progress, then record it.
+
+## 2026-12-05 13:37 — QED_20 (seasonal EQM fit and apply) rendered from the entry point
+
+**Command:** `Rscript run_all.R --stage qed_qm`
+**Result:** Completed.
+**Inputs / configuration:** `01_data/processed/qed/inventory.csv` from QED_10; 22 aggregated CMIP6 model CSVs (`01_data/processed/agg_*.csv`); 472-catchment reference forcings; configuration from `QED_00_setup.Rmd`.
+**Outputs changed:** `01_data/processed/qed/qed_20_log.txt` appended (tracked); `01_data/processed/qed/qm_params/` and `qm_corrected/` rewritten (15,972 files each, git-ignored); `qm_run_summary.csv` came back byte-identical (no git diff); `02_scripts/QED_20_qm_fit_apply.html` (656,152 bytes, git-ignored).
+**Checks:** Render exited 0 through every chunk and logged `rows=15972 fitted=15972`. The summary has 22 models x 3 variables (pr, tasmax, tasmin) x tiers 1-2 only; status is 15,641 `fitted` plus 331 `fitted_annual_fallback`, with no `skipped_*` row. The HTML carries no `data_raw/`, `data_processed/` or `India_Shp/` path.
+**Key results:** 15,972 fits, of which 2.1 % fell back to the annual CDF; source `01_data/processed/qed/qm_run_summary.csv`.
+**Warnings / incomplete work:** Pandoc's deprecated `--mathjax` warning only. QED_30 and the HYD stages are still unrendered from the new paths.
+**Next action:** Run `Rscript run_all.R --stage qed_rank` and check the ranking output against the 22-model roster.
+
+## 2026-12-05 13:05 — SSP and benchmark archive roots resolved, not typed (R3)
+
+**Command:** `Select-String -Path 02_scripts\*.R,02_scripts\*.Rmd,run_all.R -Pattern "[A-Za-z]:[/\\\\]"`; resolution snippets sourcing `02_scripts/project_root.R` for the QED_40 and BENCH_00 root blocks.
+**Result:** Completed.
+**Inputs / configuration:** Unchanged inputs. `CMIP6_SSP_ROOT` (QED_40) and `CAMELS_IND_PROJ_ZIP` / `CAMELS_IND_PROJ_DIR` / `CAMELS_IND_PROJ_EXTRACT` (BENCH_00) are now the documented overrides; project-relative defaults (`01_data/raw/cmip6`, `01_data/raw/`) come before a legacy local fallback.
+**Outputs changed:** `02_scripts/QED_40_ssp_aggregate.Rmd` (root block), `02_scripts/BENCH_00_ingest_lstm.Rmd` (zip and extract paths), `02_scripts/DECOMP_10_ssp_metrics.Rmd` (prose path), `README.md` (Data and manual-step notes). No data file written.
+**Checks:** With the environment unset, QED_40 resolves `01_data/raw/cmip6` plus the legacy tree and finds 10,692 `_day_*_ssp*.nc` files (the full external archive; the in-repo tree holds only historical). BENCH_00 resolves the existing zip and its `extract/` folder, so the cached CSVs are still found. A drive-letter scan of `02_scripts/`, `04_figures/` and the manuscript scripts found no other code-level absolute path.
+**Key results:** None scientific; no number changed.
+**Warnings / incomplete work:** Neither notebook was re-rendered (QED_40 needs the full 13 GB SSP archive; BENCH_00 needs a CRC pass over the 11.3 GB zip). Their config chunks are verified in isolation only.
+**Next action:** Run `Rscript run_all.R --stage qed_qm` to render the next QED notebook from the entry point.
+
+## 2026-12-05 12:48 — QED_10 re-rendered from the numbered layout
+
+**Command:** `Rscript -e "rmarkdown::render('02_scripts/QED_10_inventory_tiers.Rmd', quiet = TRUE, envir = new.env())"`; `Rscript run_all.R --list`
+**Result:** Completed.
+**Inputs / configuration:** `02_scripts/QED_00_setup.Rmd` sourced by purl (`qed_test_mode = FALSE`, period 1981-01-01 to 2014-12-31); root from `project_root()` (git-marker walk). CAMELS-IND raw inputs: 472 forcing CSVs, `streamflow_observed.csv`, `01_data/raw/catchments/merged/all_catchments.shp`.
+**Outputs changed:** `02_scripts/QED_10_inventory_tiers.html` (650,822 bytes, git-ignored); `01_data/processed/qed/qed_10_log.txt` appended (only tracked change). The six decision tables rewritten by the notebook (`inventory_cross_check.csv`, `availability_report.csv`, `tier_assignment.csv`, `tier1/2/3_id` lists, `forcing_availability.csv`, `inventory.csv`) came back byte-identical — `git status` shows no diff.
+**Checks:** Render exited 0 through every chunk; the 12,418-day period assertion passed; tier counts reproduced exactly (T1 = 180, T2 = 62, T3 = 230); the HTML contains no `data_raw/`, `data_processed/`, `India_Shp/` or `manuscript/` path, only `01_data/...`. `run_all.R --list` resolves all 24 stage paths under `02_scripts/`.
+**Key results:** Universe for QM = 472 catchments; tiers T1 = 180, T2 = 62, T3 = 230; source `01_data/processed/qed/qed_10_log.txt`.
+**Warnings / incomplete work:** Pandoc emitted a deprecated `--mathjax` warning (harmless). Only one notebook of the QED leg was re-rendered; the remaining QED/HYD notebooks are not yet re-run from the new paths.
+**Next action:** Run `Rscript run_all.R --stage qed_qm` to render the next QED notebook from the entry point and check its chunk paths.
 
 ## 2026-12-04 10:30 — Numbered layout: data, scripts, results, figures and documents moved
 

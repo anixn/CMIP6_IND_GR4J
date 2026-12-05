@@ -1,10 +1,10 @@
 # Project Status
 
-**Last updated:** 2026-12-04 10:30
+**Last updated:** 2026-12-05 16:31
 **Subtitle:** Low-flow-aware CMIP6 model selection for Peninsular India
 **Overall status:** In progress
 **Current stage:** Communicate
-**Last working session:** 20261204
+**Last working session:** 20261205
 
 ## 1. What is this study about?
 
@@ -84,53 +84,56 @@
 
 ## 6. Current session
 
-**Objective:** Execute the HESS improvement checklist: add independent
-structures, put every member on one calibration rule, report the claim with
-intervals and its conditionality, and replace the bookkeeping figures with
-figures that prove the result.
+**Objective:** Close the path-migration check left open on 4 Dec, adopt toolkit 3.6
+(R3 paths, F9 maps) in the parts it touches, and keep the records current.
 **Outcome:** Completed
-**Work completed:** (1) Two independent structures (IHACRES, SIMHYD)
-implemented from the published equations and added to the ensemble, with HBV, so
-three independent structures now sit beside the nested GR4J family. (2) The
-calibration rule was made single: GR4J and GR6J had been on whole-flow KGE while
-GR5J and HBV used log-KGE, and 851 of 1,920 HBV parameters lay outside the
-published ranges; all six are now calibrated on log-KGE, the non-GR structures
-with a bounded search. (3) The exact partition was re-derived for six structures
-(84 = 84 and 78 = 78 parameters) and re-run on both arms: 11,520 cells, all
-saturated, none excluded. (4) Bootstrap intervals on every share, a crossing-point
-interval, and a leave-one-catchment-out jackknife were added. (5) Six result
-figures (A-F) were built from the result tables and the paper was re-ordered
-around them; the flowchart and the saturated-partition schematic moved to the
-appendix.
-**Checks performed:** Dry-tercile Q95 structure 0.723 [0.660, 0.772] against GCM
-0.143 [0.117, 0.168]; all four low-flow indicators separate and mean flow
-reverses. Leave-one-structure-out 0.381-0.758; leave-one-catchment-out
-0.717-0.728. Tail policy changes the share by at most 2.20 pp. The whole-flow
-arm raises the Q95 share to 0.944 and also structure-dominates mean flow, which
-identifies the shift as model failure. The paper builds in 26 pages with no
-undefined citations, no undefined references and no overfull boxes.
-**Files changed:** See the latest entry in `RUN_SUMMARY.md`.
-**Problems and warnings:** The two independently implemented structures are the
-weakest at low flows (median validation logNSE 0.47 and 0.49 against 0.52-0.57
-for the others) and negative in a quarter of catchments; this is reported as a
-limit, not smoothed. The gradient is strong for Q95 and the low-flow ratio, weak
-for the 7-day minimum and absent for dry-spell length, so the gradient claim is
-scoped to magnitude and the ratio. The three-GCM-coverage SSPs (ssp245, ssp370)
-carry 13 models, stated everywhere.
+**Work completed:** Re-rendered the first three QED notebooks from the single
+entry point (`qed_inventory`, `qed_qm`, `qed_rank`), confirmed their inputs exist
+(472 forcing CSVs, streamflow table, catchment shapefile, 22 aggregated model
+CSVs), and made two external archive roots portable. `run_all.R --list` resolves
+all 24 stages under `02_scripts/`. The one map (Figure 8, now Figure 7) was
+brought to the toolkit 3.6 map rules and the paper rebuilt. Figure 2
+(`figM5_concepts`) was withdrawn at the user's direction and archived. A
+standards audit against `00_project-info/standards/` followed, and four fixes
+were applied: the W3 em-dash pass, rounded nodes in Figure A1 (F9), the
+prior-art register re-aligned to the single-objective paper (R9/P7) with a new
+`06_references/` policy, and size/status columns in the figure register (F1).
+**Checks performed:** QED_10: period assertion 12,418 days, tiers T1 = 180,
+T2 = 62, T3 = 230, decision tables byte-identical. QED_20: 15,972 fits (15,641
+seasonal + 331 annual fallback), no skipped row, summary table byte-identical.
+QED_30: 22 models ranked, 66 by-variable rows, ranking CSVs byte-identical;
+`PIPELINE_REPORT.md` changed only its timestamp and setup MD5. Resolution of
+`CMIP6_SSP_ROOT` finds 10,692 SSP files and the BENCH_00 zip and `extract/` are
+still found. Figure 8: EPSG:7755, toolkit arrow, 500 km zebra bar, caption
+rewritten; PNG and PDF page inspected; paper 28 pages, 0 overfull boxes, no
+undefined references. Figure 2 removed: its label had no `\ref`, all seven
+citations in its caption remain in the text, and the paper rebuilt at 27 pages
+with no undefined references or overfull boxes.
+**Problems and warnings:** Pandoc printed a deprecated `--mathjax` warning
+(harmless). QED_10-QED_30 are re-rendered and byte-identical; QED_40-QED_50 and
+the HYD stages are not yet. The figure's north arrow is now vector geometry
+(`grImport2`), so the earlier raster deviation is removed.
+**Files changed:** See the latest entries in `RUN_SUMMARY.md`; tracked changes are
+the QED logs, `PIPELINE_REPORT.md` (stamp and MD5), the two Rmd config blocks,
+Figure 7 (PDF/PNG) with its producer and caption, `paper.pdf`, `FIGURES.md`, and
+the record files.
 
 ## 7. Pending tasks
 
 | Priority | Task                                                                                 | Dependency / reason                                                                                   | Status  |
 | -------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------- |
 | High     | Confirm the paper's Method section against the new paths                             | Figure and table includes now use `../../04_figures/` and `../../03_results/tables/`                  | Done    |
-| Medium   | Re-render the QED/HYD notebooks end to end from `02_scripts/`                        | Only one setup notebook was rendered during the move; a full chain run would confirm every chunk path | Pending |
-| Medium   | §11 reporting hygiene: permutation null for "149 of 180", pooled-Spearman definition | Not part of the N1/N3/N4 request                                                                      | Pending |
-| Low      | Archive or delete the older module tables still under `01_data/processed/`           | They belong to the withdrawn four-objective manuscript; `03_results/` now holds the paper's numbers   | Pending |
+| Medium   | Re-render the QED/HYD notebooks end to end from `02_scripts/`                        | QED_10-QED_30 verified 5 Dec (CSVs byte-identical); QED_40-QED_50 and HYD_10-HYD_30 still to render | In progress |
+| Medium   | §11 reporting hygiene: permutation null for "149 of 180", pooled-Spearman definition | Checked 5 Dec: the single-objective manuscript carries no such count and no pooled-Spearman statistic; its design claim is the median-share comparison at `paper.tex` line 164 | Not applicable |
+| Low      | Archive or delete the older module tables still under `01_data/processed/`           | Retained: they are cited by the verdict records and prior-art notes; `03_results/` holds the paper's numbers | Retained |
+| Medium   | Rebuild the literature search log in the P1/P2 format (query, filters, hits, screening) | Current log records the method and verified facts but is not rerunnable as a query table | Pending |
+| Low      | Decide whether the module-prefixed script names stay as a documented R2 exception    | Decided 5 Dec: they stay, recorded in the decision table | Done |
 
 ## 8. Next action
 
-Re-render one real analysis notebook (for example `QED_10_inventory_tiers.Rmd`) from `02_scripts/`
-to confirm that no chunk-level path is still relative to the old root.
+Run `Rscript run_all.R --stage qed_ssp_aggregate` (set `CMIP6_SSP_ROOT` if the
+archive is not under `01_data/raw/cmip6`; 10,692 source files, so expect a long
+run) and confirm its chunk-level paths.
 
 ## 9. Decisions and limitations
 
@@ -167,3 +170,16 @@ to confirm that no chunk-level path is still relative to the old root.
 | 2026-12-04 | Parameter uncertainty measured on 12 catchments rather than decomposed over the roster; within/between ratio 0.82 dry, 0.15 wet | A full parameter ensemble across 192 x 6 would break the saturated factorial and cost ~1e5 simulations; a diagnostic answers the direction and magnitude | Every structural share is now stated as conditional on the selected parameterisations |
 | 2026-12-04 | Spatially blocked cross-validation (10 blocks) reported next to the random 5-fold value | Catchments are spatially dependent; Moran's I on aridity is 0.59 | Gradient claim now cites R2 = 0.268 (blocked) as the defensible value |
 | 2026-12-04 | The four low-flow indicators are described as two families of evidence, not four independent tests | Q95 and the 7-day minimum correlate at rho = 1.00 across catchments; the low-flow ratio at 0.94 | Methods and Limitations updated; no share changed |
+| 2026-12-05 | External archive roots resolved from environment variables instead of typed drive letters | Toolkit 3.6 R3: a machine-specific absolute path must never be required to reproduce the work | `CMIP6_SSP_ROOT` (QED_40), `CAMELS_IND_PROJ_ZIP`/`_DIR` (BENCH_00); project-relative defaults first; no analysis value changed |
+| 2026-12-05 | The §11 reporting-hygiene items are closed as not applicable, not implemented | The single-objective manuscript no longer claims "149 of 180 cells" and states no pooled-Spearman statistic; its criterion is the median dry-tercile share against the GCM share (`paper.tex` line 164) | No permutation null or pooled definition added; re-open only if a count-based or pooled-rank claim returns |
+| 2026-12-05 | Figure 8 reprojected to WGS 84 / India NSF LCC (EPSG:7755) and given the toolkit north arrow and a 500 km zebra bar; caption states CRS, scale and source | Toolkit 3.6 F9 requires a projected CRS and both furniture elements on every map | Figure regenerated from its producer; no input, share or claim changed; paper rebuilt at 28 pages |
+| 2026-12-05 | Figure 2 (`figM5_concepts`) withdrawn from the manuscript and archived | Its label was never referenced, and the component matrix (Figure 1) carries the same bookkeeping; the user judged it unnecessary | Figure numbers shift down one (windows becomes Figure 2, map Figure 7); figure, PNG and two producers moved to `07_archive/2026-12-05_figM5_concepts/`; paper rebuilt at 27 pages |
+| 2026-12-05 | Figure 7 north arrow changed from a high-resolution raster to vector geometry (`grImport2` + `rsvg`) | The standard requires the arrow to be placed as an undistorted vector; the earlier raster embedding was a recorded deviation, now removed | `grImport2` added to the direct dependencies; exported PDF contains no raster image; no visible change to the map |
+| 2026-12-05 | Em dashes removed from the manuscript prose | Toolkit 3.6 W3 forbids em dashes (W10 repeats the check) | 32 prose occurrences replaced with commas, parentheses or colons; the one remaining em dash is inside the Nash and Sutcliffe (1970) reference title and is preserved under W8; paper rebuilt at 27 pages |
+| 2026-12-05 | Figure A1 (`figM1_workflow`) process nodes rounded to 2 mm | Toolkit 3.6 F9 requires rounded rectangles for flow-diagram process nodes | `box()` now draws `roundrectGrob`; label separators changed from em dashes to colons; figM1 is v002 and the paper rebuilt |
+| 2026-12-05 | Prior-art register re-aligned to the single-objective paper; `06_references/` created with a recorded policy | R9/P7 require the records to match the current study and its sources | Gap, novelty gate, pillar claims and validation plan now describe the six-structure partition; source PDFs are not stored (licence) and citations resolve by DOI; work-package path corrected |
+| 2026-12-05 | Figure register gained size, status and date columns | FIGURES.md F1 template requires them | Current-set table updated from measured PNG sizes; figF v003 (2026-12-05), figM1 v002 (2026-12-05), others v001 (2026-12-04) |
+| 2026-12-05 | Figure files renamed to `Figure_XX_slug` (main), `Figure_AX_slug` (appendix) and `SXX_slug` (supplementary) | User directive; replaces the earlier `figM*/figA*` file stems while keeping the internal selection codes | 30 files moved with `git mv`; producers, paper includes and the register updated; archived figures keep their historical names |
+| 2026-12-05 | Periods, projection windows, scenarios and seed moved into `02_scripts/project_config.R` | Toolkit R3: values must have one authoritative source, not four copies | QED/HYD/STRUCT/VALID setups source it; DECOMP_10, QED_40 and BENCH_00 read the window sets from it; every value unchanged |
+| 2026-12-05 | Module-prefixed script names (`QED_10_...`, `STRUCT_30_...`) retained as the recorded R2 exception | The phase map, `run_all.R` and every record reference these names; renaming would break the entry point and history for no scientific gain | No rename; new files follow the same scheme |
+| 2026-12-05 | Withdrawn four-objective module tables retained under `01_data/processed/` | They are cited by the verdict records, the metrics source column and the prior-art notes; `03_results/` holds the numbers the paper quotes | Not archived; README outputs section points readers to `03_results/` for paper values |

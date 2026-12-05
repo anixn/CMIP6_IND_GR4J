@@ -1,6 +1,6 @@
 # Prior Art and Novelty Register
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-05
 **Owner:** this file owns the register, the gap statement, the novelty gate and the validation
 plan. The long-form evidence lives in the documents linked below and is not repeated here.
 
@@ -8,30 +8,37 @@ plan. The long-form evidence lives in the documents linked below and is not repe
 
 | Document | Role |
 |---|---|
+| [`05_documents/manuscript/paper.tex`](05_documents/manuscript/paper.tex) | The current claims (single-objective six-structure paper); title, abstract and results are authoritative |
 | [`05_documents/docs/specs/LITERATURE_SURVEY.md`](05_documents/docs/specs/LITERATURE_SURVEY.md) | Search log and annotated evidence |
-| [`05_documents/docs/specs/NOVELTY_AND_ANOVA_SPEC.md`](05_documents/docs/specs/NOVELTY_AND_ANOVA_SPEC.md) | **Binding** novelty framing and ANOVA specification, v2 (23 Nov 2026) |
-| [`05_documents/docs/specs/VERIFICATION_MEMO.md`](05_documents/docs/specs/VERIFICATION_MEMO.md) | Novelty gate record (passed 17 Nov 2026 against live sources) |
-| [`AGENTS.md`](AGENTS.md) | Roster discipline and the five hypothesis decision rules |
+| [`05_documents/docs/specs/NOVELTY_AND_ANOVA_SPEC.md`](05_documents/docs/specs/NOVELTY_AND_ANOVA_SPEC.md) | Pre-registration record for the earlier five-hypothesis phase (v2, 23 Nov 2026); the manuscript was narrowed to one objective on 4 Dec 2026 (`PROJECT_STATUS.md`) |
+| [`05_documents/docs/specs/VERIFICATION_MEMO.md`](05_documents/docs/specs/VERIFICATION_MEMO.md) | Novelty gate record (passed 17 Nov 2026 against live sources; reframed 4 Dec 2026) |
+| [`AGENTS.md`](AGENTS.md) | Roster discipline and the research guardrails |
 
 ## Gap
 
-India-wide streamflow projections already exist, and bias-corrected CMIP6 over South Asia already
-exists. What does not exist is a **low-flow-aware model-selection framework**: a ranking of CMIP6
-models by their skill at reproducing low-flow and drought behaviour through a calibrated
-hydrological model, out of sample, with the structural and bias-correction tail axes separated.
-Forcing-skill ranking is the current practice; the pilot divergence between forcing rank and
-low-flow rank is the empirical wedge this project tests (H1).
+Peninsular India already has India-wide streamflow projections, bias-corrected CMIP6 over South
+Asia, and regional LSTM projections. What is missing is a **decomposition of projected low-flow
+variance that treats hydrological structure as a factor at catchment scale**. Existing
+decompositions are single-structure (SWAT) or single-basin and are set in Korea or the
+Mediterranean; none carries six structures on 192 Indian catchments with a saturated exact
+partition, and none tests whether the structure share is organised by aridity. Forcing-skill
+selection is the current practice, so the question a water manager needs answered is how much of
+the projected low-flow uncertainty is structural rather than a GCM choice.
 
 ## Novelty gate
 
-**Status: passed 17 Nov 2026.** The headline claim, used verbatim or near-verbatim:
+**Status: passed 17 Nov 2026; reframed 4 Dec 2026 to the single-objective design.** The headline
+claim, used verbatim or near-verbatim:
 
-> The first low-flow-aware CMIP6 model-selection framework for Peninsular India: a
-> rho-divergence test, a GR4J/GR6J structural axis, propagation-reproduction selection, and a
-> three-factor decomposition with bias-correction tail design as an explicit uncertainty source.
+> The first catchment-scale exact partition of projected low-flow variance in Peninsular India
+> that carries six hydrological structures and tests whether the structure share is organised by
+> aridity, validated out of sample and spatially.
 
-This is **combination novelty**. The ANOVA method, the low-flow metrics and the SPI/SRI index are
-borrowed and must be cited as borrowed; the axes, the selection logic and the application are new.
+This is **combination novelty**. The ANOVA method (Park et al. 2025; Kim and Chung 2026; Senatore
+et al. 2022), the low-flow indicators and the six hydrological models are borrowed and must be
+cited as borrowed; the six-structure ensemble, the within-family/cross-family split of the
+structure degrees of freedom, the saturated exact partition at 192 catchments, and the aridity
+gradient are the contribution.
 
 ## Differentiation anchors
 
@@ -53,11 +60,11 @@ Cite and differentiate; never ignore. Full text and citation status are in the b
 
 | Pillar | Claim | Do not claim |
 |---|---|---|
-| P1 | The rho-divergence **test**; report rho = -0.027 with its CI | Do not report the pilot 0.14; the metrics are standard |
-| P2 | The GR4J/GR6J structural axis; lead the contribution list with it | Never claim GR6J is "better" |
-| P3 | The **selection use** of propagation lag; the index is standard | Never infer propagation from near-identity of SPI and SRI (the Machhar trap) |
-| P4 | The **factor set** including bias-correction tail design, anchored by Cannon 2015 and Themeßl 2012 | Never say "bias correction" generically; always "tail design" or "tail policy" |
-| P5 | The audit lens on CAMELS-IND-Proj | Do not own the projections; the number "239" must never appear (failed the in-data check 19 Nov) |
+| P1 | In the dry tercile, structure is a first-order source of projected low-flow variance (Q95 0.723 against GCM 0.143, with bootstrap intervals) | Do not claim structure dominates overall; mean flow reverses (GCM 0.651 against structure 0.323) |
+| P2 | Six structures with the five structure df split into within-family (2 df) and cross-family (3 df) blocks | Do not claim the cross-family block carries the result alone (0.401 in the dry tercile); report both blocks |
+| P3 | The share is organised as an aridity gradient and holds out of sample and spatially | Do not overclaim predictability: blocked cross-validated $R^{2}=0.268$, modest rather than predictive |
+| P4 | EQM tail policy is tested as a labelled sensitivity and moves the share by at most 2.20 percentage points | Never call the tail policy a driver, and never say "bias correction" generically where "tail design" is meant |
+| P5 | Every structural share is conditional on log-transformed calibration; the whole-flow arm is the conditionality test | Do not present the whole-flow arm as an alternative primary result; it exposes model failure |
 
 ## Validation plan
 
@@ -69,12 +76,14 @@ The pre-registered tests are the hypothesis rules in `AGENTS.md` and the validat
 | V1 | Is the low-flow instrument certified where the ranking lives? | `01_data/processed/valid/v1_verdict.md` |
 | V2 | Can the selection pipeline recover a known truth? | `01_data/processed/valid/v2_pre_registration*.md` |
 | V3 | Is the structural divergence stable across calibration windows and drought epochs? | `01_data/processed/valid/v3_verdict.md` |
-| V4 | Can the propagation estimator resolve the lag H3 reports? | `01_data/processed/valid/v4_verdict.md` |
-| H1-H5 | The five hypothesis decision rules | `01_data/processed/*/h*_verdict.md` |
+| V4 | Can the propagation estimator resolve the lag the earlier H3 reports? | `01_data/processed/valid/v4_verdict.md` |
+| Leave-one-out | Is the share carried by one structure or one catchment? | `03_results/struct/loo_log.csv` |
+| Blocked CV | Does the aridity gradient survive spatial dependence (Moran's I 0.59)? | `03_results/struct/audit_spatial_cv_log.csv` |
+| Earlier H1-H5 | The five-hypothesis decision rules, retained in the repository but no longer manuscript claims | `01_data/processed/*/h*_verdict.md` |
 
 The remaining work-package tasks (B1, N2, N1/N3/N4) are tracked in
-[`PROJECT_STATUS.md`](PROJECT_STATUS.md). The binding work package file is currently missing from
-its recorded path and must be restored before those tasks are executed.
+[`PROJECT_STATUS.md`](PROJECT_STATUS.md). The binding work package is at
+[`05_documents/docs/hess_revision_work_package.md`](05_documents/docs/hess_revision_work_package.md).
 
 ## Citation risks to resolve at camera-ready
 
